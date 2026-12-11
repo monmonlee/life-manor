@@ -1,207 +1,186 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>人生莊園</title>
+<title>The Manor</title>
+<meta name="claude:search" content="A personal life manor home screen in a cozy storybook game style. An inked seasonal landscape doubles as a map with pins for each app, under a parchment card with the date and season, and a parchment sheet listing today's quests: morning catch, workouts, meals and weekly budget.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#14231c">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<meta name="theme-color" content="#22301f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap">
 <style>
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#14231c;color:#eef5e8;font:16px/1.5 Huninn,'PingFang TC',sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:520px;margin:0 auto}
-header{padding:8px 12px 8px;display:grid;gap:2px}
-h1{margin:0;font-size:22px;font-weight:400}
-#desc{margin:0;font-size:12px;line-height:1.4;color:#a9c0b0;min-height:17px}
-.map{position:relative}
-.spot{position:absolute;display:block;background:transparent;border:0;padding:0;font:inherit;color:#fff;cursor:pointer;-webkit-tap-highlight-color:rgba(246,201,69,.3)}
-.spot span{position:absolute;left:4px;bottom:4px;font-size:13px;line-height:1.2;padding:3px 7px;background:rgba(20,35,28,.86);border:2px solid #0c1611;box-shadow:2px 2px 0 rgba(0,0,0,.35);white-space:nowrap}
-.spot.below span{top:calc(100% + 2px);bottom:auto}
-.spot span strong{font-weight:400;color:#fff}
-.spot.done span{border-color:#7fd18b}.spot.done strong{color:#b9f0c0}
-.spot.warn strong{color:#f6c945}
-.spot:active span,.spot:focus-visible span{background:#f6c945;color:#14231c}.spot:active strong{color:#14231c}
-.soon span{opacity:.7}
-#chip{margin:0;font-size:15px}
-#toast{margin:10px 14px;font-size:13px;color:#a9c0b0;min-height:20px}
+/* VOICE everyday, cozy storybook game
+   IDEA a hand-inked field journal: parchment panels over an inked season landscape
+   PICTURE the season landscape is the manor map; each pin opens an app
+   COLOUR parchment #ece0c2, ink #2b2622, sage #a9c07f, gold #c9932f
+   TYPE Young Serif throughout, caps for panel headings
+   LAYOUT one column: landscape with date card on top, quest sheet below */
+*{box-sizing:border-box;margin:0;min-width:0}
+:root{--ink:#2b2622;--paper:#ece0c2;--paper2:#ddcca6;--row:#f1e7cf;--sage:#a9c07f;--gold:#c9932f}
+html,body{height:100%}
+body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,serif;-webkit-tap-highlight-color:transparent}
+.app{max-width:480px;margin:0 auto;min-height:100%;position:relative;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.app::after{content:"";position:fixed;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.33;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.scene{position:relative;width:100%;aspect-ratio:320/380}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene .l path,.scene .l rect,.scene .l ellipse{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.ink{background:var(--paper);border:2px solid var(--ink);border-radius:7px;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(43,38,34,.55),0 2px 0 rgba(0,0,0,.35)}
+.vine{position:absolute;width:30px;height:30px;pointer-events:none}
+.top{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.day{position:relative;padding:9px 12px 10px}
+.day h1{font-size:19px;font-weight:400;line-height:1.1}
+.day p{font-size:13px;margin-top:3px}
+.clock{position:relative;padding:7px 10px 8px;text-align:center;min-width:92px}
+.clock b{display:block;font-weight:400;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid rgba(43,38,34,.4);padding-bottom:3px;margin-bottom:3px}
+.clock span{font-size:17px;font-variant-numeric:tabular-nums}
+.pin{position:absolute;width:40px;height:40px;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:var(--paper);border:2px solid var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.4);cursor:pointer;padding:0;font:inherit;color:inherit}
+.pin svg{width:22px;height:22px}
+.pin.done::after{content:"✦";position:absolute;right:-7px;top:-10px;font-size:16px;color:var(--gold);text-shadow:0 0 2px var(--paper),0 0 2px var(--paper)}
+.pin:active{transform:translate(-50%,-50%) scale(.94)}
+.sheet{position:relative;margin:-28px 8px 0;padding:0 0 10px}
+.tab{position:absolute;top:-27px;left:12px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:4px 14px 8px;border:2px solid var(--ink);border-bottom:0;border-radius:7px 7px 0 0;background:var(--sage)}
+.sheet h2{font-weight:400;font-size:15px;letter-spacing:.08em;text-transform:uppercase;padding:12px 14px 8px;display:flex;justify-content:center;align-items:center;gap:8px}
+.sheet h2 svg{width:46px;height:12px}
+.cnt{position:absolute;right:30px;top:14px;font-size:13px}
+.list{margin:0 10px;border:1.5px solid rgba(43,38,34,.6);border-radius:4px;overflow:hidden}
+.q{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px 9px 9px;background:var(--row);border-bottom:1.2px solid rgba(43,38,34,.35);color:inherit;text-decoration:none}
+.q:last-child{border-bottom:0}
+.q:active{background:var(--sage)}
+.q.now{background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ico{width:38px;height:38px;border:1.5px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center;background:#f8f1de}
+.ico svg{width:24px;height:24px}
+.q b{display:block;font-weight:400;font-size:16px;line-height:1.15}
+.q span{font-size:13px;line-height:1.25;display:block;margin-top:2px}
+.q em{font-style:normal;font-size:15px;white-space:nowrap;text-align:right}
+.tick{width:22px;height:22px}
+#toast{text-align:center;font-size:13px;color:var(--paper);min-height:20px;margin-top:10px}
 </style>
 </head>
 <body>
-<main>
-<header>
-<p id="chip" hidden></p>
-<p id="desc"></p>
-</header>
-<div class="map">
-<svg viewBox="0 0 96 150" shape-rendering="crispEdges" aria-hidden="true" style="display:block;width:100%;height:auto">
-      <rect x="0" y="0" width="96" height="27" data-c="sky"></rect>
-      <polygon points="0,22 14,9 26,18 40,4 56,20 68,10 82,19 96,8 96,27 0,27" data-c="mtn"></polygon>
-      <polygon points="37,7 40,4 43,7 41,8 39,7" data-c="cap"></polygon>
-      <polygon points="93,10 96,8 96,11" data-c="cap"></polygon>
-      <polygon points="12,11 14,9 16,11" data-c="cap"></polygon>
-      <rect x="4" y="21" width="3" height="4" data-c="tree"></rect>
-      <rect x="9" y="22" width="3" height="3" data-c="tree"></rect>
-      <rect x="62" y="21" width="3" height="4" data-c="tree"></rect>
-      <rect x="86" y="21" width="3" height="4" data-c="tree"></rect>
-      <rect x="20" y="22" width="1" height="2" fill="#2b2420"></rect>
-      <rect x="19" y="21" width="3" height="1" fill="#2b2420"></rect>
-
-      <rect x="0" y="27" width="96" height="81" data-c="grass"></rect>
-      <rect x="46" y="27" width="4" height="30" data-c="path"></rect>
-      <rect x="46" y="76" width="4" height="32" data-c="path"></rect>
-      <rect x="30" y="80" width="16" height="3" data-c="path"></rect>
-      <rect x="50" y="80" width="12" height="3" data-c="path"></rect>
-
-      <rect x="5" y="30" width="34" height="26" data-c="grassDk"></rect>
-      <rect x="7" y="38" width="2" height="3" fill="#7a5233"></rect><rect x="5" y="31" width="7" height="7" data-c="tree"></rect><rect x="6" y="32" width="3" height="2" data-c="treeHi"></rect><rect x="10" y="35" width="1" height="1" data-c="fruit"></rect><rect x="7" y="36" width="1" height="1" data-c="fruit"></rect>
-      <rect x="19" y="38" width="2" height="3" fill="#7a5233"></rect><rect x="17" y="31" width="7" height="7" data-c="tree"></rect><rect x="18" y="32" width="3" height="2" data-c="treeHi"></rect><rect x="22" y="35" width="1" height="1" data-c="fruit"></rect><rect x="19" y="36" width="1" height="1" data-c="fruit"></rect>
-      <rect x="31" y="38" width="2" height="3" fill="#7a5233"></rect><rect x="29" y="31" width="7" height="7" data-c="tree"></rect><rect x="30" y="32" width="3" height="2" data-c="treeHi"></rect><rect x="34" y="35" width="1" height="1" data-c="fruit"></rect>
-      <rect x="7" y="51" width="2" height="3" fill="#7a5233"></rect><rect x="5" y="44" width="7" height="7" data-c="tree"></rect><rect x="6" y="45" width="3" height="2" data-c="treeHi"></rect><rect x="9" y="48" width="1" height="1" data-c="fruit"></rect>
-      <rect x="19" y="51" width="2" height="3" fill="#7a5233"></rect><rect x="17" y="44" width="7" height="7" data-c="tree"></rect><rect x="18" y="45" width="3" height="2" data-c="treeHi"></rect><rect x="21" y="48" width="1" height="1" data-c="fruit"></rect><rect x="18" y="49" width="1" height="1" data-c="fruit"></rect>
-      <rect x="29" y="45" width="7" height="8" data-c="weed"></rect><rect x="30" y="44" width="1" height="2" data-c="weed"></rect><rect x="33" y="43" width="1" height="3" data-c="weed"></rect>
-
-      <rect x="55" y="30" width="36" height="25" data-c="soil"></rect>
-      <rect x="58" y="33" width="3" height="2" data-c="flA"></rect><rect x="59" y="35" width="1" height="2" data-c="stem"></rect>
-      <rect x="65" y="33" width="3" height="2" data-c="flB"></rect><rect x="66" y="35" width="1" height="2" data-c="stem"></rect>
-      <rect x="72" y="33" width="3" height="2" data-c="flA"></rect><rect x="73" y="35" width="1" height="2" data-c="stem"></rect>
-      <rect x="79" y="33" width="3" height="2" data-c="flB"></rect><rect x="80" y="35" width="1" height="2" data-c="stem"></rect>
-      <rect x="86" y="33" width="3" height="2" data-c="flA"></rect><rect x="87" y="35" width="1" height="2" data-c="stem"></rect>
-      <rect x="58" y="41" width="3" height="2" data-c="flB"></rect><rect x="59" y="43" width="1" height="2" data-c="stem"></rect>
-      <rect x="65" y="41" width="3" height="2" data-c="flA"></rect><rect x="66" y="43" width="1" height="2" data-c="stem"></rect>
-      <rect x="72" y="41" width="3" height="2" data-c="flB"></rect><rect x="73" y="43" width="1" height="2" data-c="stem"></rect>
-      <rect x="79" y="41" width="3" height="2" data-c="flA"></rect><rect x="80" y="43" width="1" height="2" data-c="stem"></rect>
-      <rect x="86" y="41" width="3" height="2" data-c="flB"></rect><rect x="87" y="43" width="1" height="2" data-c="stem"></rect>
-      <rect x="58" y="49" width="3" height="2" data-c="flA"></rect><rect x="59" y="51" width="1" height="2" data-c="stem"></rect>
-      <rect x="65" y="49" width="3" height="2" data-c="flB"></rect><rect x="66" y="51" width="1" height="2" data-c="stem"></rect>
-      <rect x="72" y="49" width="3" height="2" data-c="flA"></rect><rect x="73" y="51" width="1" height="2" data-c="stem"></rect>
-
-      <rect x="53" y="58" width="2" height="5" fill="#8a4b3a"></rect>
-      <polygon points="38,65 48,57 58,65" data-c="roof"></polygon>
-      <rect x="40" y="65" width="16" height="11" fill="#f1e3c6"></rect>
-      <rect x="46" y="70" width="4" height="6" fill="#7a5233"></rect>
-      <rect x="42" y="67" width="3" height="3" fill="#9fd3e6"></rect>
-      <rect x="51" y="67" width="3" height="3" fill="#9fd3e6"></rect>
-
-      <rect x="8" y="66" width="5" height="4" fill="#e8628f"></rect><rect x="13" y="66" width="5" height="4" fill="#fbfdf5"></rect><rect x="18" y="66" width="5" height="4" fill="#e8628f"></rect><rect x="23" y="66" width="5" height="4" fill="#fbfdf5"></rect>
-      <rect x="9" y="70" width="1" height="8" fill="#7a5233"></rect><rect x="26" y="70" width="1" height="8" fill="#7a5233"></rect>
-      <rect x="9" y="74" width="18" height="5" fill="#c58b4f"></rect>
-      <rect x="11" y="72" width="2" height="2" fill="#f2a65a"></rect><rect x="15" y="72" width="2" height="2" fill="#7fcf97"></rect><rect x="19" y="72" width="3" height="2" fill="#6aa7d6"></rect>
-      <rect x="29" y="76" width="3" height="3" fill="#b5713f"></rect><rect x="32" y="73" width="2" height="5" fill="#c9844f"></rect><rect x="29" y="75" width="1" height="1" fill="#2b2420"></rect>
-
-      <rect x="62" y="64" width="11" height="3" fill="#6aa7d6"></rect><rect x="63" y="67" width="9" height="6" fill="#efe2c9"></rect><rect x="67" y="70" width="2" height="3" fill="#7a5233"></rect>
-      <rect x="78" y="64" width="11" height="3" fill="#f6c945"></rect><rect x="79" y="67" width="9" height="6" fill="#efe2c9"></rect><rect x="83" y="70" width="2" height="3" fill="#7a5233"></rect>
-      <rect x="62" y="78" width="11" height="3" fill="#c94f58"></rect><rect x="63" y="81" width="9" height="6" fill="#efe2c9"></rect><rect x="67" y="84" width="2" height="3" fill="#7a5233"></rect>
-      <rect x="78" y="78" width="11" height="3" fill="#8f7aa8"></rect><rect x="79" y="81" width="9" height="6" fill="#efe2c9"></rect><rect x="83" y="84" width="2" height="3" fill="#7a5233"></rect>
-
-      <rect x="0" y="101" width="96" height="1" fill="#8a5a35"></rect>
-      <rect x="4" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="14" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="24" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="34" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="60" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="70" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="80" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="90" y="99" width="1" height="4" fill="#8a5a35"></rect>
-
-      <rect x="0" y="108" width="96" height="5" data-c="sand"></rect>
-      <rect x="0" y="113" width="96" height="13" data-c="river"></rect>
-      <polygon points="0,126 30,126 44,122 96,122 96,150 0,150" data-c="sea"></polygon>
-      <rect x="10" y="117" width="5" height="1" data-c="ripple"></rect><rect x="38" y="119" width="4" height="1" data-c="ripple"></rect><rect x="22" y="132" width="6" height="1" data-c="ripple"></rect><rect x="58" y="136" width="5" height="1" data-c="ripple"></rect><rect x="84" y="128" width="4" height="1" data-c="ripple"></rect>
-      <rect x="70" y="117" width="16" height="3" fill="#8a5a35"></rect><rect x="71" y="120" width="1" height="4" fill="#5e3d24"></rect><rect x="84" y="120" width="1" height="4" fill="#5e3d24"></rect>
-      <rect x="76" y="112" width="3" height="5" fill="#e8628f"></rect><rect x="76" y="110" width="3" height="2" fill="#f1d3b3"></rect>
-      <rect x="79" y="108" width="1" height="1" fill="#2b2420"></rect><rect x="80" y="107" width="1" height="1" fill="#2b2420"></rect><rect x="81" y="106" width="1" height="1" fill="#2b2420"></rect><rect x="82" y="105" width="1" height="1" fill="#2b2420"></rect>
-      <rect x="83" y="106" width="1" height="20" fill="#d6dde3"></rect>
-      <rect x="14" y="138" width="5" height="2" data-c="fish"></rect><rect x="19" y="137" width="1" height="1" data-c="fish"></rect><rect x="19" y="140" width="1" height="1" data-c="fish"></rect>
-      <rect x="36" y="144" width="4" height="2" data-c="fish"></rect><rect x="40" y="143" width="1" height="1" data-c="fish"></rect><rect x="40" y="146" width="1" height="1" data-c="fish"></rect>
-      
-        <g id="snow" fill="#ffffff">
-          <rect x="8" y="3" width="1" height="1"></rect><rect x="22" y="9" width="1" height="1"></rect><rect x="50" y="2" width="1" height="1"></rect><rect x="70" y="5" width="1" height="1"></rect><rect x="12" y="60" width="1" height="1"></rect><rect x="34" y="88" width="1" height="1"></rect><rect x="58" y="94" width="1" height="1"></rect><rect x="88" y="58" width="1" height="1"></rect><rect x="40" y="40" width="1" height="1"></rect><rect x="76" y="96" width="1" height="1"></rect>
-        </g>
-      
-    </svg>
-<button class="spot soon" style="left:0.00%;top:0.00%;width:100.00%;height:17.73%" data-msg="後山・大縱走：之後會開放" aria-label="後山・大縱走"><span>⛰️ 後山</span></button>
-<a class="spot below" style="left:5.13%;top:20.03%;width:35.38%;height:17.41%" href="fruit/" id="v-fruit" aria-label="果園・水果籃"><span>🍉 <strong>水果籃</strong></span></a>
-<a class="spot below" style="left:57.18%;top:20.03%;width:37.44%;height:16.75%" href="https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL" target="_blank" rel="noopener" id="v-food" aria-label="花田・吃飯簿"><span>🍱 <strong>記一餐</strong></span></a>
-<button class="spot below soon" style="left:39.49%;top:37.93%;width:21.03%;height:12.81%" data-msg="主屋・身體：之後會開放" aria-label="主屋・身體"><span>🏠 主屋</span></button>
-<a class="spot below" style="left:8.21%;top:43.02%;width:27.18%;height:9.85%" href="market/" id="v-money" aria-label="市集・記帳"><span>🐿️ <strong>記帳</strong></span></a>
-<button class="spot below soon" style="left:64.62%;top:42.36%;width:28.21%;height:15.76%" data-msg="部長村：之後會開放" aria-label="部長村"><span>🏘️ 部長村</span></button>
-<a class="spot" style="left:0.00%;top:72.25%;width:100.00%;height:27.59%" href="fishing/" id="v-fish" aria-label="溪→海・晨釣"><span>🎣 <strong>晨釣</strong></span></a>
+<div class="app">
+  <div class="scene" id="scene">
+    <div class="top">
+      <div class="day ink"><h1 id="date">Today</h1><p id="season">&nbsp;</p><span id="v1"></span></div>
+      <div class="clock ink"><b id="part">Day</b><span id="time">--:--</span><span id="v2"></span></div>
+    </div>
+  </div>
+  <section class="sheet ink">
+    <div class="tab">Quests</div>
+    <h2><span id="o1"></span>Today<span id="o2"></span></h2><span class="cnt" id="cnt"></span>
+    <div class="list" id="list"></div>
+    <span id="v3"></span><span id="v4"></span>
+  </section>
+  <p id="toast"></p>
 </div>
-<p id="toast"></p>
-</main>
-<script>
-{
-const P = {
-      '春': { sky:'#bfe6f5', mtn:'#5f9a6a', cap:'#e9f2ef', grass:'#86c66f', grassDk:'#74b45f', path:'#d9c08f', tree:'#3f8a4c', treeHi:'#79c27a', fruit:'#f6f1f4', weed:'#4f7a3a', soil:'#8a6a4a', flA:'#f28cae', flB:'#f6c945', stem:'#3f8a4c', roof:'#c94f58', sand:'#e6d3a3', river:'#5fb0db', sea:'#3f8fc9', ripple:'#d8f0fb', fish:'#2f6f9f', snow:false,
-        desc:'春・濾泡期：精力回升，適合試新東西、稍微加一點重量' },
-      '夏': { sky:'#8fd3f4', mtn:'#3f8a55', cap:'#d8efe6', grass:'#5fb84f', grassDk:'#4fa544', path:'#e0c48a', tree:'#2f7a3f', treeHi:'#6cc06a', fruit:'#e84a4a', weed:'#3d6a2c', soil:'#7a5a3a', flA:'#e8628f', flB:'#f2a65a', stem:'#2f7a3f', roof:'#c94f58', sand:'#f0dca8', river:'#3fa0dc', sea:'#2a7fc4', ripple:'#cdeefc', fish:'#1f5f8f', snow:false,
-        desc:'夏・排卵期：精力高峰，想挑戰重量就是這幾天' },
-      '秋': { sky:'#f3d9a8', mtn:'#8a7a4a', cap:'#efe6d2', grass:'#b9b45a', grassDk:'#a5a04c', path:'#d6b47a', tree:'#c9772f', treeHi:'#f2a65a', fruit:'#8a2f2f', weed:'#6f6a2c', soil:'#7a5a3a', flA:'#d9773a', flB:'#b5713f', stem:'#6f6a2c', roof:'#a8453a', sand:'#e6cf9a', river:'#4a8fb0', sea:'#3a7aa0', ripple:'#cfe3ea', fish:'#2a5a78', snow:false,
-        desc:'秋・黃體期：維持就好；多吃一百多大卡、情緒起伏都是荷爾蒙，不是你的問題' },
-      '冬': { sky:'#cfd9e3', mtn:'#8a9aa8', cap:'#ffffff', grass:'#e6edf1', grassDk:'#d5dfe6', path:'#c3ccd3', tree:'#5f7f72', treeHi:'#e6edf1', fruit:'#5f7f72', weed:'#9aa8a0', soil:'#b9c3ca', flA:'#d5dfe6', flB:'#d5dfe6', stem:'#b9c3ca', roof:'#8a4b5a', sand:'#d5d9d6', river:'#7fa8c4', sea:'#5f8fb0', ripple:'#eef4f8', fish:'#3f6a88', snow:true,
-        desc:'冬・月經期：降低強度，休息也算數；多喝溫水、補鐵' }
-    };
-    
-const KEY='manor:season';
-let cur='秋';try{cur=localStorage.getItem(KEY)||'秋'}catch(e){}
-const chip=document.getElementById('chip');
-const EMO={冬:'❄️',春:'🌱',夏:'☀️',秋:'🍂'};
-function paint(){
-  const p=P[cur];
-  document.querySelectorAll('[data-c]').forEach(el=>el.setAttribute('fill',p[el.dataset.c]));
-  document.getElementById('snow').style.display=p.snow?'':'none';
-  document.getElementById('desc').textContent=p.desc.replace(/^.・/,'');
-}
-// 季節只跟著經期紀錄走，不能手動切
-window.__setAuto=a=>{ if(!a){chip.hidden=true;paint();return}
-  cur=a.season; try{localStorage.setItem(KEY,cur)}catch(e){}
-  chip.hidden=false; chip.textContent=EMO[cur]+' '+cur+'天・'+(cur==='冬'?'經期第 ':'週期第 ')+a.day+' 天'; paint() };
-paint();
-document.querySelectorAll('.soon').forEach(b=>b.onclick=()=>{document.getElementById('toast').textContent=b.dataset.msg});
-}
-</script>
 <script type="module">
+import { icon, tick, SCENES, BUSH } from "./lib/scene.js";
 import { seasonOn, ymd } from "./lib/season.js";
 import { thisWeek } from "./lib/budget.js";
-const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const fmt=n=>Math.round(n).toLocaleString("en-US");
-const MAP={"t-fish":"v-fish","t-fruit":"v-fruit","t-money":"v-money"};
-const tile=(id,text,cls)=>{const t=document.getElementById(MAP[id]);t.querySelector("strong").textContent=text;t.classList.remove("done","warn");if(cls)t.classList.add(cls)};
-window.__setAuto(seasonOn());
+const $ = id => document.getElementById(id);
+const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const FOOD = "https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL";
+const vine = pos => `<svg class="vine" viewBox="0 0 30 30" style="${pos}"><path d="M3 27C3 14 10 6 27 3" stroke="#4b6b3a" stroke-width="1.6" fill="none"/><path d="M8 17q-5-1-4-6q5 1 4 6zM14 10q-1-5 4-6q1 5-4 6zM21 6q2-4 6-2q-2 4-6 2z" fill="#86a85e" stroke="#2b2622" stroke-width=".8"/></svg>`;
+const orn = flip => `<svg viewBox="0 0 46 12" style="${flip ? "transform:scaleX(-1)" : ""}"><path d="M2 6h30" stroke="#2b2622" stroke-width="1"/><path d="M34 6q4-5 9-2q-4 1-9 2q4 3 9 2q-5 3-9-2z" fill="#86a85e" stroke="#2b2622" stroke-width=".7"/><circle cx="6" cy="6" r="1.6" fill="#2b2622"/></svg>`;
+$("v1").outerHTML = vine("left:-4px;bottom:-6px"); $("v2").remove();
+$("v3").outerHTML = vine("right:-5px;top:-6px;transform:rotate(180deg)"); $("v4").outerHTML = vine("left:-5px;bottom:-6px");
+$("o1").outerHTML = orn(false); $("o2").outerHTML = orn(true);
 
-// 晨釣：今天的狀態
-(()=>{const r=get("fishing:day:"+ymd(new Date())), set=get("fishing:settings");
-  if(!r&&!set){tile("t-fish","還沒開始用");return}
-  if(r&&r.status==="caught") tile("t-fish","釣起 "+(r.fish||[]).length+" 條 🐟","done");
-  else if(r&&r.status==="splash") tile("t-fish","準時起床，魚脫鉤了","done");
-  else if(r&&r.late&&r.late.doneAt) tile("t-fish","晚起，但有做完","done");
-  else { const t=r&&r.target; const now=new Date(); const hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-    tile("t-fish", t&&hm<t ? "目標 "+t+" 起床" : "今天還沒釣", t&&hm<t ? "" : "warn"); }
+// 季節：跟著經期紀錄走
+const EN = { 冬: ["Winter", "Period"], 春: ["Spring", "Follicular"], 夏: ["Summer", "Ovulation"], 秋: ["Autumn", "Luteal"] };
+let ph = seasonOn(), S = ph ? EN[ph.season][0] : (localStorage.getItem("manor:seasonEN") || "Autumn");
+const TIP = {
+  Winter: { move: "A walk counts. Keep weights light.", food: "Iron-rich food helps today" },
+  Spring: { move: "Good week to try a new lift.", food: "Goal 1,800–2,000 kcal" },
+  Summer: { move: "Peak energy. Go heavy if it feels good.", food: "Goal 1,800–2,000 kcal" },
+  Autumn: { move: "Hold your weights steady.", food: "Eating ~170 kcal more is normal now" } };
+
+function drawScene() {
+  const box = $("scene"); box.querySelector("svg")?.remove();
+  box.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 320 380" preserveAspectRatio="xMidYMax slice"><defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs><g class="l" filter="url(#rough)">${SCENES[S]()}${BUSH[S]()}</g></svg>`);
+  $("season").textContent = ph ? `${S} · Day ${ph.day} · ${EN[ph.season][1]}` : S;
+}
+const d = new Date();
+$("date").textContent = d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+function tickClock() {
+  const n = new Date(), h = n.getHours();
+  $("time").textContent = String(h).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+  $("part").textContent = h < 5 ? "Night" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 21 ? "Evening" : "Night";
+}
+tickClock(); setInterval(tickClock, 30000);
+
+// 地圖圖釘
+const PINS = [["fish", 16, 86, "fishing/", "Morning catch"], ["fruit", 20, 58, "fruit/", "Workouts"], ["home", 50, 50, null, "House"], ["bowl", 81, 57, FOOD, "Meals"], ["coin", 33, 73, "market/", "Budget"]];
+const QC = { fish: "#7fa7c9", fruit: "#d97a76", bowl: "#e3c27a", coin: "#dea53c", home: "#c9a98a" };
+const done = new Set();
+function drawPins() {
+  $("scene").querySelectorAll(".pin").forEach(p => p.remove());
+  $("scene").insertAdjacentHTML("beforeend", PINS.map(([k, x, y, href, label]) => href
+    ? `<a class="pin${done.has(k) ? " done" : ""}" href="${href}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""} aria-label="${label}" style="left:${x}%;top:${y}%">${icon(k, QC[k])}</a>`
+    : `<button class="pin" type="button" aria-label="${label}" data-soon style="left:${x}%;top:${y}%">${icon(k, QC[k])}</button>`).join(""));
+  $("scene").querySelector("[data-soon]").onclick = () => { $("toast").textContent = "The house opens later." };
+}
+
+// 任務清單
+const Q = { fish: {}, fruit: {}, bowl: {}, coin: {} };
+function drawList() {
+  const rows = [["fish", "fishing/", "Morning catch"], ["fruit", "fruit/", "Workouts"], ["bowl", FOOD, "Meals"], ["coin", "market/", "Budget"]];
+  const firstOpen = rows.find(([k]) => !Q[k].done)?.[0];
+  $("list").innerHTML = rows.map(([k, href, title]) => {
+    const q = Q[k], ext = href.startsWith("http") ? ' target="_blank" rel="noopener"' : "";
+    const right = q.done ? tick("#86a85e") : `<em>${q.value ?? "–"}</em>`;
+    return `<a class="q${k === firstOpen ? " now" : ""}" href="${href}"${ext}><div class="ico">${icon(k, QC[k])}</div><div><b>${title}</b><span></span></div>${right}</a>`;
+  }).join("");
+  [...$("list").children].forEach((el, i) => { el.querySelector("span").textContent = Q[rows[i][0]].sub || "" });
+  const n = rows.filter(([k]) => Q[k].done).length;
+  $("cnt").textContent = `${n} / 4`;
+  done.clear(); rows.forEach(([k]) => Q[k].done && done.add(k)); drawPins();
+}
+
+// 晨釣：今天
+(() => {
+  const r = get("fishing:day:" + ymd(new Date())), t = r && r.target;
+  if (r && r.status === "caught") Object.assign(Q.fish, { done: true, sub: `Caught ${(r.fish || []).length} fish` });
+  else if (r && r.status === "splash") Object.assign(Q.fish, { done: true, sub: "Up on time, the fish got away" });
+  else if (r && r.late && r.late.doneAt) Object.assign(Q.fish, { done: true, sub: "Late, but the route is done" });
+  else { const now = new Date(), hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    Object.assign(Q.fish, { sub: t && hm < t ? `Alarm at ${t}` : "Not caught today", value: "–" }); }
 })();
-
-// 水果籃：本週重訓、有氧
-(()=>{const d=new Date(); d.setDate(d.getDate()-((d.getDay()+6)%7)); const w=get("fruit:week:"+ymd(d)), set=get("fruit:settings")||{};
-  const parts=set.parts?Object.values(set.parts).filter(p=>p.on).length:3, cardio=set.cardio||3;
-  const lifts=w&&w.lifts?Object.values(w.lifts).filter(x=>x&&x.done).length:0, climbs=w&&w.climbs?w.climbs.filter(x=>x&&x.done).length:0;
-  const name=set.cardioName||"有氧";
-  tile("t-fruit","重訓 "+lifts+"/"+parts+" "+name+" "+climbs+"/"+cardio, lifts>=parts&&climbs>=cardio?"done":"");
+// 水果籃：本週
+(() => {
+  const m = new Date(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
+  const w = get("fruit:week:" + ymd(m)), set = get("fruit:settings") || {};
+  const parts = set.parts ? Object.values(set.parts).filter(p => p.on).length : 3, cardio = set.cardio || 3;
+  const lifts = w && w.lifts ? Object.values(w.lifts).filter(x => x && x.done).length : 0;
+  const climbs = w && w.climbs ? w.climbs.filter(x => x && x.done).length : 0;
+  Object.assign(Q.fruit, { done: lifts >= parts && climbs >= cardio, value: `${lifts}/${parts}`, sub: `Cardio ${climbs}/${cardio}. ${TIP[S].move}` });
 })();
+Object.assign(Q.bowl, { value: "–", sub: TIP[S].food });
+const money = rows => { const w = thisWeek(rows), days = 7 - ((new Date().getDay() + 6) % 7);
+  Object.assign(Q.coin, { value: (w.left < 0 ? "−" : "") + "NT$" + fmt(Math.abs(w.left)), sub: `${days} day${days > 1 ? "s" : ""} left this week` }) };
+const cache = get("market:spend-cache"); if (Array.isArray(cache)) money(cache); else Object.assign(Q.coin, { sub: "Sign in at the market first" });
+drawScene(); drawList();
 
-// 市集：先用手機上的快取，登入了再抓最新
-const money=rows=>{const w=thisWeek(rows); tile("t-money",(w.left<0?"超支 ":"剩 ")+fmt(Math.abs(w.left))+" 元", w.left<0?"warn":"")};
-const cache=get("market:spend-cache"); if(Array.isArray(cache)) money(cache);
-try{
+// 雲端：最新的經期、熱量、記帳
+try {
   const { sb } = await import("./lib/sb.js");
-  const { data:{ session } } = await sb.auth.getSession();
-  if(session){
-    const c = await sb.from("kv").select("value").eq("app","fruit").eq("key","cycle").maybeSingle();
-    if(!c.error && c.data){ try{localStorage.setItem("fruit:cycle",c.data.value)}catch(e){} window.__setAuto(seasonOn()); }
-    // 花田：今天吃了多少（凌晨 4 點前算前一天，跟吃飯簿一樣）
-    const fd = ymd(new Date(Date.now() - 4*3600000));
-    const fm = await sb.from("food_meal").select("kcal_low,kcal_high").eq("d", fd);
-    if(!fm.error && fm.data){ const lo=fm.data.reduce((a,r)=>a+r.kcal_low,0), hi=fm.data.reduce((a,r)=>a+r.kcal_high,0);
-      const t=document.getElementById("v-food").querySelector("strong");
-      t.textContent = fm.data.length ? (lo===hi?fmt(lo):fmt(lo)+"–"+fmt(hi))+" 卡" : "今天還沒記"; }
-    const { data, error } = await sb.from("spend").select("id,item,amt,d,ts"); if(!error){ money(data); try{localStorage.setItem("market:spend-cache",JSON.stringify(data))}catch(e){} } }
-  else if(!Array.isArray(cache)) tile("t-money","到市集登入");
-}catch(e){}
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    const c = await sb.from("kv").select("value").eq("app", "fruit").eq("key", "cycle").maybeSingle();
+    if (!c.error && c.data) { try { localStorage.setItem("fruit:cycle", c.data.value) } catch (e) {}
+      ph = seasonOn(); if (ph) { S = EN[ph.season][0]; try { localStorage.setItem("manor:seasonEN", S) } catch (e) {} } drawScene(); }
+    const fm = await sb.from("food_meal").select("kcal_low,kcal_high").eq("d", ymd(new Date(Date.now() - 4 * 3600000)));
+    if (!fm.error && fm.data) { const lo = fm.data.reduce((a, r) => a + r.kcal_low, 0), hi = fm.data.reduce((a, r) => a + r.kcal_high, 0);
+      Object.assign(Q.bowl, fm.data.length ? { value: lo === hi ? `${fmt(lo)} kcal` : `${fmt(lo)}–${fmt(hi)}`, sub: TIP[S].food } : { value: "–", sub: "No meals logged yet" }); }
+    const sp = await sb.from("spend").select("id,item,amt,d,ts");
+    if (!sp.error) { money(sp.data); try { localStorage.setItem("market:spend-cache", JSON.stringify(sp.data)) } catch (e) {} }
+    Q.fruit.sub = Q.fruit.sub.replace(/\. .*$/, ". " + TIP[S].move);
+    drawList();
+  }
+} catch (e) {}
 </script>
 </body>
 </html>
