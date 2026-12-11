@@ -16,9 +16,6 @@ body{margin:0;background:#14231c;color:#eef5e8;font:16px/1.5 Huninn,'PingFang TC
 main{max-width:520px;margin:0 auto}
 header{padding:14px 14px 10px;display:grid;gap:8px}
 h1{margin:0;font-size:22px;font-weight:400}
-.seasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.seasons button{min-height:44px;font:inherit;border:2px solid #5b8f70;background:#1e3329;color:#eef5e8;cursor:pointer}
-.seasons button[aria-pressed=true]{background:#f6c945;border-color:#f6c945;color:#14231c}
 #desc{margin:0;font-size:13px;color:#a9c0b0;min-height:20px}
 .map{position:relative}
 .spot{position:absolute;display:block;background:transparent;border:0;padding:0;font:inherit;color:#fff;cursor:pointer;-webkit-tap-highlight-color:rgba(246,201,69,.3)}
@@ -30,7 +27,7 @@ h1{margin:0;font-size:22px;font-weight:400}
 .tile b{display:block;font-weight:400;font-size:12px;color:#a9c0b0}
 .tile span{font-size:15px}
 .tile.done{border-color:#7fd18b}.tile.warn span{color:#f6c945}
-#chip{justify-self:start;font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border:2px solid #5b8f70;background:#1e3329;color:#eef5e8;cursor:pointer}
+#chip{margin:0;font-size:15px}
 #toast{margin:10px 14px;font-size:13px;color:#a9c0b0;min-height:20px}
 </style>
 </head>
@@ -38,8 +35,7 @@ h1{margin:0;font-size:22px;font-weight:400}
 <main>
 <header>
 <h1>人生莊園</h1>
-<button id="chip" type="button" aria-live="polite"></button>
-<div class="seasons" id="seasons" hidden></div>
+<p id="chip" hidden></p>
 <p id="desc"></p>
 </header>
 <nav class="today" aria-label="今天">
@@ -152,24 +148,21 @@ const P = {
     };
     
 const KEY='manor:season';
-let manual='冬';try{manual=localStorage.getItem(KEY)||'冬'}catch(e){}
-let cur=manual, auto=null, preview=false;
-const box=document.getElementById('seasons'), chip=document.getElementById('chip');
-const EMO={冬:'❄️',春:'🌱',夏:'☀️',秋:'🍂'}, ORDER=['冬','春','夏','秋'];
+let cur='秋';try{cur=localStorage.getItem(KEY)||'秋'}catch(e){}
+const chip=document.getElementById('chip');
+const EMO={冬:'❄️',春:'🌱',夏:'☀️',秋:'🍂'};
 function paint(){
   const p=P[cur];
   document.querySelectorAll('[data-c]').forEach(el=>el.setAttribute('fill',p[el.dataset.c]));
   document.getElementById('snow').style.display=p.snow?'':'none';
   document.getElementById('desc').textContent=p.desc;
-  box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===cur));
-  if(auto){chip.textContent=preview?EMO[cur]+' 預覽'+cur+'天（再點切換，重開回到今天）':EMO[cur]+' 今天是'+cur+'天・週期第 '+auto.day+' 天'+(auto.late?'（比預計晚 '+auto.late+' 天）':'');}
 }
-window.__setAuto=a=>{auto=a; if(a){cur=a.season;chip.hidden=false;box.hidden=true}else{chip.hidden=true;box.hidden=false} paint()};
-chip.onclick=()=>{if(!auto)return;preview=true;cur=ORDER[(ORDER.indexOf(cur)+1)%4];paint()};
-chip.hidden=true; box.hidden=false;
-ORDER.forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{cur=k;try{localStorage.setItem(KEY,k)}catch(e){}paint()};box.appendChild(b)});
-document.querySelectorAll('.soon').forEach(b=>b.onclick=()=>{document.getElementById('toast').textContent=b.dataset.msg});
+// 季節只跟著經期紀錄走，不能手動切
+window.__setAuto=a=>{ if(!a){chip.hidden=true;paint();return}
+  cur=a.season; try{localStorage.setItem(KEY,cur)}catch(e){}
+  chip.hidden=false; chip.textContent=EMO[cur]+' '+cur+'天・'+(cur==='冬'?'經期第 ':'週期第 ')+a.day+' 天'; paint() };
 paint();
+document.querySelectorAll('.soon').forEach(b=>b.onclick=()=>{document.getElementById('toast').textContent=b.dataset.msg});
 }
 </script>
 <script type="module">
@@ -204,7 +197,10 @@ const cache=get("market:spend-cache"); if(Array.isArray(cache)) money(cache);
 try{
   const { sb } = await import("./lib/sb.js");
   const { data:{ session } } = await sb.auth.getSession();
-  if(session){ const { data, error } = await sb.from("spend").select("id,item,amt,d,ts"); if(!error){ money(data); try{localStorage.setItem("market:spend-cache",JSON.stringify(data))}catch(e){} } }
+  if(session){
+    const c = await sb.from("kv").select("value").eq("app","fruit").eq("key","cycle").maybeSingle();
+    if(!c.error && c.data){ try{localStorage.setItem("fruit:cycle",c.data.value)}catch(e){} window.__setAuto(seasonOn()); }
+    const { data, error } = await sb.from("spend").select("id,item,amt,d,ts"); if(!error){ money(data); try{localStorage.setItem("market:spend-cache",JSON.stringify(data))}catch(e){} } }
   else if(!Array.isArray(cache)) tile("t-money","到市集登入");
 }catch(e){}
 </script>
