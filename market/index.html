@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a0f1f">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>市集・記帳</title>
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--card:#24172b;--line:#3a2a44;--ink:#fff;--dim:#b9a9c9;--rose:#ff8fa3;--dusk:#8f7aa8;--ok:#cfe8d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+main{max-width:460px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom)) 38px}
+h1{font-size:17px;font-weight:500;color:var(--dim);margin:0 0 4px}
+.wk{font-size:14px;color:var(--dusk)}
+.big{font:300 clamp(64px,22vw,96px)/1 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em;margin:14px 0 6px;font-variant-numeric:tabular-nums}
+.big small{font-size:.32em;color:var(--dim);margin-left:6px;letter-spacing:0}
+.big.neg{color:var(--rose)}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--dusk),var(--rose));border-radius:7px;transition:width .5s}
+.sub{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin-top:8px}
+.sub b{color:var(--ink);font-weight:500}
+form{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;margin:22px 0 8px}
+input,button{font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+#d{grid-column:1}
+button.add{grid-column:2;background:var(--rose);color:#2a0e18;border:0;font-weight:700}
+.list{margin-top:14px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row .t{flex:1}
+.row .t span{display:block;font-size:13px;color:var(--dim)}
+.row .a{font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row button{min-height:36px;width:36px;padding:0;border:0;background:none;color:var(--dim);font-size:20px}
+h2{font-size:15px;font-weight:500;color:var(--dim);margin:28px 0 6px}
+.empty{color:var(--dim);font-size:14px;padding:12px 0}
+.note{font-size:13px;color:var(--dim);margin-top:24px;line-height:1.6}
+.msg{font-size:13px;color:var(--rose);min-height:1.2em}
+#login{display:none}
+#login form{grid-template-columns:1fr;margin-top:18px}
+#login form button{background:var(--rose);color:#2a0e18;border:0;font-weight:700}
+#login .alt{background:none;border:1px solid var(--line);color:var(--dim)}
+.out{background:none;border:0;color:var(--dusk);font-size:13px;min-height:auto;padding:0;text-decoration:underline}
+body.need-login #app{display:none}
+body.need-login #login{display:block}
+.handle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:99;width:30px;height:64px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:rgba(20,35,28,.78);color:#fff;font:13px/1 -apple-system,'PingFang TC',sans-serif;text-decoration:none;border-radius:0 10px 10px 0}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<a class="handle" href="../" aria-label="回莊園">莊園</a>
+<main>
+ <section id="login">
+  <h1>🐿️ 市集・記帳</h1>
+  <p class="note" style="margin-top:8px">登入一次之後就會一直記得。</p>
+  <form id="lf">
+    <input id="email" type="email" autocomplete="email" placeholder="email" required>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="密碼（至少 6 個字）" minlength="6" required>
+    <button type="submit">登入</button>
+    <button type="button" class="alt" id="signup">第一次用：建立帳號</button>
+  </form>
+  <div class="msg" id="lmsg"></div>
+ </section>
+
+ <section id="app">
+  <h1>🐿️ 這週還能花</h1>
+  <div class="wk" id="wk"></div>
+  <div class="big" id="big">—</div>
+  <div class="meter"><i id="bar" style="width:0"></i></div>
+  <div class="sub"><span>已花 <b id="spent">0</b></span><span>額度 <b id="cap">5,000</b></span><span>剩 <b id="days"></b> 天，一天約 <b id="perday"></b></span></div>
+
+  <form id="f">
+    <input id="item" placeholder="花了什麼（午餐、衛生棉…）" autocomplete="off" required>
+    <input id="amt" type="number" inputmode="numeric" min="1" placeholder="金額" required>
+    <input id="d" type="date" aria-label="日期">
+    <button class="add" type="submit">記一筆</button>
+  </form>
+  <div class="msg" id="msg">同步中…</div>
+
+  <div class="list" id="list"></div>
+  <h2>之前幾週</h2>
+  <div id="past"></div>
+
+  <p class="note">每週一到週日，額度 5,000。固定訂閱和出國專款不算在內。<br>這週超過的金額會從下週的額度扣掉，沒有花完的不累積。<br>單筆 3,000 以上，先問自己「這筆錢從哪來？」<br>1/20 記得從緊急金轉 4 萬到活存（1/22 自動扣卡費）。</p>
+  <p class="note"><button class="out" id="out" type="button">登出</button></p>
+ </section>
+</main>
+<script type="module">
+import { sb } from "../lib/sb.js";
+const CAP=5000, START="2026-12-07";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const md=d=>(d.getMonth()+1)+"/"+d.getDate();
+const WD="日一二三四五六";
+const KEY="market:spend-cache";
+let rows=[];
+try{const c=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(c))rows=c}catch(e){}
+$("d").value=ymd(new Date());
+
+function render(){
+  const today=new Date(), thisMon=monday(today);
+  const weeks=[];
+  for(let m=parse(START); m<=thisMon; m=new Date(m.getFullYear(),m.getMonth(),m.getDate()+7)) weeks.push(m);
+  let carry=0; const info=[];
+  for(const m of weeks){
+    const end=new Date(m.getFullYear(),m.getMonth(),m.getDate()+6);
+    const its=rows.filter(r=>{const d=parse(r.d);return d>=m&&d<=end}).sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0));
+    const spent=its.reduce((s,r)=>s+(+r.amt||0),0), cap=CAP+carry, left=cap-spent;
+    info.push({m,end,its,spent,cap,left});
+    carry=Math.min(0,left);
+  }
+  const w=info[info.length-1];
+  $("wk").textContent=md(w.m)+"（一）– "+md(w.end)+"（日）";
+  const big=$("big"); big.innerHTML=(w.left<0?"−":"")+fmt(Math.abs(w.left))+"<small>元</small>"; big.classList.toggle("neg",w.left<0);
+  $("bar").style.width=Math.max(0,Math.min(100,w.left/w.cap*100))+"%";
+  $("spent").textContent=fmt(w.spent); $("cap").textContent=fmt(w.cap);
+  const daysLeft=7-((today.getDay()+6)%7); $("days").textContent=daysLeft;
+  $("perday").textContent=fmt(Math.max(0,w.left)/daysLeft);
+  $("list").innerHTML=w.its.length?w.its.map(r=>{const d=parse(r.d);return `<div class="row"><div class="t">${esc(r.item)}<span>${md(d)}（${WD[d.getDay()]}）</span></div><div class="a">${fmt(r.amt)}</div><button data-id="${esc(r.id)}" aria-label="刪除">×</button></div>`}).join(""):'<div class="empty">這週還沒有記帳。</div>';
+  const past=info.slice(0,-1).reverse();
+  $("past").innerHTML=past.length?past.map(p=>`<div class="row"><div class="t">${md(p.m)}–${md(p.end)}<span>額度 ${fmt(p.cap)}</span></div><div class="a">花 ${fmt(p.spent)}｜${p.left<0?"超過 "+fmt(-p.left):"剩 "+fmt(p.left)}</div></div>`).join(""):'<div class="empty">這是第一週。</div>';
+}
+
+async function load(){
+  const {data,error}=await sb.from("spend").select("id,item,amt,d,ts");
+  if(error){$("msg").textContent="讀取失敗，請重新整理";return}
+  rows=data; try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}
+  $("msg").textContent=""; render();
+}
+
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-id]"); if(!b) return;
+  b.disabled=true;
+  const {error}=await sb.from("spend").delete().eq("id",b.dataset.id);
+  if(error){$("msg").textContent="刪除失敗，再試一次";b.disabled=false;return}
+  await load();
+});
+
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const item=$("item").value.trim(), amt=Math.round(+$("amt").value), d=$("d").value||ymd(new Date());
+  if(!item||!(amt>0)) return;
+  const id="e"+Date.now()+Math.random().toString(36).slice(2,6);
+  const btn=e.submitter; if(btn) btn.disabled=true;
+  const {error}=await sb.from("spend").insert({id,item,amt,d,ts:Date.now()});
+  if(btn) btn.disabled=false;
+  if(error){$("msg").textContent="沒存成功，再試一次";return}
+  $("item").value="";$("amt").value="";$("d").value=ymd(new Date());
+  await load();
+  $("msg").textContent=amt>=3000?"記好了。這筆 3,000 以上，錢從哪來想好了嗎？":"記好了 🐿️";
+});
+
+// 登入
+async function auth(kind){
+  const email=$("email").value.trim(), password=$("pw").value;
+  if(!email||password.length<6){$("lmsg").textContent="email 和密碼（至少 6 個字）都要填";return}
+  $("lmsg").textContent="處理中…";
+  const r=kind==="up"?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+  if(r.error){$("lmsg").textContent=(kind==="up"?"建立失敗：":"登入失敗：")+r.error.message;return}
+  if(!r.data.session){$("lmsg").textContent="帳號建好了，但需要先到信箱點確認信";return}
+  $("lmsg").textContent="";
+}
+$("lf").addEventListener("submit",e=>{e.preventDefault();auth("in")});
+$("signup").addEventListener("click",()=>auth("up"));
+$("out").addEventListener("click",()=>sb.auth.signOut());
+
+let shown=false;
+sb.auth.onAuthStateChange((ev,session)=>{
+  document.body.classList.toggle("need-login",!session);
+  if(session&&!shown){shown=true;render();load()}
+  if(!session) shown=false;
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shown)load()});
+setInterval(render,60000);
+</script>
+</body>
+</html>
