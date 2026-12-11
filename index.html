@@ -193,6 +193,12 @@ try{
   if(session){
     const c = await sb.from("kv").select("value").eq("app","fruit").eq("key","cycle").maybeSingle();
     if(!c.error && c.data){ try{localStorage.setItem("fruit:cycle",c.data.value)}catch(e){} window.__setAuto(seasonOn()); }
+    // 花田：今天吃了多少（凌晨 4 點前算前一天，跟吃飯簿一樣）
+    const fd = ymd(new Date(Date.now() - 4*3600000));
+    const fm = await sb.from("food_meal").select("kcal_low,kcal_high").eq("d", fd);
+    if(!fm.error && fm.data){ const lo=fm.data.reduce((a,r)=>a+r.kcal_low,0), hi=fm.data.reduce((a,r)=>a+r.kcal_high,0);
+      const t=document.getElementById("v-food").querySelector("strong");
+      t.textContent = fm.data.length ? "今天 "+(lo===hi?fmt(lo):fmt(lo)+"–"+fmt(hi))+" 卡" : "今天還沒記"; }
     const { data, error } = await sb.from("spend").select("id,item,amt,d,ts"); if(!error){ money(data); try{localStorage.setItem("market:spend-cache",JSON.stringify(data))}catch(e){} } }
   else if(!Array.isArray(cache)) tile("t-money","到市集登入");
 }catch(e){}
