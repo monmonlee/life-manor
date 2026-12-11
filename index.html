@@ -14,19 +14,18 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#14231c;color:#eef5e8;font:16px/1.5 Huninn,'PingFang TC',sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:520px;margin:0 auto}
-header{padding:14px 14px 10px;display:grid;gap:8px}
+header{padding:8px 12px 8px;display:grid;gap:2px}
 h1{margin:0;font-size:22px;font-weight:400}
-#desc{margin:0;font-size:13px;color:#a9c0b0;min-height:20px}
+#desc{margin:0;font-size:12px;line-height:1.4;color:#a9c0b0;min-height:17px}
 .map{position:relative}
 .spot{position:absolute;display:block;background:transparent;border:0;padding:0;font:inherit;color:#fff;cursor:pointer;-webkit-tap-highlight-color:rgba(246,201,69,.3)}
-.spot span{position:absolute;left:4px;bottom:4px;font-size:12px;padding:2px 6px;background:rgba(20,35,28,.82);white-space:nowrap}
-.spot:active span,.spot:focus-visible span{background:#f6c945;color:#14231c}
+.spot span{position:absolute;left:4px;bottom:4px;font-size:11px;line-height:1.25;padding:3px 7px 4px;background:rgba(20,35,28,.86);border:2px solid #0c1611;box-shadow:2px 2px 0 rgba(0,0,0,.35);white-space:nowrap;text-align:left}
+.spot span strong{display:block;font-weight:400;font-size:15px;color:#fff}
+.spot span strong:empty{display:none}
+.spot.done span{border-color:#7fd18b}.spot.done strong{color:#b9f0c0}
+.spot.warn strong{color:#f6c945}
+.spot:active span,.spot:focus-visible span{background:#f6c945;color:#14231c}.spot:active strong{color:#14231c}
 .soon span{opacity:.7}
-.today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 14px 10px}
-.tile{display:block;min-height:58px;padding:8px 10px;background:#1e3329;border:2px solid #2e4b3c;color:#eef5e8;text-decoration:none}
-.tile b{display:block;font-weight:400;font-size:12px;color:#a9c0b0}
-.tile span{font-size:15px}
-.tile.done{border-color:#7fd18b}.tile.warn span{color:#f6c945}
 #chip{margin:0;font-size:15px}
 #toast{margin:10px 14px;font-size:13px;color:#a9c0b0;min-height:20px}
 </style>
@@ -34,16 +33,9 @@ h1{margin:0;font-size:22px;font-weight:400}
 <body>
 <main>
 <header>
-<h1>人生莊園</h1>
 <p id="chip" hidden></p>
 <p id="desc"></p>
 </header>
-<nav class="today" aria-label="今天">
-<a class="tile" id="t-fish" href="fishing/"><b>🎣 晨釣・今天</b><span>—</span></a>
-<a class="tile" id="t-fruit" href="fruit/"><b>🍉 水果籃・本週</b><span>—</span></a>
-<a class="tile" id="t-money" href="market/"><b>🐿️ 這週還能花</b><span>—</span></a>
-<a class="tile" id="t-food" href="https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL" target="_blank" rel="noopener"><b>🍱 吃飯簿</b><span>記一餐 →</span></a>
-</nav>
 <div class="map">
 <svg viewBox="0 0 96 150" shape-rendering="crispEdges" aria-hidden="true" style="display:block;width:100%;height:auto">
       <rect x="0" y="0" width="96" height="27" data-c="sky"></rect>
@@ -125,14 +117,14 @@ h1{margin:0;font-size:22px;font-weight:400}
       
     </svg>
 <button class="spot soon" style="left:0.00%;top:0.00%;width:100.00%;height:17.73%" data-msg="後山・大縱走：之後會開放"><span>後山・大縱走</span></button>
-<a class="spot" style="left:5.13%;top:20.03%;width:35.38%;height:17.41%" href="fruit/"><span>果園・水果籃</span></a>
-<a class="spot" style="left:57.18%;top:20.03%;width:37.44%;height:16.75%" href="https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL" target="_blank" rel="noopener"><span>花田・吃飯簿</span></a>
+<a class="spot" style="left:5.13%;top:20.03%;width:35.38%;height:17.41%" href="fruit/" id="v-fruit"><span>果園・水果籃<strong></strong></span></a>
+<a class="spot" style="left:57.18%;top:20.03%;width:37.44%;height:16.75%" href="https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL" target="_blank" rel="noopener" id="v-food"><span>花田・吃飯簿<strong>記一餐 →</strong></span></a>
 <button class="spot soon" style="left:39.49%;top:37.93%;width:21.03%;height:12.81%" data-msg="主屋・身體：之後會開放"><span>主屋・身體</span></button>
-<a class="spot" style="left:8.21%;top:43.02%;width:27.18%;height:9.85%" href="market/"><span>市集・記帳</span></a>
+<a class="spot" style="left:8.21%;top:43.02%;width:27.18%;height:9.85%" href="market/" id="v-money"><span>市集・記帳<strong></strong></span></a>
 <button class="spot soon" style="left:64.62%;top:42.36%;width:28.21%;height:15.76%" data-msg="部長村：之後會開放"><span>部長村</span></button>
-<a class="spot" style="left:0.00%;top:72.25%;width:100.00%;height:27.59%" href="fishing/"><span>溪→海・晨釣</span></a>
+<a class="spot" style="left:0.00%;top:72.25%;width:100.00%;height:27.59%" href="fishing/" id="v-fish"><span>溪→海・晨釣<strong></strong></span></a>
 </div>
-<p id="toast">點地圖上的地方，就會進到那個服務。</p>
+<p id="toast"></p>
 </main>
 <script>
 {
@@ -155,7 +147,7 @@ function paint(){
   const p=P[cur];
   document.querySelectorAll('[data-c]').forEach(el=>el.setAttribute('fill',p[el.dataset.c]));
   document.getElementById('snow').style.display=p.snow?'':'none';
-  document.getElementById('desc').textContent=p.desc;
+  document.getElementById('desc').textContent=p.desc.replace(/^.・/,'');
 }
 // 季節只跟著經期紀錄走，不能手動切
 window.__setAuto=a=>{ if(!a){chip.hidden=true;paint();return}
@@ -170,7 +162,8 @@ import { seasonOn, ymd } from "./lib/season.js";
 import { thisWeek } from "./lib/budget.js";
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const fmt=n=>Math.round(n).toLocaleString("en-US");
-const tile=(id,text,cls)=>{const t=document.getElementById(id);t.querySelector("span").textContent=text;t.classList.remove("done","warn");if(cls)t.classList.add(cls)};
+const MAP={"t-fish":"v-fish","t-fruit":"v-fruit","t-money":"v-money"};
+const tile=(id,text,cls)=>{const t=document.getElementById(MAP[id]);t.querySelector("strong").textContent=text;t.classList.remove("done","warn");if(cls)t.classList.add(cls)};
 window.__setAuto(seasonOn());
 
 // 晨釣：今天的狀態
@@ -192,7 +185,7 @@ window.__setAuto(seasonOn());
 })();
 
 // 市集：先用手機上的快取，登入了再抓最新
-const money=rows=>{const w=thisWeek(rows); tile("t-money",(w.left<0?"超支 ":"")+fmt(Math.abs(w.left))+" 元", w.left<0?"warn":"")};
+const money=rows=>{const w=thisWeek(rows); tile("t-money",(w.left<0?"超支 ":"剩 ")+fmt(Math.abs(w.left))+" 元", w.left<0?"warn":"")};
 const cache=get("market:spend-cache"); if(Array.isArray(cache)) money(cache);
 try{
   const { sb } = await import("./lib/sb.js");
