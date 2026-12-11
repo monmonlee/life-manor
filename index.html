@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>人生莊園</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14231c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#14231c;color:#eef5e8;font:16px/1.5 Huninn,'PingFang TC',sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:0 auto}
+header{padding:14px 14px 10px;display:grid;gap:8px}
+h1{margin:0;font-size:22px;font-weight:400}
+.seasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seasons button{min-height:44px;font:inherit;border:2px solid #5b8f70;background:#1e3329;color:#eef5e8;cursor:pointer}
+.seasons button[aria-pressed=true]{background:#f6c945;border-color:#f6c945;color:#14231c}
+#desc{margin:0;font-size:13px;color:#a9c0b0;min-height:20px}
+.map{position:relative}
+.spot{position:absolute;display:block;background:transparent;border:0;padding:0;font:inherit;color:#fff;cursor:pointer;-webkit-tap-highlight-color:rgba(246,201,69,.3)}
+.spot span{position:absolute;left:4px;bottom:4px;font-size:12px;padding:2px 6px;background:rgba(20,35,28,.82);white-space:nowrap}
+.spot:active span,.spot:focus-visible span{background:#f6c945;color:#14231c}
+.soon span{opacity:.7}
+#toast{margin:10px 14px;font-size:13px;color:#a9c0b0;min-height:20px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>人生莊園</h1>
+<div class="seasons" id="seasons"></div>
+<p id="desc"></p>
+</header>
+<div class="map">
+<svg viewBox="0 0 96 150" shape-rendering="crispEdges" aria-hidden="true" style="display:block;width:100%;height:auto">
+      <rect x="0" y="0" width="96" height="27" data-c="sky"></rect>
+      <polygon points="0,22 14,9 26,18 40,4 56,20 68,10 82,19 96,8 96,27 0,27" data-c="mtn"></polygon>
+      <polygon points="37,7 40,4 43,7 41,8 39,7" data-c="cap"></polygon>
+      <polygon points="93,10 96,8 96,11" data-c="cap"></polygon>
+      <polygon points="12,11 14,9 16,11" data-c="cap"></polygon>
+      <rect x="4" y="21" width="3" height="4" data-c="tree"></rect>
+      <rect x="9" y="22" width="3" height="3" data-c="tree"></rect>
+      <rect x="62" y="21" width="3" height="4" data-c="tree"></rect>
+      <rect x="86" y="21" width="3" height="4" data-c="tree"></rect>
+      <rect x="20" y="22" width="1" height="2" fill="#2b2420"></rect>
+      <rect x="19" y="21" width="3" height="1" fill="#2b2420"></rect>
+
+      <rect x="0" y="27" width="96" height="81" data-c="grass"></rect>
+      <rect x="46" y="27" width="4" height="30" data-c="path"></rect>
+      <rect x="46" y="76" width="4" height="32" data-c="path"></rect>
+      <rect x="30" y="80" width="16" height="3" data-c="path"></rect>
+      <rect x="50" y="80" width="12" height="3" data-c="path"></rect>
+
+      <rect x="5" y="30" width="34" height="26" data-c="grassDk"></rect>
+      <rect x="7" y="38" width="2" height="3" fill="#7a5233"></rect><rect x="5" y="31" width="7" height="7" data-c="tree"></rect><rect x="6" y="32" width="3" height="2" data-c="treeHi"></rect><rect x="10" y="35" width="1" height="1" data-c="fruit"></rect><rect x="7" y="36" width="1" height="1" data-c="fruit"></rect>
+      <rect x="19" y="38" width="2" height="3" fill="#7a5233"></rect><rect x="17" y="31" width="7" height="7" data-c="tree"></rect><rect x="18" y="32" width="3" height="2" data-c="treeHi"></rect><rect x="22" y="35" width="1" height="1" data-c="fruit"></rect><rect x="19" y="36" width="1" height="1" data-c="fruit"></rect>
+      <rect x="31" y="38" width="2" height="3" fill="#7a5233"></rect><rect x="29" y="31" width="7" height="7" data-c="tree"></rect><rect x="30" y="32" width="3" height="2" data-c="treeHi"></rect><rect x="34" y="35" width="1" height="1" data-c="fruit"></rect>
+      <rect x="7" y="51" width="2" height="3" fill="#7a5233"></rect><rect x="5" y="44" width="7" height="7" data-c="tree"></rect><rect x="6" y="45" width="3" height="2" data-c="treeHi"></rect><rect x="9" y="48" width="1" height="1" data-c="fruit"></rect>
+      <rect x="19" y="51" width="2" height="3" fill="#7a5233"></rect><rect x="17" y="44" width="7" height="7" data-c="tree"></rect><rect x="18" y="45" width="3" height="2" data-c="treeHi"></rect><rect x="21" y="48" width="1" height="1" data-c="fruit"></rect><rect x="18" y="49" width="1" height="1" data-c="fruit"></rect>
+      <rect x="29" y="45" width="7" height="8" data-c="weed"></rect><rect x="30" y="44" width="1" height="2" data-c="weed"></rect><rect x="33" y="43" width="1" height="3" data-c="weed"></rect>
+
+      <rect x="55" y="30" width="36" height="25" data-c="soil"></rect>
+      <rect x="58" y="33" width="3" height="2" data-c="flA"></rect><rect x="59" y="35" width="1" height="2" data-c="stem"></rect>
+      <rect x="65" y="33" width="3" height="2" data-c="flB"></rect><rect x="66" y="35" width="1" height="2" data-c="stem"></rect>
+      <rect x="72" y="33" width="3" height="2" data-c="flA"></rect><rect x="73" y="35" width="1" height="2" data-c="stem"></rect>
+      <rect x="79" y="33" width="3" height="2" data-c="flB"></rect><rect x="80" y="35" width="1" height="2" data-c="stem"></rect>
+      <rect x="86" y="33" width="3" height="2" data-c="flA"></rect><rect x="87" y="35" width="1" height="2" data-c="stem"></rect>
+      <rect x="58" y="41" width="3" height="2" data-c="flB"></rect><rect x="59" y="43" width="1" height="2" data-c="stem"></rect>
+      <rect x="65" y="41" width="3" height="2" data-c="flA"></rect><rect x="66" y="43" width="1" height="2" data-c="stem"></rect>
+      <rect x="72" y="41" width="3" height="2" data-c="flB"></rect><rect x="73" y="43" width="1" height="2" data-c="stem"></rect>
+      <rect x="79" y="41" width="3" height="2" data-c="flA"></rect><rect x="80" y="43" width="1" height="2" data-c="stem"></rect>
+      <rect x="86" y="41" width="3" height="2" data-c="flB"></rect><rect x="87" y="43" width="1" height="2" data-c="stem"></rect>
+      <rect x="58" y="49" width="3" height="2" data-c="flA"></rect><rect x="59" y="51" width="1" height="2" data-c="stem"></rect>
+      <rect x="65" y="49" width="3" height="2" data-c="flB"></rect><rect x="66" y="51" width="1" height="2" data-c="stem"></rect>
+      <rect x="72" y="49" width="3" height="2" data-c="flA"></rect><rect x="73" y="51" width="1" height="2" data-c="stem"></rect>
+
+      <rect x="53" y="58" width="2" height="5" fill="#8a4b3a"></rect>
+      <polygon points="38,65 48,57 58,65" data-c="roof"></polygon>
+      <rect x="40" y="65" width="16" height="11" fill="#f1e3c6"></rect>
+      <rect x="46" y="70" width="4" height="6" fill="#7a5233"></rect>
+      <rect x="42" y="67" width="3" height="3" fill="#9fd3e6"></rect>
+      <rect x="51" y="67" width="3" height="3" fill="#9fd3e6"></rect>
+
+      <rect x="8" y="66" width="5" height="4" fill="#e8628f"></rect><rect x="13" y="66" width="5" height="4" fill="#fbfdf5"></rect><rect x="18" y="66" width="5" height="4" fill="#e8628f"></rect><rect x="23" y="66" width="5" height="4" fill="#fbfdf5"></rect>
+      <rect x="9" y="70" width="1" height="8" fill="#7a5233"></rect><rect x="26" y="70" width="1" height="8" fill="#7a5233"></rect>
+      <rect x="9" y="74" width="18" height="5" fill="#c58b4f"></rect>
+      <rect x="11" y="72" width="2" height="2" fill="#f2a65a"></rect><rect x="15" y="72" width="2" height="2" fill="#7fcf97"></rect><rect x="19" y="72" width="3" height="2" fill="#6aa7d6"></rect>
+      <rect x="29" y="76" width="3" height="3" fill="#b5713f"></rect><rect x="32" y="73" width="2" height="5" fill="#c9844f"></rect><rect x="29" y="75" width="1" height="1" fill="#2b2420"></rect>
+
+      <rect x="62" y="64" width="11" height="3" fill="#6aa7d6"></rect><rect x="63" y="67" width="9" height="6" fill="#efe2c9"></rect><rect x="67" y="70" width="2" height="3" fill="#7a5233"></rect>
+      <rect x="78" y="64" width="11" height="3" fill="#f6c945"></rect><rect x="79" y="67" width="9" height="6" fill="#efe2c9"></rect><rect x="83" y="70" width="2" height="3" fill="#7a5233"></rect>
+      <rect x="62" y="78" width="11" height="3" fill="#c94f58"></rect><rect x="63" y="81" width="9" height="6" fill="#efe2c9"></rect><rect x="67" y="84" width="2" height="3" fill="#7a5233"></rect>
+      <rect x="78" y="78" width="11" height="3" fill="#8f7aa8"></rect><rect x="79" y="81" width="9" height="6" fill="#efe2c9"></rect><rect x="83" y="84" width="2" height="3" fill="#7a5233"></rect>
+
+      <rect x="0" y="101" width="96" height="1" fill="#8a5a35"></rect>
+      <rect x="4" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="14" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="24" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="34" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="60" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="70" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="80" y="99" width="1" height="4" fill="#8a5a35"></rect><rect x="90" y="99" width="1" height="4" fill="#8a5a35"></rect>
+
+      <rect x="0" y="108" width="96" height="5" data-c="sand"></rect>
+      <rect x="0" y="113" width="96" height="13" data-c="river"></rect>
+      <polygon points="0,126 30,126 44,122 96,122 96,150 0,150" data-c="sea"></polygon>
+      <rect x="10" y="117" width="5" height="1" data-c="ripple"></rect><rect x="38" y="119" width="4" height="1" data-c="ripple"></rect><rect x="22" y="132" width="6" height="1" data-c="ripple"></rect><rect x="58" y="136" width="5" height="1" data-c="ripple"></rect><rect x="84" y="128" width="4" height="1" data-c="ripple"></rect>
+      <rect x="70" y="117" width="16" height="3" fill="#8a5a35"></rect><rect x="71" y="120" width="1" height="4" fill="#5e3d24"></rect><rect x="84" y="120" width="1" height="4" fill="#5e3d24"></rect>
+      <rect x="76" y="112" width="3" height="5" fill="#e8628f"></rect><rect x="76" y="110" width="3" height="2" fill="#f1d3b3"></rect>
+      <rect x="79" y="108" width="1" height="1" fill="#2b2420"></rect><rect x="80" y="107" width="1" height="1" fill="#2b2420"></rect><rect x="81" y="106" width="1" height="1" fill="#2b2420"></rect><rect x="82" y="105" width="1" height="1" fill="#2b2420"></rect>
+      <rect x="83" y="106" width="1" height="20" fill="#d6dde3"></rect>
+      <rect x="14" y="138" width="5" height="2" data-c="fish"></rect><rect x="19" y="137" width="1" height="1" data-c="fish"></rect><rect x="19" y="140" width="1" height="1" data-c="fish"></rect>
+      <rect x="36" y="144" width="4" height="2" data-c="fish"></rect><rect x="40" y="143" width="1" height="1" data-c="fish"></rect><rect x="40" y="146" width="1" height="1" data-c="fish"></rect>
+      
+        <g id="snow" fill="#ffffff">
+          <rect x="8" y="3" width="1" height="1"></rect><rect x="22" y="9" width="1" height="1"></rect><rect x="50" y="2" width="1" height="1"></rect><rect x="70" y="5" width="1" height="1"></rect><rect x="12" y="60" width="1" height="1"></rect><rect x="34" y="88" width="1" height="1"></rect><rect x="58" y="94" width="1" height="1"></rect><rect x="88" y="58" width="1" height="1"></rect><rect x="40" y="40" width="1" height="1"></rect><rect x="76" y="96" width="1" height="1"></rect>
+        </g>
+      
+    </svg>
+<button class="spot soon" style="left:0.00%;top:0.00%;width:100.00%;height:17.73%" data-msg="後山・大縱走：之後會開放"><span>後山・大縱走</span></button>
+<a class="spot" style="left:5.13%;top:20.03%;width:35.38%;height:17.41%" href="fruit/"><span>果園・水果籃</span></a>
+<a class="spot" style="left:57.18%;top:20.03%;width:37.44%;height:16.75%" href="https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL" target="_blank" rel="noopener"><span>花田・吃飯簿</span></a>
+<button class="spot soon" style="left:39.49%;top:37.93%;width:21.03%;height:12.81%" data-msg="主屋・身體：之後會開放"><span>主屋・身體</span></button>
+<a class="spot" style="left:8.21%;top:43.02%;width:27.18%;height:9.85%" href="https://claude.ai/artifact/1G5gzStXipTdgwQ1ZwyHZW" target="_blank" rel="noopener"><span>市集・記帳</span></a>
+<button class="spot soon" style="left:64.62%;top:42.36%;width:28.21%;height:15.76%" data-msg="部長村：之後會開放"><span>部長村</span></button>
+<a class="spot" style="left:0.00%;top:72.25%;width:100.00%;height:27.59%" href="fishing/"><span>溪→海・晨釣</span></a>
+</div>
+<p id="toast">點地圖上的地方，就會進到那個服務。</p>
+</main>
+<script>
+{
+const P = {
+      '春': { sky:'#bfe6f5', mtn:'#5f9a6a', cap:'#e9f2ef', grass:'#86c66f', grassDk:'#74b45f', path:'#d9c08f', tree:'#3f8a4c', treeHi:'#79c27a', fruit:'#f6f1f4', weed:'#4f7a3a', soil:'#8a6a4a', flA:'#f28cae', flB:'#f6c945', stem:'#3f8a4c', roof:'#c94f58', sand:'#e6d3a3', river:'#5fb0db', sea:'#3f8fc9', ripple:'#d8f0fb', fish:'#2f6f9f', snow:false,
+        desc:'春・濾泡期：精力回升，適合開新坑，正常難度' },
+      '夏': { sky:'#8fd3f4', mtn:'#3f8a55', cap:'#d8efe6', grass:'#5fb84f', grassDk:'#4fa544', path:'#e0c48a', tree:'#2f7a3f', treeHi:'#6cc06a', fruit:'#e84a4a', weed:'#3d6a2c', soil:'#7a5a3a', flA:'#e8628f', flB:'#f2a65a', stem:'#2f7a3f', roof:'#c94f58', sand:'#f0dca8', river:'#3fa0dc', sea:'#2a7fc4', ripple:'#cdeefc', fish:'#1f5f8f', snow:false,
+        desc:'夏・排卵期：精力最高，挑戰關卡，經驗值加倍' },
+      '秋': { sky:'#f3d9a8', mtn:'#8a7a4a', cap:'#efe6d2', grass:'#b9b45a', grassDk:'#a5a04c', path:'#d6b47a', tree:'#c9772f', treeHi:'#f2a65a', fruit:'#8a2f2f', weed:'#6f6a2c', soil:'#7a5a3a', flA:'#d9773a', flB:'#b5713f', stem:'#6f6a2c', roof:'#a8453a', sand:'#e6cf9a', river:'#4a8fb0', sea:'#3a7aa0', ripple:'#cfe3ea', fish:'#2a5a78', snow:false,
+        desc:'秋・黃體期：目標下修，扣血減半，多吃 170 大卡是正常的' },
+      '冬': { sky:'#cfd9e3', mtn:'#8a9aa8', cap:'#ffffff', grass:'#e6edf1', grassDk:'#d5dfe6', path:'#c3ccd3', tree:'#5f7f72', treeHi:'#e6edf1', fruit:'#5f7f72', weed:'#9aa8a0', soil:'#b9c3ca', flA:'#d5dfe6', flB:'#d5dfe6', stem:'#b9c3ca', roof:'#8a4b5a', sand:'#d5d9d6', river:'#7fa8c4', sea:'#5f8fb0', ripple:'#eef4f8', fish:'#3f6a88', snow:true,
+        desc:'冬・月經期：休息也算任務，暫停扣血，補鐵' }
+    };
+    
+const KEY='manor:season';
+let cur='冬';try{cur=localStorage.getItem(KEY)||'冬'}catch(e){}
+const box=document.getElementById('seasons');
+function paint(){
+  const p=P[cur];
+  document.querySelectorAll('[data-c]').forEach(el=>el.setAttribute('fill',p[el.dataset.c]));
+  document.getElementById('snow').style.display=p.snow?'':'none';
+  document.getElementById('desc').textContent=p.desc;
+  box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===cur));
+}
+['冬','春','夏','秋'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{cur=k;try{localStorage.setItem(KEY,k)}catch(e){}paint()};box.appendChild(b)});
+document.querySelectorAll('.soon').forEach(b=>b.onclick=()=>{document.getElementById('toast').textContent=b.dataset.msg});
+paint();
+}
+</script>
+</body>
+</html>

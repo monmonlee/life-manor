@@ -1,0 +1,1947 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script>window.__ls=(function(P){var s;try{s=window.localStorage}catch(e){return null}function ks(){var a=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}return{getItem:function(k){return s.getItem(P+k)},setItem:function(k,v){s.setItem(P+k,v)},removeItem:function(k){s.removeItem(P+k)},key:function(i){var a=ks();return i<a.length?a[i]:null},get length(){return ks().length},clear:function(){ks().forEach(function(k){s.removeItem(P+k)})}}})('fishing:');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晨釣</title>
+<meta name="description" content="固定時間起床的釣魚遊戲：鬧鐘響後 3 分鐘內拍下第一張照片，魚就上鉤。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="晨釣">
+<meta property="og:description" content="鬧鐘響後 3 分鐘內拍下第一張照片，魚就上鉤；照順序拍完，把魚釣起來。">
+<meta property="og:url" content="https://monmonlee.github.io/morning-fishing/">
+<meta property="og:image" content="https://monmonlee.github.io/morning-fishing/icons/icon-512.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="晨釣">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14223A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14223A; --bg2:#0E1828; --panel:#1B2D4A; --panel2:#1F3557; --line:#2D4A73; --line2:#4A6690;
+  --water:#24607A; --water2:#3F8FA8;
+  --text:#F4F1EA; --sub:#B9C4D6; --dim:#8E9BB0;
+  --accent:#F2A65A; --red:#E5533D; --ok:#7FC8A9; --cream:#F4F1EA; --ink:#14223A;
+  --px:'Press Start 2P',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans TC',-apple-system,'PingFang TC',sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input,select{font:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:460px;margin:0 auto;padding:0 18px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 14px;min-height:56px}
+.logo{font-family:var(--px);font-size:13px;color:var(--accent);letter-spacing:1px}
+.dtag{flex:none;width:auto;white-space:nowrap;min-height:34px}
+.diary{margin-top:12px}
+.diary summary{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;cursor:pointer;list-style:none;min-height:28px}
+.diary summary::-webkit-details-marker{display:none}
+.diary summary::after{content:'▾';color:var(--sub)}
+.diary[open] summary::after{content:'▴'}
+.diary summary>span:first-child{flex:1}
+.dscore{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.dscore .dtag{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;background:var(--panel);border:2px solid var(--line);color:var(--sub);font-size:11px;min-height:52px}
+.dscore .dtag b{font-size:16px;color:var(--text)}
+.diary textarea{width:100%;box-sizing:border-box;background:var(--panel2);border:2px solid var(--line2);color:var(--text);font-size:15px;padding:8px;font-family:inherit;resize:none;overflow:hidden;min-height:84px}
+.dtag.on{color:var(--text);border-color:var(--accent);background:var(--panel2)}
+.chip{font-size:13px;color:var(--sub);background:var(--panel);border:2px solid var(--line);padding:4px 10px}
+.px{font-family:var(--px)}
+.sub{color:var(--sub);font-size:13px}
+.dim{color:var(--dim);font-size:12px}
+h2{font-size:14px;color:var(--sub);font-weight:500;margin:22px 0 10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 14px;background:var(--panel);border:2px solid var(--line2);font-size:15px;width:100%}
+.btn.primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:700}
+.btn.ghost{background:transparent}
+.btn.danger{border-color:var(--red)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--panel);border:2px solid var(--line);padding:14px}
+
+/* 首頁：魚訊 */
+.hero{padding:14px 0 0}
+.hero .label{font-size:13px;color:var(--sub)}
+.hero .big{font-family:var(--px);font-size:34px;line-height:1.35;margin:4px 0}
+.hero .note{font-size:15px;color:var(--accent)}
+.pond{position:relative;height:150px;background:var(--panel2);border:3px solid var(--line);overflow:hidden;margin-top:16px}
+.pond .water{position:absolute;left:0;right:0;bottom:0;height:70px;background:var(--water)}
+.pond .surface{position:absolute;left:0;right:0;bottom:66px;height:4px;background:var(--water2)}
+.pond .lineV{position:absolute;left:50%;top:0;width:2px;height:72px;background:var(--sub)}
+.pond .bob{position:absolute;left:calc(50% - 5px);bottom:62px;width:12px;height:18px;background:var(--red);border:2px solid var(--cream)}
+.pond.biting .bob{animation:bob .5s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+.pond .shadow{position:absolute;bottom:14px;left:16%;opacity:.45;animation:swim 7s linear infinite}
+@keyframes swim{0%{transform:translateX(-30px) scaleX(-1)}47%{transform:translateX(150px) scaleX(-1)}50%{transform:translateX(150px) scaleX(1)}97%{transform:translateX(-30px) scaleX(1)}100%{transform:translateX(-30px) scaleX(-1)}}
+.countdown{font-family:var(--px);font-size:42px;text-align:center;margin:8px 0 2px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px;text-align:center;margin-top:10px}
+.tiers div{padding:8px 4px;background:var(--panel);color:var(--sub)}
+.tiers div.on{background:var(--accent);color:var(--ink);font-weight:700}
+
+/* 魚餌 */
+.bait{min-height:66px;text-align:left;padding:10px 12px;background:var(--panel);border:3px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.bait b{font-size:15px;font-weight:500}
+.bait span{font-size:12px;color:var(--sub)}
+.bait.on{border-color:var(--accent);background:var(--line)}
+.bait.combo{grid-column:1/-1;min-height:auto;flex-direction:row;justify-content:space-between;align-items:center}
+
+/* 本週 */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week .d{display:flex;flex-direction:column;align-items:center;gap:4px}
+.week .c{width:100%;aspect-ratio:1;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.week .c.hit{background:var(--water);border-color:var(--water2)}
+.week .c.splash{background:var(--panel2);border-color:var(--water2)}
+.week .c.late{background:var(--panel2);border-color:var(--ok)}
+.week .c.late i{background:var(--ok);width:30%;height:30%}
+.week .c.today{outline:2px solid var(--accent);outline-offset:1px}
+.week .c canvas{width:90%;height:auto;image-rendering:pixelated}
+.week .c i{width:40%;height:28%;background:#DCE9EE;display:block}
+.week .n{font-size:11px;color:var(--sub)}
+
+/* 收線 */
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;align-items:center;gap:12px;padding:11px 12px;background:var(--panel);border:2px solid var(--line)}
+.step .no{width:28px;height:28px;flex:none;background:var(--line2);color:var(--ink);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.step .t{flex:1;display:flex;flex-direction:column;gap:2px}
+.step .t b{font-size:15px;font-weight:500}
+.step .t span{font-size:12px;color:var(--sub)}
+.step .tm{font-family:var(--px);font-size:10px;color:var(--dim);text-align:right}
+.step.done{background:var(--panel2);border-color:var(--water2)}
+.step.done .no{background:var(--ok)}
+.step.done .tm{color:var(--ok)}
+.step.now{border-color:var(--accent);background:var(--line)}
+.step.now .no{background:var(--accent)}
+.step.now .tm{color:var(--accent)}
+.step.broken{opacity:.5}
+.step.broken .no{background:var(--red)}
+.tension{height:18px;background:var(--panel);border:2px solid var(--line2);display:flex;margin-top:6px}
+.tension div{background:var(--accent);transition:width .6s steps(6)}
+.warn{padding:12px 14px;background:#2A1C1C;border:2px solid var(--red);font-size:13px;line-height:1.6}
+
+/* 魚卡 */
+.fcard{background:var(--cream);color:var(--ink);border:4px solid var(--ink);outline:4px solid var(--accent);padding:16px;display:flex;flex-direction:column;gap:10px}
+.fcard.miss{outline-color:var(--line2)}
+.fcard .top{display:flex;justify-content:space-between;align-items:baseline}
+.fcard .no{font-family:var(--px);font-size:10px}
+.fcard .stars{font-size:12px;font-weight:700;color:#7A3A8C}
+.fcard .tank{height:150px;background:var(--water);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.fcard .tank canvas{image-rendering:pixelated}
+.fcard .name{font-size:22px;font-weight:700}
+.fcard .desc{font-size:13px;line-height:1.6;color:#3A4A5E}
+.fcard .attrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:11px;color:#3A4A5E}
+.fcard .attrs b{color:var(--ink);display:block;font-size:12px}
+.fcard .foot{border-top:2px dashed var(--dim);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline}
+.fcard .foot .px{font-size:17px}
+.shiny{animation:shine 1.6s ease-in-out infinite}
+@keyframes shine{50%{filter:brightness(1.35) saturate(1.3)}}
+.ripple{position:absolute;border:3px solid #9CC3D3;border-radius:50%;opacity:.7}
+
+/* 兩條魚切換 */
+.carousel{position:relative;overflow:hidden}
+.carousel .track{display:flex;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+.carousel .track>*{flex:0 0 100%;padding:6px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.dots button{width:12px;height:12px;padding:0;background:var(--line2);border:none}
+.dots button.on{background:var(--accent)}
+.swapbtn{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;background:rgba(14,24,40,.7);border:2px solid var(--line2);z-index:2}
+.swapbtn.l{left:0}.swapbtn.r{right:0}
+
+/* 圖鑑 */
+.dexsp{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--panel);border:2px solid var(--line);width:100%;text-align:left}
+.dexsp .pic{width:84px;height:52px;background:var(--water);display:flex;align-items:center;justify-content:center;flex:none}
+.dexsp .pic canvas{image-rendering:pixelated}
+.dexsp .pic.unknown{background:var(--panel2)}
+.dexsp .pic.unknown canvas{filter:brightness(0);opacity:.5}
+.dexsp .info{flex:1}
+.dexsp .info b{display:block;font-size:15px;font-weight:500}
+.dexgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dexgrid .v{background:var(--water);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;text-align:center;border:none;color:var(--text)}
+.dexgrid .v canvas{image-rendering:pixelated}
+.dexgrid .v{font:inherit;font-size:11px;cursor:pointer}
+.sci{font-size:12px;color:#8E9BB0}
+.sci i{font-family:Georgia,'Times New Roman',serif;font-size:13px}
+.fcard .sci{color:#5A6A7E;margin-top:-4px}
+.sci i{font-style:italic}
+.legacy{display:inline-block;margin-left:8px;padding:1px 6px;font-size:11px;font-weight:700;vertical-align:3px;background:#7A3A8C;color:#fff;font-family:'Noto Sans TC',sans-serif;font-style:normal}
+.dexgrid .v.unknown canvas{filter:brightness(0);opacity:.45}
+.dexgrid .v.unknown{opacity:.8}
+.fdgrid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:left}
+.fdgrid div{display:flex;flex-direction:column;gap:2px;background:var(--water);padding:8px 10px}
+.fdgrid b{font-size:15px}
+
+/* 底部分頁 */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:2px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav.tabs button{flex:1;min-height:60px;background:none;border:none;color:var(--dim);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav.tabs button.on{color:var(--accent)}
+nav.tabs svg{width:22px;height:22px}
+
+/* 覆蓋層 */
+.ov{position:fixed;inset:0;background:var(--bg2);z-index:50;display:flex;flex-direction:column;overflow:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.ov .wrap{width:100%;flex:1;display:flex;flex-direction:column;padding-bottom:18px}
+.ovhead{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.x{width:44px;height:44px;background:none;border:2px solid var(--line2);font-size:20px}
+.cam{position:relative;flex:1;min-height:320px;background:#000;border:3px solid var(--line2);overflow:hidden}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;inset:14%;border:2px dashed rgba(255,255,255,.55);pointer-events:none}
+.cam .frame.round{border-radius:50%;inset:26% 22%}
+.cam .msg{position:absolute;left:0;right:0;bottom:0;padding:12px;background:rgba(14,24,40,.85);font-size:14px;text-align:center}
+.cam .tplthumb{position:absolute;top:10px;right:10px;width:64px;height:64px;border:2px solid var(--cream);image-rendering:pixelated}
+.shutter{width:80px;height:80px;border-radius:50%;background:var(--cream);border:6px solid var(--accent);margin:16px auto 6px;display:block}
+.shutter:active{transform:scale(.94)}
+.catch{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.catch .big{font-size:24px;font-weight:700;color:var(--accent)}
+.catch .fishbox{width:100%;height:190px;background:var(--water);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.catch .fishbox canvas{image-rendering:pixelated;animation:jump .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes jump{0%{transform:translateY(160px) rotate(-30deg)}100%{transform:translateY(0) rotate(0)}}
+.splashpx{position:absolute;width:8px;height:8px;background:#DCE9EE;animation:sp .8s ease-out forwards}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--cream);color:var(--ink);padding:10px 16px;font-size:14px;z-index:80;max-width:88vw;text-align:center;border:3px solid var(--ink)}
+.updatebar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:30}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--sub)}
+label.f input,label.f select{min-height:46px;background:var(--panel);border:2px solid var(--line2);color:var(--text);padding:8px 10px;font-size:16px}
+.tplrow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border:2px solid var(--line)}
+.tplrow canvas,.tplrow .ph{width:44px;height:44px;flex:none;image-rendering:pixelated;background:var(--panel2)}
+.tplrow .t{flex:1;font-size:14px}
+.tplrow button{min-height:40px;padding:6px 12px;background:var(--line);border:2px solid var(--line2);font-size:13px}
+.lock{font-size:12px;color:var(--dim)}
+.dchips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.dchip{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px;background:var(--panel);border:2px solid var(--line2);clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+.dchip span{font-size:13px;color:var(--sub)}
+.dchip b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.dchip.today{border-color:var(--accent)}
+.dchip.lock{opacity:.55}
+.dchip input{position:absolute;inset:0;width:100%;height:100%;opacity:.011;border:none;background:none;font-size:16px}
+.shareimg{width:100%;border:3px solid var(--line2)}
+/* ── 晨霧湖畔 16-bit ── */
+:root{--sky1:#1A2340;--sky2:#4B3F72;--sky3:#C9707A;--sky4:#F2A65A;--sky5:#FFD58A;
+  --deep:#1E4E66;--mid:#2F7C93;--glint:#8FD3D9;--mist:#DCE9EE;--reed:#5E8C61;
+  --g1:#B9C4D6;--g2:#4AA3DF;--g3:#9B7BD4;--g4:#FFD58A}
+body{background:var(--bg) no-repeat}
+body[data-phase=dawn]{background:linear-gradient(#1A2340 0 calc(env(safe-area-inset-top) + 28px),#4B3F72 0 calc(env(safe-area-inset-top) + 42px),#C9707A 0 calc(env(safe-area-inset-top) + 50px),#F2A65A 0 calc(env(safe-area-inset-top) + 56px),var(--bg) 0) no-repeat,var(--bg)}
+body[data-phase=day]{background:linear-gradient(#1C3A60 0 calc(env(safe-area-inset-top) + 28px),#2F5F8C 0 calc(env(safe-area-inset-top) + 42px),#5C8DB8 0 calc(env(safe-area-inset-top) + 50px),#8FB8D6 0 calc(env(safe-area-inset-top) + 56px),var(--bg) 0) no-repeat,var(--bg)}
+body[data-phase=dusk]{background:linear-gradient(#1A2340 0 calc(env(safe-area-inset-top) + 28px),#3B2F5C 0 calc(env(safe-area-inset-top) + 42px),#7A4A6A 0 calc(env(safe-area-inset-top) + 50px),#C9707A 0 calc(env(safe-area-inset-top) + 56px),var(--bg) 0) no-repeat,var(--bg)}
+body[data-phase=night]{background:linear-gradient(#0B1322 0 calc(env(safe-area-inset-top) + 56px),var(--bg) 0) no-repeat,var(--bg)}
+.wrap{position:relative;z-index:1}
+/* 晨光粒子／夜晚星星 */
+body::after{content:'';position:fixed;left:0;top:100%;width:4px;height:4px;z-index:0;pointer-events:none;
+  box-shadow:12vw -10vh 0 #FFD58A,28vw -40vh 0 #F2E3B0,46vw -22vh 0 #FFD58A,63vw -60vh 0 #F2E3B0,79vw -34vh 0 #FFD58A,90vw -75vh 0 #F2E3B0,8vw -85vh 0 #FFD58A,55vw -95vh 0 #F2E3B0;
+  opacity:.35;animation:motes 22s linear infinite}
+@keyframes motes{to{transform:translateY(-100vh)}}
+body[data-phase=night]::after{top:0;opacity:.7;animation:twinkle 1.8s steps(2) infinite;
+  box-shadow:12vw 8vh 0 #DCE9EE,28vw 14vh 0 #8FB8D6,46vw 5vh 0 #DCE9EE,63vw 18vh 0 #8FB8D6,79vw 9vh 0 #DCE9EE,90vw 15vh 0 #8FB8D6,8vw 16vh 0 #DCE9EE,55vw 11vh 0 #8FB8D6}
+@keyframes twinkle{50%{opacity:.25}}
+body.paused *,body.paused::after{animation-play-state:paused!important}
+/* 切角＋立體 */
+.card,.step,.bait,.dexsp,.chip,.tplrow,.tiers div{clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.06),inset 0 -3px 0 rgba(0,0,0,.28)}
+.btn{box-shadow:inset 0 2px 0 rgba(255,255,255,.06),inset 0 -3px 0 rgba(0,0,0,.28)}
+.btn.primary{box-shadow:0 4px 0 #B8672A;margin-bottom:4px}
+.btn.primary:active{transform:translateY(4px);box-shadow:none}
+.bait.on{border-color:var(--mist);background:var(--panel2);position:relative}
+.bait.on::after{content:'';position:absolute;top:8px;right:8px;width:12px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23DCE9EE' d='M5 0h1v1H5zM4 1h1v1H4zM3 2h1v1H3zM0 2h1v1H0zM1 3h1v1H1zM2 3h1v1H2z'/%3E%3C/svg%3E") no-repeat center/contain}
+/* 湖邊場景 */
+.pond{background:linear-gradient(#2A2F5A 0 20%,#4B3F72 0 34%,#C9707A 0 44%,#F2A65A 0 52%,var(--deep) 0);border-color:var(--line2)}
+.pond .sun{position:absolute;left:62%;top:26%;width:44px;height:44px;background:radial-gradient(circle,#FFD58A 0 12px,#F2A65A 12px 18px,transparent 18px)}
+.pond svg.hills{position:absolute;left:0;right:0;bottom:66px;width:100%;height:26px}
+.pond .water{background:var(--deep);height:68px}
+.pond .surface{height:4px;bottom:66px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%238FD3D9' d='M0 2h4v1H0zM4 1h4v1H4zM8 2h4v1H8zM12 3h4v1h-4z'/%3E%3Cpath fill='%232F7C93' d='M0 3h4v1H0zM8 3h4v1H8z'/%3E%3C/svg%3E") repeat-x;background-size:16px 4px;animation:wave 2s steps(4) infinite}
+@keyframes wave{to{background-position-x:16px}}
+.pond .glint{position:absolute;left:62%;bottom:20px;width:44px;height:40px;background:linear-gradient(transparent 0 4px,#FFD58A 0 6px,transparent 0 14px,#F2A65A 0 16px,transparent 0 26px,#8FD3D9 0 28px,transparent 0) no-repeat;background-size:100% 100%;opacity:.55;clip-path:polygon(8px 0,36px 0,40px 100%,4px 100%)}
+.pond svg.reeds{position:absolute;bottom:0;height:90px;width:40px}
+.pond svg.reeds.l{left:0}.pond svg.reeds.r{right:0;transform:scaleX(-1)}
+.pond .lineV{background:var(--mist);opacity:.8;width:2px}
+.pond .bob{background:none;border:none;width:12px;height:18px;left:calc(50% - 5px);animation:float 1.6s steps(2) infinite}
+@keyframes float{50%{transform:translateY(2px)}}
+.pond.biting .bob{animation:bite .5s steps(2) infinite}
+@keyframes bite{50%{transform:translateY(9px)}}
+.pond .rip{position:absolute;left:calc(50% - 10px);bottom:60px;width:24px;height:8px;border:2px solid var(--glint);opacity:0}
+.pond.biting .rip{animation:rip 1.2s steps(3) infinite}
+.pond.biting .rip.b{animation-delay:.6s}
+@keyframes rip{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.5);opacity:0}}
+.pond.biting .shadow{left:calc(50% - 40px);animation:lurk 1.2s steps(2) infinite}
+@keyframes lurk{50%{transform:translateX(6px)}}
+/* 寶石 tiers */
+.tiers div{background:var(--panel);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px}
+.tiers div svg{width:12px;height:12px}
+.tiers div.on{background:var(--panel2);color:var(--text);font-weight:700;border-color:var(--gem)}
+.countdown{color:var(--gem,var(--text))}
+/* 收線釣線 */
+.steps{position:relative}
+.steps::before{content:'';position:absolute;left:25px;top:24px;bottom:24px;border-left:2px dashed var(--line2)}
+.step{position:relative}
+.tension{height:16px;background:var(--panel);border:2px solid var(--line2);padding:2px}
+.tension div{background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 12px)}
+.tension.low div{background:repeating-linear-gradient(90deg,var(--red) 0 10px,transparent 10px 12px)}
+/* 魚卡收藏化 */
+.fcard{position:relative;outline-color:var(--gem,var(--accent))}
+.fcard::before{content:'';position:absolute;inset:5px;pointer-events:none;background:
+  linear-gradient(#8E9BB0,#8E9BB0) top left/4px 4px no-repeat,linear-gradient(#8E9BB0,#8E9BB0) top right/4px 4px no-repeat,
+  linear-gradient(#8E9BB0,#8E9BB0) bottom left/4px 4px no-repeat,linear-gradient(#8E9BB0,#8E9BB0) bottom right/4px 4px no-repeat}
+.fcard .tank{background:linear-gradient(var(--mid) 0 18%,var(--deep) 0)}
+.fcard .tank::after{content:'';position:absolute;left:0;right:0;top:18%;height:4px;background:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%238FD3D9' d='M0 2h4v1H0zM4 1h4v1H4zM8 2h4v1H8zM12 3h4v1h-4z'/%3E%3C/svg%3E") repeat-x;animation:wave 2s steps(4) infinite}
+.bub{position:absolute;bottom:-6px;width:4px;height:4px;border:1px solid var(--glint);animation:bub 3.6s steps(9) infinite}
+@keyframes bub{to{transform:translateY(-150px);opacity:0}}
+.spk{position:absolute;width:4px;height:4px;background:#FFF6D5;box-shadow:4px 0 #FFD58A,-4px 0 #FFD58A,0 4px #FFD58A,0 -4px #FFD58A;animation:twinkle 1.2s steps(2) infinite}
+/* 釣起瞬間 */
+.catch .fishbox{background:radial-gradient(circle at 50% 46%,#FFD58A 0 28px,#F2A65A 28px 44px,transparent 44px),linear-gradient(#4B3F72 0 40%,#C9707A 0 52%,var(--deep) 0)}
+.stamp{position:absolute;top:14px;right:14px;padding:4px 8px;border:3px solid #E5533D;color:#E5533D;background:var(--cream);font-family:var(--px);font-size:12px;transform:rotate(-6deg);animation:stamp .5s steps(3) both .6s}
+@keyframes stamp{0%{transform:rotate(-6deg) scale(2.2);opacity:0}100%{transform:rotate(-6deg) scale(1);opacity:1}}
+/* 本週格 */
+.week .c{position:relative}
+.week .c:empty::after{content:'';width:40%;height:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='2' shape-rendering='crispEdges'%3E%3Cpath fill='%234A6690' d='M0 1h2v1H0zM2 0h2v1H2zM4 1h2v1H4zM6 0h2v1H6z'/%3E%3C/svg%3E") repeat-x;background-size:8px 4px}
+.week .c.sun{border:3px solid var(--g4)}
+.week .c.today{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{outline-color:transparent}}
+/* 圖鑑 */
+.dexsp .pic{background:linear-gradient(var(--mid) 0 30%,var(--deep) 0)}
+.dexsp .pic.unknown{background:var(--deep);position:relative}
+.dexsp .pic.unknown::after{content:'?';position:absolute;right:4px;top:2px;font-family:var(--px);font-size:10px;color:var(--glint)}
+.dexsp .bar{height:4px;background:var(--panel2);margin-top:6px}
+.dexsp .bar i{display:block;height:100%;background:var(--glint)}
+.dexsp .hab{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:2px}
+/* 音樂鈕 */
+.hdr-r{display:flex;gap:8px;align-items:center}
+.mus{width:40px;height:34px;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+.mus svg{width:18px;height:18px}
+.mus.off{opacity:.5}
+
+/* 夜間：收拾釣具（鼠尾草綠桌面＋炭灰工具箱，配色獨立於主畫面） */
+.nt{--tb:#a9ba88;--tb2:#9cae7b;--nk:#2f3640;--nc:#f1ece2;--nc2:#e2dccf;--np:#d6557a;--nm:#eec65b;--ns:#a9b1b8;--nsub:#4f5a46;
+  background:var(--tb);color:var(--nk);margin:6px -18px 0;padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px;-webkit-user-select:none;user-select:none;
+  background-image:linear-gradient(var(--tb2) 2px,transparent 2px),linear-gradient(90deg,var(--tb2) 2px,transparent 2px);background-size:24px 24px}
+.nthead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.nthead b{font-size:20px}
+.ntplan{font-size:12px;color:var(--nsub)}
+.ntclock{font-family:var(--px);font-size:13px;background:var(--nk);color:var(--nm);padding:6px 8px}
+.ntband{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-end;gap:6px 8px;min-height:80px}
+.ntband.foot{min-height:0;justify-content:space-between}
+.ntloose{display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:none;cursor:grab;padding:2px}
+.ntloose canvas,.ntdeco canvas,.ntcell canvas,.ntghost canvas{image-rendering:pixelated;display:block}
+.ntloose canvas{filter:drop-shadow(3px 3px 0 rgba(47,54,64,.35))}
+.ntloose .tag{font-size:11px;line-height:1.2;background:var(--nc);color:var(--nk);padding:2px 6px;box-shadow:0 0 0 2px var(--nk);white-space:nowrap;font-weight:700}
+.ntloose.sel .tag{background:var(--np);color:#fff}
+.ntloose.gone{visibility:hidden}
+.ntloose.lift{opacity:.25}
+.ntdeco{pointer-events:none;align-self:center;opacity:.4}
+.ntstage{position:relative;display:flex;justify-content:center}
+.ntbox{display:flex;align-items:stretch;padding:6px;gap:6px;box-shadow:6px 6px 0 rgba(47,54,64,.35);cursor:pointer}
+.ntcol{display:flex;flex-direction:column;gap:6px;position:relative}
+.ntcol.L,.ntcol.R{width:104px;overflow:hidden;transition:width .45s steps(5),padding .45s steps(5)}
+.ntcol.C{width:72px}
+.ntcol.R{background:#f7f3ec;padding:4px;gap:2px}
+.ntcell{position:relative;flex:1;display:grid;place-items:center;background:var(--nc);box-shadow:inset 3px 3px 0 var(--nc2);min-height:60px}
+.ntcell.tall{flex:3;min-height:160px}
+.ntcol.R .ntcell{background:transparent;box-shadow:none}
+.ntcell.hot{background:#f6d6de;box-shadow:inset 0 0 0 3px var(--np)}
+.ntcell.full{cursor:pointer}
+.ntcell.snap canvas{animation:ntsnap .3s steps(3)}
+.ntcell.nope,.ntbox.nope{animation:ntnope .3s steps(4)}
+@keyframes ntsnap{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes ntnope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ntlid{position:absolute;inset:0;background:var(--np);box-shadow:inset 4px 4px 0 #e8829f,inset -4px -4px 0 #b23a62;display:grid;place-items:center;z-index:2}
+.ntlid i{width:22px;height:14px;background:var(--nk);box-shadow:inset 0 0 0 3px var(--ns)}
+.ntstage:not(.opened) .ntcol.L,.ntstage:not(.opened) .ntcol.R{width:0;padding:0}
+.ntstage:not(.opened) .ntbox{gap:0}
+.ntstage.opened .ntlid{display:none}
+.ntstage.closed .ntlid i{background:var(--nm)}
+.ntstage.anim .ntcol.L,.ntstage.anim .ntcol.R{animation:ntfold .45s steps(5)}
+@keyframes ntfold{0%{width:104px;padding:4px}100%{width:0;padding:0}}
+.nthint{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);font-size:12px;background:var(--nk);color:var(--nc);padding:2px 10px;white-space:nowrap;pointer-events:none;z-index:3}
+.ntdone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;display:grid;justify-items:center;gap:4px;width:max-content;max-width:100%;pointer-events:none}
+.ntdone b{font-size:15px;background:var(--nk);color:var(--nc);padding:4px 12px}
+.ntdone span{font-size:12px;background:var(--nm);color:var(--nk);padding:2px 10px;font-weight:700}
+.ntstage.anim .ntdone{animation:ntin .3s .6s both}
+@keyframes ntin{from{opacity:0}to{opacity:1}}
+.nttip{font-size:13px;margin:0;text-align:center}
+.nttip b{color:var(--np)}
+.ntghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);filter:drop-shadow(4px 6px 0 rgba(47,54,64,.4))}
+.ntd{background:var(--nc);box-shadow:0 0 0 3px var(--nk),4px 4px 0 3px rgba(47,54,64,.3);margin:0 3px}
+.ntd summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;font-size:13px}
+.ntd summary::-webkit-details-marker{display:none}
+.ntd summary::after{content:"▾"}
+.ntd[open] summary::after{content:"▴"}
+.ntd .k{font-weight:700}
+.ntd .v{flex:1;text-align:right}
+.ntin{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.ntdots{display:inline-flex;gap:4px;vertical-align:middle}
+.ntdots i{width:12px;height:12px;display:inline-block;box-shadow:inset 0 0 0 2px var(--nk)}
+.ntdots .g{background:var(--nm)}.ntdots .s{background:var(--ns)}
+.nttiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nttiers div{border:2px solid var(--nk);padding:6px 2px;text-align:center;font-size:11px;color:var(--nsub);background:#fff}
+.nttiers div.now{background:var(--nm)}
+.nttiers i{display:block;height:10px;margin:0 auto 4px;width:70%;box-shadow:0 0 0 2px var(--nk)}
+.nttiers b{display:block;font-size:13px;color:var(--nk)}
+.ntbar{height:10px;background:#fff;box-shadow:inset 0 0 0 2px var(--nk)}
+.ntbar i{display:block;height:100%;background:var(--np)}
+.ntrow{display:grid;grid-template-columns:4.6em 1fr 1fr 3.2em;gap:6px;align-items:center;font-size:13px;padding:4px 0;border-bottom:2px dotted var(--nc2)}
+.ntrow .dd{color:var(--nsub)}
+.ntrow .rod{text-align:center;font-size:11px;font-weight:700;box-shadow:0 0 0 2px var(--nk)}
+.ntrow .rod.g{background:var(--nm)}.ntrow .rod.s{background:var(--ns)}
+.ntnote{font-size:12px;color:var(--nsub);margin:0}
+.gold{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;background:#EEC65B;color:#2f3640;vertical-align:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}body::after{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">晨釣</div>
+    <div class="hdr-r"><button class="mus" id="helpBtn" aria-label="玩法說明"><span class="px" style="font-size:12px;color:#DCE9EE">?</span></button><button class="mus" id="musBtn" aria-label="背景音樂"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#DCE9EE" d="M5 1h6v2H7v6H6V3H5zM3 8h3v3H3zM2 9h1v1H2zM9 7h2v2H9z"/><path fill="#DCE9EE" d="M10 3h1v5h-1z"/></svg></button><button class="chip" id="spotChip">釣點：家</button></div>
+  </header>
+
+  <main id="viewToday"></main>
+  <main id="viewNight" hidden></main>
+  <main id="viewDex" hidden></main>
+  <main id="viewSet" hidden></main>
+</div>
+
+<nav class="tabs">
+  <button data-tab="Today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M3 20c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M12 3v7"/><circle cx="12" cy="11" r="1.5"/></svg>今天</button>
+  <button data-tab="Night"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9h16v10H4z"/><path d="M9 9V6h6v3"/><path d="M4 13h16"/><path d="M11 13v2h2v-2"/></svg>夜間</button>
+  <button data-tab="Dex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9c2-2 5-2 7 0-2 2-5 2-7 0z"/></svg>圖鑑</button>
+  <button data-tab="Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>設定</button>
+</nav>
+
+<div class="ov" id="ov" hidden><div class="wrap" id="ovBody"></div></div>
+<div class="updatebar" id="updateBar" hidden><button class="btn primary" id="updateBtn"><span id="updateText">有新版本</span>，點我更新</button></div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+/* bumped by scripts/release.sh; must match version.json on release */
+const APP_VERSION='2026.12.01-1428';
+
+// ───────── 小工具 ─────────
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const store={get(k){try{return JSON.parse(__ls.getItem(k))}catch(e){return null}},set(k,v){try{__ls.setItem(k,JSON.stringify(v))}catch(e){toast('手機空間不足，存不進去')}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const hm=ts=>{const d=new Date(ts);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const WD='日一二三四五六';
+const md=s=>{const d=parseYmd(s);return `${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`};
+const MIN=60000;
+function mondayOf(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+const weekKey=d=>ymd(mondayOf(d));
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function atTime(dstr,t){const[h,m]=t.split(':').map(Number);const d=parseYmd(dstr);d.setHours(h,m,0,0);return d.getTime()}
+let toastT;function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms)}
+// 以日期＋種子做出可重現的亂數
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function pickW(list,wf,r){const ws=list.map(wf);let s=ws.reduce((a,b)=>a+b,0)*r();for(let i=0;i<list.length;i++){s-=ws[i];if(s<=0)return list[i]}return list[list.length-1]}
+
+// ───────── 規則 ─────────
+const HOOK_EARLY=90;   // 目標時間前幾分鐘就可以上鉤
+const HOOK_LATE=3;     // 鬧鐘後 3 分鐘內
+const COMBO_TOTAL=60;  // 雙餌：上鉤後 60 分鐘內兩條都收完
+const COMBO_GAP=10;    // 雙餌：收完一條後 10 分鐘內要開始下一條（防回床）
+const BAD_PER_MONTH=2, MANUAL_PER_WEEK=2;
+// after:[最少, 最多] 分鐘（相對同一條線的上一張）
+const CHAINS={
+  shower:{name:'洗澡',short:'浴巾→藍色三角→地板',steps:[
+    {k:'towel',label:'浴巾',tpl:true,hint:'對準你的浴巾'},
+    {k:'tri',label:'門上的藍色三角形',tpl:true,after:[0,3],hint:'站進淋浴間，從裡面往外拍門上的藍色三角形'},
+    {k:'floor',label:'洗完澡的淋浴間地板',tpl:true,wet:true,after:[10,30],hint:'洗完澡，拍跟範本同一塊地板'}]},
+  coffee:{name:'咖啡',short:'滿杯→空杯',steps:[
+    {k:'full',label:'滿杯咖啡',cup:'full',opt:'cup',hint:'杯口放進圓框裡'},
+    {k:'empty',label:'喝完的空杯',cup:'empty',opt:'cup',optLoose:true,after:[2,30],hint:'同一個杯子，喝完再拍'}]},
+  water:{name:'水',short:'一杯水→空杯',steps:[
+    {k:'cup',label:'一杯水或瓶裝水',opt:'bottle',hint:'拍你的水杯或水瓶'},
+    {k:'wempty',label:'喝完的空杯／空瓶',after:[1,30],hint:'喝完再拍'}]}
+};
+const SHOWER_TPL=[['towel','浴巾','平常掛的地方'],['tri','門上的藍色三角形','站進淋浴間，從裡面往外拍，每次站差不多的位置'],['floor','淋浴間地板','站在固定位置往下拍，乾的濕的都可以']];
+const OPT_TPL=[['cup','咖啡杯（裝滿的）','拍你平常用的杯子；登記後換別的杯子就不算'],['bottle','水杯或水瓶','選填；沒登記就只看有沒有拍']];
+const TPL_STEPS=[...SHOWER_TPL,...OPT_TPL];
+const TPL_GROUPS=[['洗澡','必登記才能用洗澡路線',SHOWER_TPL],['咖啡','選填：登記了就會比對是不是你的杯子',[OPT_TPL[0]]],['水','選填',[OPT_TPL[1]]]];
+
+// ───────── 魚 ─────────
+// 全部是真實的台灣魚，資料來自臺灣魚類資料庫（fishdb 欄位＝該站 species id）。
+// 像素圖＝體型範本（SHAPES）＋每種魚自己的顏色與花紋。
+// 範本字元：o 外框、b 身體（花紋畫在這）、w 腹、f 鰭、e 眼睛、m 鬚／嘴、p 固定深色（鯊魚鰓裂）
+const SHAPES={
+fusi:[ // 紡錘：虱目魚、鯖、鰺、鰹
+'........ff..........',
+'......ooffoo......f.',
+'....oobbbbbboo...ff.',
+'..oobbbbbbbbbboo.ff.',
+'.obebbbbbbbbbbbbofff',
+'obbbbbbbbbbbbbbbbff.',
+'.owwwwwwbbbbbbbboff.',
+'..oowwwwwwwwwoo..ff.',
+'....oowwwwwoo.....f.',
+'......f...f.........'],
+bream:[ // 側扁：鯛、雀鯛、石狗公
+'.....fffff..........',
+'....fobbbbbo........',
+'...obbbbbbbbbo...f..',
+'..obbbbbbbbbbbo.ff..',
+'.obebbbbbbbbbbboff..',
+'obbbbbbbbbbbbbbbfff.',
+'.owwwbbbbbbbbbbofff.',
+'..owwwwwwwwbbbo.ff..',
+'...oowwwwwwwoo...f..',
+'.....ff..ff.........'],
+disc:[ // 圓盤：蝴蝶魚、金錢魚、雞籠鯧
+'......fffff.......',
+'....ffobbbbof.....',
+'...obbbbbbbbbo....',
+'..obbbbbbbbbbbo.f.',
+'.obebbbbbbbbbbboff',
+'obbbbbbbbbbbbbbfff',
+'.owbbbbbbbbbbbboff',
+'..owwwwbbbbbbbo.f.',
+'...owwwwwwwwwo....',
+'....ffowwwwof.....',
+'......fffff.......'],
+carp:[ // 鯉型（有鬚）：鯉、鯽、草魚、鰱
+'.......fffff........',
+'.....oobbbbboo......',
+'...oobbbbbbbbbboo.f.',
+'..obbbbbbbbbbbbbboff',
+'.obebbbbbbbbbbbbbbff',
+'mobbbbbbbbbbbbbbbbff',
+'m.owwwwwbbbbbbbbboff',
+'...oowwwwwwwwwwoo.f.',
+'.....oowwwwwwoo.....',
+'.......f....f.......'],
+slim:[ // 細長：香魚、溪哥、馬口魚
+'.........ff.........',
+'......oooffooo...f..',
+'...oobbbbbbbbbbooff.',
+'.oobebbbbbbbbbbbbff.',
+'obbbbbbbbbbbbbbbbbf.',
+'.owwwwwwwbbbbbbbboff',
+'..oowwwwwwwwwwwoo.f.',
+'.....f......f.......'],
+salmon:[ // 鮭：有脂鰭
+'........ff..........',
+'......ooffoo...f....',
+'...oobbbbbbbbbboo.f.',
+'.oobebbbbbbbbbbbboff',
+'obbbbbbbbbbbbbbbbbff',
+'.owwwwwwbbbbbbbbboff',
+'..oowwwwwwwwwwwoo.f.',
+'.....f.....f........'],
+eel:[ // 鰻、鯙
+'........................',
+'..oooooooooooooooooo....',
+'.obebbbbbbbbbbbbbbbbooff',
+'obbbbbbbbbbbbbbbbbbbbbff',
+'.owwwwwwwwwwwwwwwwwwooff',
+'..oooooooooooooooooo....'],
+ribbon:[ // 白帶魚
+'..ffffffffffffffffff....',
+'.oooooooooooooooooooooo.',
+'obebbbbbbbbbbbbbbbbbbbbo',
+'mowwwwwwwwwwwwwwwwwwwoo.',
+'.oooooooooooooooooooo...'],
+flat:[ // 比目魚（側躺，兩眼在上）
+'....ffffffffffff.....',
+'..ffoooooooooooooff..',
+'.foebbbbbbbbbbbbbof..',
+'foebbbbbbbbbbbbbbofff',
+'.obbbbbbbbbbbbbbbofff',
+'..fooooooooooooooff..',
+'....ffffffffffff.....'],
+puffer:[ // 河豚
+'.....ooooooo......',
+'...oobbbbbbbboo...',
+'..obbbbbbbbbbbbof.',
+'.obebbbbbbbbbbbbff',
+'.obbbbbbbbbbbbbbff',
+'.owwwwwwwwwwwwwof.',
+'..owwwwwwwwwwwo...',
+'...oowwwwwwwoo....',
+'.....ooooooo......'],
+spiny:[ // 刺河豚（鼓起來）
+'..f...f...f...f...',
+'...ooooooooooo....',
+'f.obbbbbbbbbbbo.f.',
+'.obebbbbbbbbbbbof.',
+'fobbbbbbbbbbbbbbff',
+'.owwwwwwwwwwwwwoff',
+'f.owwwwwwwwwwwo.f.',
+'...ooooooooooo....',
+'..f...f...f...f...'],
+goby:[ // 鰕虎、彈塗魚（大頭、兩背鰭）
+'....ff....ff........',
+'..oobboooobboooo....',
+'.obebbbbbbbbbbbbooff',
+'obbbbbbbbbbbbbbbbbff',
+'owwwwwwwwwwwwwwwooff',
+'.oooooffooooofoo....'],
+cat:[ // 鯰、鮠（長鬚）
+'.........ff.........',
+'...ooooooffoooo.....',
+'.oobbbbbbbbbbbbboo..',
+'obebbbbbbbbbbbbbbbof',
+'obbbbbbbbbbbbbbbbbff',
+'mowwwwwwwwwwwwwwwoff',
+'m.ooooooooooooooo.f.',
+'mm..................'],
+loach:[ // 泥鰍
+'......................',
+'..ooooooooooooooooo...',
+'.obebbbbbbbbbbbbbbboof',
+'mbbbbbbbbbbbbbbbbbbbff',
+'mowwwwwwwwwwwwwwwwwoof',
+'..ooooooooooooooooo...'],
+snakehead:[ // 鱧（長背鰭）
+'....ffffffffffff......',
+'..ooooooooooooooooo...',
+'.obebbbbbbbbbbbbbbboof',
+'obbbbbbbbbbbbbbbbbbbff',
+'.owwwwwwwwwwwwwwwwwoof',
+'..oofffffffffffffoo...'],
+tuna:[ // 鮪、鰹
+'.........fff..........',
+'.......oofffoo......f.',
+'....oobbbbbbbbboo..ff.',
+'..oobbbbbbbbbbbbbboff.',
+'.obebbbbbbbbbbbbbbbbff',
+'obbbbbbbbbbbbbbbbbbbff',
+'.owwwwwwwwwbbbbbbbboff',
+'..oowwwwwwwwwwwwwoo.f.',
+'.....oowwfwwwwoo......'],
+mahi:[ // 鬼頭刀（額頭高、長背鰭）
+'ooofffffffffffff.....',
+'obbbbbbbbbbbbbbbo..f.',
+'obebbbbbbbbbbbbbbbff.',
+'obbbbbbbbbbbbbbbbbff.',
+'owwwbbbbbbbbbbbbboff.',
+'.owwwwwwwwwwwwwoo..f.',
+'..oofffffffffoo......'],
+grouper:[ // 石斑（大嘴、粗壯）
+'......ffffffff......',
+'....oobbbbbbbbbo....',
+'..oobbbbbbbbbbbbo.f.',
+'.obebbbbbbbbbbbbboff',
+'obbbbbbbbbbbbbbbbbff',
+'mobbbbbbbbbbbbbbbbff',
+'.owwwwwwwbbbbbbbboff',
+'..oowwwwwwwwwwwoo.f.',
+'....oof..f..foo.....'],
+shark:[ // 鯊（鰓裂 p）
+'..........f...........',
+'.........ff...........',
+'....ooooobbooooo....f.',
+'..oobbbbbbbbbbbbboo.ff',
+'.obebpbbbbbbbbbbbbbbff',
+'obbbpbbbbbbbbbbbbbbbf.',
+'.owwwwwwwwwwwwwwwooff.',
+'...oooffooooooooo..f..',
+'.....f................'],
+hammer:[ // 雙髻鯊
+'..........f...........',
+'.........ff...........',
+'oo..ooooobbooooo....f.',
+'eboobbbbbbbbbbbbboo.ff',
+'obbbbpbbbbbbbbbbbbbbff',
+'oo.owwwwwwwwwwwwwooff.',
+'....ooffooooooooo..f..',
+'.....f................'],
+whale:[ // 鯨鯊（嘴寬、白點靠 p）
+'...........ff...........',
+'..........fff...........',
+'...oooooooobbooooooo.f..',
+'.oobbbbbbbbbbbbbbbbbooff',
+'obebpbbbbbbbbbbbbbbbbbff',
+'mbbbpbbbbbbbbbbbbbbbbbf.',
+'owwwwwwwwwwwwwwwwwwwooff',
+'.ooooffoooooooooooo..f..'],
+ray:[ // 魟（俯視）
+'.......oo.......',
+'.....oobboo.....',
+'...oobbbbbboo...',
+'.oobbebbebbbboo.',
+'obbbbbbbbbbbbbbo',
+'.oobbbbbbbbbboo.',
+'...oobbbbbboo...',
+'.....oobboo.....',
+'.......oo.......',
+'.......ff.......',
+'.......ff.......',
+'........f.......'],
+box:[ // 箱魨
+'....oooooooo.....',
+'...obbbbbbbbo.f..',
+'..obebbbbbbbbof..',
+'..obbbbbbbbbbbff.',
+'..obbbbbbbbbbbff.',
+'..owwwwwwwwwwof..',
+'...oooooooooo.f..'],
+horse:[ // 海馬（直立）
+'..oooo....',
+'.obbbbo...',
+'oebbbbbooo',
+'.oobbbo...',
+'...obbo...',
+'..obbbfo..',
+'..obbbbf..',
+'..obbbbo..',
+'...obbo...',
+'....obo...',
+'....obo...',
+'...obbo...',
+'..obo.....',
+'..oo......'],
+needle:[ // 金梭魚（尖嘴長身）
+'..........f......f......',
+'........ooooooooooooo.f.',
+'.oooooobebbbbbbbbbbbboff',
+'obbbbbbbbbbbbbbbbbbbbbff',
+'.oowwwwwwwwwwwwwwwwwwoff',
+'.......ooooofooooooo..f.'],
+sail:[ // 旗魚（帆＋長嘴）
+'.......ffffffffff.........',
+'......ffffffffffff........',
+'.....ooooooooooooooooo..f.',
+'mmmmobebbbbbbbbbbbbbbbbbff',
+'....obbbbbbbbbbbbbbbbbbbff',
+'.....owwwwwwwwwwwwwwwwoff.',
+'......oooffoooooooooo..f..'],
+lion:[ // 簑鮋
+'.f.f.f.f.f.f......',
+'.fofofofofof......',
+'..oobbbbbbbbo...f.',
+'.obebbbbbbbbbo.ff.',
+'obbbbbbbbbbbbbofff',
+'.owwwwbbbbbbbbofff',
+'..oowwwwwwwwoo.ff.',
+'.f.f.f.f.f.f....f.',
+'f.f.f.f.f.f.f.....'],
+angler:[ // 鮟鱇（大頭寬嘴）
+'....f...............',
+'...f.ooooooo........',
+'..oobbbbbbbbboo.....',
+'.obebbbbbbbbbbbooo.f',
+'obbbbbbbbbbbbbbbbbff',
+'mmmmmwwwwwwwwwwwooff',
+'.ooooooooooooooo..f.'],
+sunfish:[ // 翻車魚
+'.......ff.......',
+'.......ff.......',
+'...ooooffoooo...',
+'..obbbbbbbbbbo..',
+'.obebbbbbbbbbof.',
+'.obbbbbbbbbbbbff',
+'.owwwwwwwwwwwof.',
+'..owwwwwwwwwwo..',
+'...oooowwoooo...',
+'.......ff.......',
+'.......ff.......'],
+flying:[ // 飛魚（大胸鰭）
+'..........ffff........',
+'.......ffffff.........',
+'....oooooooooooooo..f.',
+'..oobebbbbbbbbbbbboff.',
+'.obbbbbbbbbbbbbbbbbff.',
+'..oowwwwwwwwwwwwwwooff',
+'....oooooooooooooo..f.',
+'.......ffffff.........',
+'..........ffff........'],
+pleco:[ // 琵琶鼠（大背鰭、扁）
+'.....fffffff.........',
+'....fffffffff........',
+'..ooooooooooooooo....',
+'.obebbbbbbbbbbbbbooff',
+'obbbbbbbbbbbbbbbbbbff',
+'mowwwwwwwwwwwwwwwooff',
+'..oofff..ooooooo.....'],
+sucker:[ // 爬岩鰍（扁、寬胸鰭）
+'.......................',
+'....ooooooooooooo......',
+'..oobebbbbbbbbbbboooo..',
+'.obbbbbbbbbbbbbbbbbbbff',
+'.ffffffwwwwwwwwwwooooff',
+'fffffff.ffff...........'],
+};
+const SPECIES=[
+ {"id":"tilapia","name":"莫三比克口孵非鯽","alias":"吳郭魚","sci":"Oreochromis mossambicus","fishdb":"381623","pool":["stream","sea"],"stars":1,"len":[6,27],"juv":10,"shape":"bream","col":{"b":"#6b7680","o":"#2e343a","w":"#c9ccd0","f":"#5a6066","p":"#8a8f94"},"pat":"dots","breed":{"col":{"b":"#2a2d30","f":"#e0302a"}},"desc":"什麼髒水都撐得住的狠角色，野外幾乎都是分不清的雜交種。"},
+ {"id":"mosquito","name":"食蚊魚","alias":"大肚魚","sci":"Gambusia affinis","fishdb":"381033","pool":["stream","sea"],"stars":1,"len":[1,3],"juv":1,"shape":"slim","col":{"b":"#c8b88a","o":"#5e4a2e","w":"#f0ece0","f":"#6b5034","p":"#1e1a16"},"sex":1,"desc":"當年被請來吃孑孓，結果把原生青鱂魚擠到快消失。"},
+ {"id":"carp","name":"鯉","alias":"鯉魚","sci":"Cyprinus carpio carpio","fishdb":"381007","pool":["stream"],"stars":1,"len":[16,77],"juv":28,"shape":"carp","col":{"b":"#9a8a50","o":"#4a3e22","w":"#d8d8d0","f":"#c9a640","p":"#3a3a30"},"desc":"曾被誤認成外來魚，後來研究才把牠正名為臺灣原生種。"},
+ {"id":"crucian","name":"鯽","alias":"鯽魚","sci":"Carassius auratus auratus","fishdb":"381001","pool":["stream"],"stars":1,"len":[5,22],"juv":8,"shape":"bream","col":{"b":"#a8adb0","o":"#555a5e","w":"#e8e2c8","f":"#d8d8d2","p":"#8a8f92"},"desc":"生性敏感又機警，最愛躲在水草亂長的泥底淺水。"},
+ {"id":"grasscarp","name":"草魚","sci":"Ctenopharyngodon idella","fishdb":"381004","pool":["stream"],"stars":1,"len":[22,105],"juv":38,"shape":"fusi","col":{"b":"#6e7a4a","o":"#3a4226","w":"#e6e8e8","f":"#c8b860","p":"#8a9470"},"desc":"愛啃水草的大塊頭，四大家魚之一，最大可長到150公分。"},
+ {"id":"silvercarp","name":"鰱","alias":"鰱魚","sci":"Hypophthalmichthys molitrix","fishdb":"381013","pool":["stream"],"stars":1,"len":[16,74],"juv":26,"shape":"fusi","col":{"b":"#c8ccd0","o":"#6a7076","w":"#f2f4f6","f":"#b8bcc0","p":"#9aa0a6"},"desc":"鰓耙像海綿濾網專吃浮游植物，還很會跳；魚膽有毒別吃。"},
+ {"id":"bighead","name":"鱅","alias":"大頭鰱","sci":"Hypophthalmichthys nobilis","fishdb":"380999","pool":["stream"],"stars":1,"len":[22,102],"juv":36,"shape":"fusi","col":{"b":"#6a6a58","o":"#2e302a","w":"#eceef0","f":"#d0d2d0","p":"#1a1a1a"},"pat":"dots","desc":"大頭慢吞吞地濾食浮游動物，能活20年、重達60公斤。"},
+ {"id":"loach","name":"泥鰍","sci":"Misgurnus anguillicaudatus","fishdb":"380995","pool":["stream"],"stars":1,"len":[2,7],"juv":2,"shape":"loach","col":{"b":"#7a6a50","o":"#3a3020","w":"#e8d890","f":"#8a7a5a","p":"#2a2018"},"pat":"dots","desc":"水裡缺氧就浮上來吞空氣，靠腸子也能呼吸。"},
+ {"id":"pleco","name":"豹紋翼甲鯰","alias":"琵琶鼠","sci":"Pterygoplichthys pardalis","fishdb":"395254","pool":["stream"],"stars":1,"len":[6,30],"juv":11,"shape":"pleco","col":{"b":"#2a2622","o":"#0a0806","w":"#f0ead8","f":"#2a2622","p":"#e8d070"},"pat":"blotch","desc":"全身披硬骨板，用吸盤嘴刮藻，髒水裡照樣活得好好的。"},
+ {"id":"similgoby","name":"極樂吻鰕虎","sci":"Rhinogobius similis","fishdb":"381839","pool":["stream","sea"],"stars":1,"len":[1,6],"juv":2,"shape":"goby","col":{"b":"#9a8a6a","o":"#4a3e2a","w":"#d8d0b8","f":"#e0a030","p":"#3a6ad0"},"pat":"spot","desc":"臉上有蟲蟲般的花紋，乾淨埤塘常是霸主；吃起來會苦。"},
+ {"id":"ayu","name":"香魚","sci":"Plecoglossus altivelis altivelis","fishdb":"381258","pool":["stream","sea"],"stars":2,"len":[10,49],"juv":18,"shape":"slim","col":{"b":"#7a8a3a","o":"#3a4418","w":"#f2f2ea","f":"#8a9450","p":"#f0d020"},"pat":"spot","desc":"降海型產完卵就走完一生，才被叫「年魚」；聞起來像哈密瓜。"},
+ {"id":"zacco","name":"粗首馬口鱲","alias":"溪哥","sci":"Opsariichthys pachycephalus","fishdb":"381031","pool":["stream"],"stars":2,"len":[2,11],"juv":4,"shape":"slim","col":{"b":"#9aaa94","o":"#3e4a3a","w":"#eef0ee","f":"#e88a40","p":"#2aa898"},"pat":"bar","sex":1,"desc":"臺灣特有的溪釣明星，卻被亂放流到花東變成入侵者。"},
+ {"id":"zplatypus","name":"平頜鱲","alias":"青貓","sci":"Zacco platypus","fishdb":"381032","pool":["stream"],"stars":2,"len":[3,14],"juv":5,"shape":"slim","col":{"b":"#8c9a84","o":"#3a4636","w":"#eef0ee","f":"#e8603a","p":"#2aa890"},"pat":"bar","sex":1,"desc":"外號「日本溪哥」的外來客，目前只在淡水河流域出沒。"},
+ {"id":"oevolans","name":"長鰭馬口鱲","sci":"Opsariichthys evolans","fishdb":"395249","pool":["stream"],"stars":2,"len":[2,8],"juv":3,"shape":"slim","col":{"b":"#d8dcd8","o":"#5a6460","w":"#f2f2f0","f":"#e8c040","p":"#3aa0a8"},"pat":"bar","sex":1,"desc":"雄魚胸鰭長過腹鰭，身上11到14條青色亮紋數得一清二楚。"},
+ {"id":"twbarb","name":"臺灣石𩼧","sci":"Acrossocheilus paradoxus","fishdb":"380997","pool":["stream"],"stars":2,"len":[3,14],"juv":5,"shape":"carp","col":{"b":"#a8a850","o":"#4a4a20","w":"#ece8d8","f":"#e8dc90","p":"#1e1e1a"},"pat":"bar","sex":1,"desc":"身上7條黑橫帶，白天躲石縫晚上才出門；繁殖季魚卵有毒。"},
+ {"id":"kuhua","name":"臺灣白甲魚","alias":"苦花","sci":"Onychostoma barbatulum","fishdb":"381030","pool":["stream"],"stars":2,"len":[7,31],"juv":11,"shape":"carp","col":{"b":"#d4d8d0","o":"#5a6048","w":"#ece8c8","f":"#a8ac90","p":"#1a1a1a"},"pat":"dots","desc":"下巴像鏟子，專刮石頭上的藻類吃，是溪釣主角之一。"},
+ {"id":"candidia","name":"臺灣鬚鱲","alias":"台灣馬口魚","sci":"Candidia barbata","fishdb":"381000","pool":["stream"],"stars":2,"len":[3,14],"juv":5,"shape":"slim","col":{"b":"#8a8070","o":"#3a342a","w":"#e0e0dc","f":"#ece8c0","p":"#1e2a48"},"pat":"line","sex":1,"desc":"鰓蓋到尾巴拉一條藍黑縱帶，貪吃到有時會胖得誇張。"},
+ {"id":"mtgoby","name":"明潭吻鰕虎","sci":"Rhinogobius candidianus","fishdb":"381836","pool":["stream"],"stars":2,"len":[1,6],"juv":2,"shape":"goby","col":{"b":"#a89878","o":"#4a4030","w":"#e0d8c4","f":"#e8c840","p":"#d83a2a"},"pat":"line","desc":"眼前兩條紅線像畫了眼線，是臺灣最常見的吻鰕虎之一。"},
+ {"id":"sicyop","name":"日本瓢鰭鰕虎","alias":"日本禿頭鯊","sci":"Sicyopterus japonicus","fishdb":"381850","pool":["stream","sea"],"stars":2,"len":[2,10],"juv":4,"shape":"goby","col":{"b":"#7a6a48","o":"#3a2e1c","w":"#c8bca0","f":"#8a6a48","p":"#3a2818"},"pat":"bar","sex":1,"desc":"腹鰭變成強力吸盤，牢牢吸在溪底石頭上不怕沖。"},
+ {"id":"hemimyzon","name":"臺灣間爬岩鰍","sci":"Hemimyzon formosanus","fishdb":"380991","pool":["stream"],"stars":2,"len":[2,7],"juv":2,"shape":"sucker","col":{"b":"#6a7a48","o":"#2a3018","w":"#d8d4b8","f":"#c8a878","p":"#2a2a1a"},"pat":"blotch","desc":"身體扁平像貼紙，用胸鰭腹鰭貼在急流的石頭上。"},
+ {"id":"metzia","name":"臺灣梅氏鯿","sci":"Metzia formosae","fishdb":"381023","pool":["stream"],"stars":4,"len":[2,8],"juv":3,"shape":"slim","col":{"b":"#d8dcdc","o":"#5a6066","w":"#f2f4f4","f":"#c8ccd0","p":"#3a3e42"},"pat":"line","desc":"越來越稀少，已被公告為保育類，只在北部埤塘湖沼現身。"},
+ {"id":"bitterling","name":"高體鰟鮍","sci":"Rhodeus ocellatus ocellatus","fishdb":"381025","pool":["stream"],"stars":2,"len":[1,4],"juv":2,"shape":"bream","col":{"b":"#b8c4cc","o":"#4a5866","w":"#e8ecee","f":"#c8ccd0","p":"#4ab0e0"},"pat":"line","sex":1,"desc":"媽媽把卵產進河蚌裡，寶寶在蚌殼中長大才游出來。"},
+ {"id":"catfish","name":"鯰","alias":"鯰魚","sci":"Silurus asotus","fishdb":"382926","pool":["stream"],"stars":2,"len":[15,70],"juv":25,"shape":"cat","col":{"b":"#6a6a5a","o":"#2a2a22","w":"#f0f0ec","f":"#5a5a4a","p":"#d8d8d0"},"pat":"blotch","desc":"白天躲在草叢石縫，晚上才出來狩獵，又兇又貪吃。"},
+ {"id":"snakehead","name":"斑鱧","alias":"七星鱧","sci":"Channa maculata","fishdb":"381618","pool":["stream"],"stars":2,"len":[7,31],"juv":11,"shape":"snakehead","col":{"b":"#4a4e4a","o":"#1a1c1a","w":"#9a9e9a","f":"#3a3e3a","p":"#0e0e0e"},"pat":"blotch","desc":"缺氧爛泥裡也活得下去，爸媽還會築巢顧小孩。"},
+ {"id":"fishtiger","name":"小盾鱧","alias":"魚虎","sci":"Channa micropeltes","fishdb":"395665","pool":["stream"],"stars":2,"len":[20,91],"juv":32,"shape":"snakehead","col":{"b":"#6a5e4e","o":"#2a241c","w":"#d8d6d0","f":"#5a5044","p":"#121010"},"pat":"line","desc":"放生後在日月潭稱霸的外來掠食者，最大可到130公分。"},
+ {"id":"largemouthbass","name":"大口黑鱸","sci":"Micropterus salmoides","fishdb":"395340","pool":["stream"],"stars":2,"len":[15,68],"juv":24,"shape":"grouper","col":{"b":"#5f8a3e","o":"#1f3a1a","w":"#dfe8c8","f":"#5a7a40","p":"#2a3a20"},"pat":"line","desc":"從北美來的猛將，地盤意識超強，爸爸還會挖巢顧小孩。","alias":"加州鱸"},
+ {"id":"marbledgoby","name":"斑駁尖塘鱧","alias":"筍殼魚","sci":"Oxyeleotris marmorata","fishdb":"381663","pool":["stream"],"stars":2,"len":[10,46],"juv":16,"shape":"goby","col":{"b":"#6b4a2a","o":"#3a2410","w":"#dccaa8","f":"#a08060","p":"#2e1c0e"},"pat":"blotch","desc":"懶得游泳的宅魚，整天躲在石縫裡等小魚自己送上門。"},
+ {"id":"japaneseeel","name":"日本鰻鱺","alias":"白鰻","sci":"Anguilla japonica","fishdb":"380711","pool":["stream","sea"],"stars":4,"len":[22,105],"juv":38,"shape":"eel","col":{"b":"#4a5c52","o":"#202a25","w":"#f2f2ec","f":"#4a5c52","p":"#4a5c52"},"desc":"一生大多住溪裡，最後游回馬里亞納深海產卵，產完卵就告別。"},
+ {"id":"giantmottledeel","name":"花鰻鱺","alias":"鱸鰻","sci":"Anguilla marmorata","fishdb":"380712","pool":["stream","sea"],"stars":3,"len":[30,140],"juv":50,"shape":"eel","col":{"b":"#6b4f2a","o":"#3a2a14","w":"#f2ead0","f":"#6b4f2a","p":"#a8b84a"},"pat":"blotch","desc":"溪裡的大地主，固定佔一個深潭洞穴，偶爾還爬上岸抓青蛙。"},
+ {"id":"hollandsbarb","name":"何氏棘鲃","sci":"Spinibarbus hollandi","fishdb":"381027","pool":["stream"],"stars":3,"len":[9,42],"juv":15,"shape":"carp","col":{"b":"#7a8a94","o":"#3a454c","w":"#eef2f4","f":"#e8884a","p":"#1e1e1e"},"pat":"spot","desc":"愛急流又愛跳的台灣特有種，被放到北部反而會吃掉在地魚。"},
+ {"id":"topmouthculter","name":"翹嘴鮊","alias":"總統魚","sci":"Culter alburnus","fishdb":"381005","pool":["stream"],"stars":3,"len":[12,56],"juv":20,"shape":"slim","col":{"b":"#8fa898","o":"#4a5a50","w":"#f0f4f2","f":"#a0a8a8","p":"#8fa898"},"desc":"下巴往上翹到嘴巴幾乎垂直，專在水面附近突襲小魚。"},
+ {"id":"taiwanbitterling","name":"臺灣石鮒","alias":"革條田中鰟鮍","sci":"Paratanakia himantegus","fishdb":"381019","pool":["stream"],"stars":3,"len":[1,6],"juv":2,"shape":"bream","col":{"b":"#c8a870","o":"#6a5030","w":"#eee0c0","f":"#d84a3a","p":"#1a1a1a"},"pat":"line","sex":1,"desc":"媽媽有根細長產卵管，把卵藏進河蚌裡當保險箱。"},
+ {"id":"paradisefish","name":"蓋斑鬥魚","alias":"台灣鬥魚","sci":"Macropodus opercularis","fishdb":"381391","pool":["stream"],"stars":3,"len":[1,4],"juv":2,"shape":"bream","col":{"b":"#a08a5a","o":"#4a3a20","w":"#d8c8a0","f":"#d8b040","p":"#2aa08a"},"pat":"bar","sex":1,"desc":"會直接吸空氣的小勇士，還專吃孑孓，是天然滅蚊器。"},
+ {"id":"ricefish","name":"中華青鱂","sci":"Oryzias sinensis","fishdb":"380858","pool":["stream"],"stars":4,"len":[1,3],"juv":1,"shape":"slim","col":{"b":"#b8bcc0","o":"#5a5e62","w":"#f2f4f6","f":"#5a5a5a","p":"#222222"},"pat":"line","breed":{"col":{"f":"#111111"}},"desc":"稻田裡的迷你魚，媽媽會把卵掛在身上一陣子才黏到水草。","alias":"青鱂魚"},
+ {"id":"kikuchiminnow","name":"菊池氏細鯽","sci":"Aphyocypris kikuchii","fishdb":"380998","pool":["stream"],"stars":4,"len":[1,6],"juv":2,"shape":"slim","col":{"b":"#c8b088","o":"#6a5a40","w":"#e8e8e0","f":"#f0e8c0","p":"#6a8aa8"},"pat":"line","desc":"東部特有的跳跳小魚，最愛吃掉進水面的昆蟲。"},
+ {"id":"taiwanbagrid","name":"長脂瘋鱨","alias":"脂鮠","sci":"Tachysurus adiposalis","fishdb":"382921","pool":["stream"],"stars":3,"len":[2,10],"juv":4,"shape":"cat","col":{"b":"#3a3a3a","o":"#1a1a1a","w":"#5e5e5e","f":"#3a3a3a","p":"#3a3a3a"},"desc":"白天躲石縫、晚上才出門，鰭上的硬棘很利，抓牠要小心。"},
+ {"id":"highbodybarb","name":"高身白甲魚","alias":"高身鏟頜魚","sci":"Onychostoma alticorpus","fishdb":"381029","pool":["stream"],"stars":4,"len":[8,35],"juv":12,"shape":"carp","col":{"b":"#4a6a5a","o":"#243a2e","w":"#f4c0a8","f":"#f0a0a8","p":"#ffffff"},"desc":"下巴像鏟子，專在湍急大石頭上刮藻吃的台灣特有種。"},
+ {"id":"taiwanwhitefish","name":"臺灣副細鯽","sci":"Pararasbora moltrechti","fishdb":"381020","pool":["stream"],"stars":4,"len":[1,6],"juv":2,"shape":"slim","col":{"b":"#c8ccd0","o":"#3a2e24","w":"#f0f2f4","f":"#c8ccd0","p":"#1a1a1a"},"pat":"dots","desc":"只住中部清澈溪流的特有小魚，成群在水中層游來游去。"},
+ {"id":"formosana","name":"臺灣櫻花鉤吻鮭","alias":"櫻花鉤吻鮭","sci":"Oncorhynchus masou formosanus","fishdb":"382788","pool":["stream"],"stars":5,"len":[6,28],"juv":10,"shape":"salmon","col":{"b":"#2f4a40","o":"#14241e","w":"#eef0f0","f":"#4a5a54","p":"#1a2420"},"pat":"spot","sex":1,"desc":"冰河時期留下的國寶魚，被困在高山冷溪裡再也回不了海。","protect":1},
+ {"id":"milkfish","name":"虱目魚","sci":"Chanos chanos","fishdb":"381130","pool":["stream","sea"],"stars":1,"len":[27,126],"juv":45,"shape":"fusi","col":{"b":"#4a8a7a","o":"#24443c","w":"#eef2f2","f":"#8aa8a0","p":"#4a8a7a"},"desc":"鹹水淡水通吃的台灣餐桌常客，但很怕冷，10度以下會凍死。"},
+ {"id":"chubmackerel","name":"白腹鯖","alias":"花飛","sci":"Scomber japonicus","fishdb":"382494","pool":["sea"],"stars":1,"len":[10,45],"juv":16,"shape":"fusi","col":{"b":"#24406a","o":"#101e34","w":"#f2f0dc","f":"#3a4a60","p":"#0e2a5a"},"pat":"blotch","desc":"白天待深處、晚上衝上來吃宵夜，還會被燈光吸引的鯖魚。"},
+ {"id":"roundscad","name":"藍圓鰺","alias":"四破","sci":"Decapterus maruadsi","fishdb":"381535","pool":["sea"],"stars":1,"len":[4,18],"juv":6,"shape":"fusi","col":{"b":"#3a8a8a","o":"#1a4444","w":"#eef2f2","f":"#e0c840","p":"#e0b030"},"pat":"line","desc":"成群在近海高速巡游，側線一排金黃稜鱗閃閃發亮。"},
+ {"id":"japaneseanchovy","name":"日本鯷","sci":"Engraulis japonicus","fishdb":"380976","pool":["sea"],"stars":1,"len":[3,13],"juv":4,"shape":"slim","col":{"b":"#2a3a5a","o":"#121a2a","w":"#eef0f2","f":"#c8d0d8","p":"#2a4a5a"},"pat":"line","months":[2,3],"desc":"每年早春大批南下產卵，順便把一堆掠食魚也引來。"},
+ {"id":"jarbuaterapon","name":"花身鯻","alias":"花身雞魚","sci":"Terapon jarbua","fishdb":"382659","pool":["stream","sea"],"stars":1,"len":[5,25],"juv":9,"shape":"bream","col":{"b":"#c8a868","o":"#5a4420","w":"#f0f0ea","f":"#e8e0b8","p":"#1a1a1a"},"pat":"line","desc":"身上三條彎彎黑帶好認，貪吃又耐鹹淡，爸爸還會顧卵。"},
+ {"id":"silversillago","name":"多鱗沙鮻","sci":"Sillago sihama","fishdb":"382631","pool":["stream","sea"],"stars":1,"len":[5,22],"juv":8,"shape":"slim","col":{"b":"#b89a6a","o":"#5a4830","w":"#f4f0e8","f":"#e8e4dc","p":"#b89a6a"},"desc":"遇到危險就一頭鑽進沙裡躲起來，是灘釣的人氣目標。"},
+ {"id":"rabbitfish","name":"褐臭肚魚","alias":"臭肚魚","sci":"Siganus fuscescens","fishdb":"382614","pool":["stream","sea"],"stars":1,"len":[6,28],"juv":10,"shape":"bream","col":{"b":"#6a7a4a","o":"#34401f","w":"#e8ecec","f":"#8a9060","p":"#d8eef8"},"pat":"spot","desc":"吃藻吃到肚子有怪味，鰭刺還帶毒，是釣客五大危險魚之一。"},
+ {"id":"mudskipper","name":"彈塗魚","sci":"Periophthalmus modestus","fishdb":"381821","pool":["stream","sea"],"stars":1,"len":[2,7],"juv":2,"shape":"goby","col":{"b":"#7a6a5a","o":"#3a3028","w":"#d8d4cc","f":"#8a8070","p":"#3a3a3a"},"pat":"bar","desc":"用胸鰭在泥灘上爬又會跳，根本是想當陸地動物的魚。"},
+ {"id":"bluedamsel","name":"藍刻齒雀鯛","sci":"Chrysiptera cyanea","fishdb":"382354","pool":["sea"],"stars":1,"len":[1,6],"juv":2,"shape":"bream","col":{"b":"#3a8ae0","o":"#1a4a8a","w":"#7ab0f0","f":"#3a8ae0","p":"#111111"},"pat":"spot","sex":1,"desc":"一身亮藍的珊瑚礁小魚，常見一隻公魚帶著一群母魚。"},
+ {"id":"seabream","name":"黑棘鯛","alias":"黑鯛","sci":"Acanthopagrus schlegelii","fishdb":"382635","pool":["stream","sea"],"stars":2,"len":[8,35],"juv":12,"shape":"bream","col":{"b":"#4a4a4e","o":"#222226","w":"#8a8a90","f":"#4a4440","p":"#3a3028"},"pat":"bar","desc":"年輕時全是公的，三四歲後才變成母的，堤防邊超常見。"},
+ {"id":"yellowfinbream","name":"黃鰭棘鯛","alias":"黃鰭鯛","sci":"Acanthopagrus latus","fishdb":"382634","pool":["stream","sea"],"stars":2,"len":[5,25],"juv":9,"shape":"bream","col":{"b":"#c8c8c4","o":"#6a6a66","w":"#eeeeea","f":"#f0d020","p":"#d8a830"},"pat":"line","desc":"魚新鮮時腹鰭臀鰭亮黃色，身上還有一排排金點條紋。"},
+ {"id":"sarba","name":"平鯛","alias":"黃錫鯛","sci":"Rhabdosargus sarba","fishdb":"382643","pool":["stream","sea"],"stars":2,"len":[12,56],"juv":20,"shape":"bream","col":{"b":"#b8c0c8","o":"#4a5560","w":"#e4e8ec","f":"#e8c840","p":"#8fd0d8"},"pat":"line","desc":"小時候住河口，長大才慢慢往深處搬家，特別愛吃貝類。"},
+ {"id":"girella","name":"瓜子鱲","alias":"黑毛","sci":"Girella punctata","fishdb":"381912","pool":["sea"],"stars":2,"len":[8,35],"juv":12,"shape":"bream","col":{"b":"#5e5040","o":"#2a2218","w":"#8a7a66","f":"#4e4234","p":"#2a2018"},"pat":"dots","desc":"冬天吃素啃海藻、夏天改吃小動物，是磯釣客的心頭好。"},
+ {"id":"hairtail","name":"白帶魚","sci":"Trichiurus lepturus","fishdb":"382664","pool":["sea"],"stars":2,"len":[35,164],"juv":58,"shape":"ribbon","col":{"b":"#e8eef2","o":"#7a8a96","w":"#ffffff","f":"#f0f4f8","p":"#1a1a1a"},"desc":"白天躲在深水層，黃昏才游上來，胃口大得嚇人。"},
+ {"id":"jackmackerel","name":"日本竹筴魚","sci":"Trachurus japonicus","fishdb":"381555","pool":["sea"],"stars":2,"len":[8,35],"juv":12,"shape":"fusi","col":{"b":"#4aa098","o":"#1e4a48","w":"#e8eef0","f":"#e8c840","p":"#1a1a1a"},"desc":"側線上排滿又高又硬的稜鱗，鰓蓋上方還有一顆黑斑。"},
+ {"id":"pomfret","name":"銀鯧","alias":"白鯧","sci":"Pampus argenteus","fishdb":"382652","pool":["sea"],"stars":2,"len":[9,42],"juv":15,"shape":"disc","col":{"b":"#9aa8b4","o":"#4a5868","w":"#eef2f4","f":"#d8c880","p":"#4a5868"},"desc":"沒有腹鰭的高級魚，肉嫩到入口即化，可惜放久就爛。"},
+ {"id":"seabass","name":"日本花鱸","alias":"七星鱸","sci":"Lateolabrax japonicus","fishdb":"382233","pool":["stream","sea"],"stars":2,"len":[15,71],"juv":26,"shape":"grouper","col":{"b":"#8a9aa8","o":"#3a4652","w":"#eef2f4","f":"#b89060","p":"#1a1a1a"},"pat":"dots","desc":"個性兇猛，常溯進淡水找魚蝦吃，身體上半部撒滿黑點。"},
+ {"id":"barramundi","name":"尖吻鱸","alias":"金目鱸","sci":"Lates calcarifer","fishdb":"381561","pool":["stream","sea"],"stars":2,"len":[30,140],"juv":50,"shape":"grouper","col":{"b":"#c8ccd0","o":"#4a5058","w":"#f0f2f4","f":"#505860","p":"#4a5058"},"desc":"先當爸爸再變媽媽的魚，在河口生寶寶，而且很怕冷。"},
+ {"id":"scat","name":"金錢魚","alias":"變身苦","sci":"Scatophagus argus","fishdb":"382462","pool":["stream","sea"],"stars":2,"len":[6,27],"juv":10,"shape":"disc","col":{"b":"#8a6a3a","o":"#3a2a14","w":"#d8d0c0","f":"#a08048","p":"#1a1410"},"pat":"spot","desc":"背鰭硬棘有毒，名列釣魚界五大危險魚的第五名！"},
+ {"id":"puffer","name":"黑點多紀魨","alias":"河豚","sci":"Takifugu niphobles","fishdb":"383040","pool":["stream","sea"],"stars":2,"len":[2,10],"juv":4,"shape":"puffer","col":{"b":"#8a5a3a","o":"#3a2214","w":"#f4f0e4","f":"#e8c030","p":"#f0e0c0"},"pat":"dots","desc":"肝和卵巢有劇毒千萬別吃；春天會成群到岸邊藻叢產卵。"},
+ {"id":"porcupine","name":"六斑二齒魨","alias":"刺河豚","sci":"Diodon holocanthus","fishdb":"382979","pool":["sea"],"stars":2,"len":[8,35],"juv":12,"shape":"spiny","col":{"b":"#9a8a70","o":"#4a3e2e","w":"#f4f2ec","f":"#d8d0c0","p":"#3a2e20"},"pat":"blotch","desc":"全身長滿會動的硬刺，常被釣客嫌棄丟在岸上。"},
+ {"id":"bigmudskipper","name":"大彈塗魚","sci":"Boleophthalmus pectinirostris","fishdb":"381727","pool":["stream","sea"],"stars":2,"len":[3,14],"juv":5,"shape":"goby","col":{"b":"#6a7a60","o":"#2e3a28","w":"#c8ccbc","f":"#3a6ac0","p":"#f4f4f4"},"pat":"dots","desc":"皮膚能幫忙呼吸，在泥灘上爬爬跳跳，求偶還會跳舞。"},
+ {"id":"flounder","name":"牙鮃","alias":"比目魚","sci":"Paralichthys olivaceus","fishdb":"382745","pool":["sea"],"stars":2,"len":[15,72],"juv":26,"shape":"flat","col":{"b":"#6a5e4e","o":"#2e2820","w":"#e8e4dc","f":"#5e5444","p":"#2e2418"},"pat":"spot","desc":"兩隻眼睛都擠在左側，專門抓海底的蝦蟹和小魚。"},
+ {"id":"moray","name":"疏斑裸胸鯙","alias":"錢鰻","sci":"Gymnothorax undulatus","fishdb":"380777","pool":["sea"],"stars":2,"len":[22,105],"juv":38,"shape":"eel","col":{"b":"#3a2e22","o":"#1a140e","w":"#4a3e30","f":"#3a2e22","p":"#f4f0e0"},"pat":"line","desc":"頂著黃色的頭、披滿白色波浪紋，住在礁岩洞縫裡。"},
+ {"id":"goldline","name":"金線魚","sci":"Nemipterus virgatus","fishdb":"382192","pool":["sea"],"stars":2,"len":[5,24],"juv":9,"shape":"fusi","col":{"b":"#f0a0b0","o":"#a04a5a","w":"#f4eef0","f":"#f8c0c8","p":"#f0c830"},"pat":"line","desc":"粉紅身體拉著幾條金黃縱帶，尾鰭上葉還甩出一條長絲。"},
+ {"id":"rockfish","name":"石狗公","sci":"Sebastiscus marmoratus","fishdb":"382891","pool":["sea"],"stars":2,"len":[4,21],"juv":8,"shape":"bream","col":{"b":"#8a4a30","o":"#3a1a10","w":"#c89a80","f":"#9a4a30","p":"#ece4d8"},"pat":"blotch","desc":"鰭棘基部藏著毒腺，而且是直接生出小魚的胎生魚。"},
+ {"id":"filefish","name":"單角革單棘魨","alias":"剝皮魚","sci":"Aluterus monoceros","fishdb":"382985","pool":["sea"],"stars":2,"len":[11,53],"juv":19,"shape":"bream","col":{"b":"#8a8270","o":"#3e3a30","w":"#b8b0a0","f":"#e0c040","p":"#c8b880"},"pat":"blotch","desc":"皮厚到要先剝掉才能吃，「剝皮魚」就是這樣來的。"},
+ {"id":"sicklefish","name":"斑點雞籠鯧","sci":"Drepane punctata","fishdb":"381643","pool":["stream","sea"],"stars":2,"len":[8,35],"juv":12,"shape":"disc","col":{"b":"#b8bec4","o":"#4e5660","w":"#e4e8ec","f":"#f0e0a0","p":"#2a2a2a"},"pat":"bar","desc":"下巴長著一小撮鬚，不同鹽度的水都能適應。"},
+ {"id":"bigeye","name":"大棘大眼鯛","alias":"紅目鰱","sci":"Priacanthus macracanthus","fishdb":"382414","pool":["sea"],"stars":2,"len":[4,21],"juv":8,"shape":"bream","col":{"b":"#f06a6a","o":"#8a2020","w":"#f4e8e8","f":"#f08080","p":"#f0d040"},"desc":"大眼睛的桃紅色魚，鱗片硬到乾脆連皮一起剝掉。"},
+ {"id":"butterfly","name":"揚旛蝴蝶魚","sci":"Chaetodon auriga","fishdb":"381573","pool":["sea"],"stars":2,"len":[3,16],"juv":6,"shape":"disc","col":{"b":"#f0e6c0","o":"#6a5a20","w":"#f8f4e8","f":"#f0c020","p":"#2a2a2a"},"pat":"line","desc":"身上斜紋交錯成直角，成魚背鰭後端還拖著一條長絲。"},
+ {"id":"threadfin","name":"多鱗四指馬鮁","alias":"午仔魚","sci":"Eleutheronema rhadinum","fishdb":"382273","pool":["stream","sea"],"stars":2,"len":[11,52],"juv":18,"shape":"fusi","col":{"b":"#a8b0b8","o":"#485058","w":"#eef2f4","f":"#6a7078","p":"#1a1a1a"},"months":[1,2,3,11,12],"desc":"胸鰭下長著4根分開的鬚狀鰭條，秋末到初春大批出現。"},
+ {"id":"fusilier","name":"雙帶鱗鰭烏尾鮗","alias":"烏尾冬","sci":"Pterocaesio digramma","fishdb":"382138","pool":["sea"],"stars":2,"len":[4,21],"juv":8,"shape":"fusi","col":{"b":"#3a7ad0","o":"#1a3a70","w":"#f4b8c8","f":"#f0e8c0","p":"#f0c830"},"pat":"line","desc":"藍背粉肚配兩條金帶，成群在中層水域快速巡游。"},
+ {"id":"mullet","name":"鯔","alias":"烏魚","sci":"Mugil cephalus","fishdb":"381182","pool":["stream","sea"],"stars":3,"len":[15,70],"juv":25,"shape":"fusi","col":{"b":"#6a7a4a","o":"#2e3a1e","w":"#f0f2ec","f":"#5a5a4a","p":"#5a4a32"},"pat":"line","months":[1,2,12],"desc":"冬至後準時南下產卵，被稱作「信魚」，魚卵就是烏魚子。"},
+ {"id":"mahi","name":"鬼頭刀","sci":"Coryphaena hippurus","fishdb":"381638","pool":["sea"],"stars":3,"len":[32,147],"juv":52,"shape":"mahi","col":{"b":"#5a8a3a","o":"#24401a","w":"#e8e8c0","f":"#6a4ab0","p":"#40c060"},"pat":"spot","sex":1,"desc":"愛躲在漂流木下乘涼，追飛魚時還會跳出水面。"},
+ {"id":"flyingfish","name":"白鰭鬚唇飛魚","sci":"Cheilopogon unicolor","fishdb":"380874","pool":["sea"],"stars":3,"len":[6,27],"juv":10,"shape":"flying","col":{"b":"#3E6FA8","o":"#1C2F5A","w":"#E6EEF5","f":"#CFE3F0"},"desc":"春夏跟著黑潮來到東南沿海，一受驚就張開胸鰭滑翔。","months":[3,4,5,6,7,8],"alias":"飛魚"},
+ {"id":"redbream","name":"真鯛","alias":"嘉鱲","sci":"Pagrus major","fishdb":"382642","pool":["sea"],"stars":3,"len":[15,70],"juv":25,"shape":"bream","col":{"b":"#f08a8a","o":"#902a30","w":"#f8f0f0","f":"#f0a0a0","p":"#4aa0f0"},"pat":"dots","desc":"背上的藍色小點長大會慢慢消失，4到6月游到淺水產卵。"},
+ {"id":"skipjack","name":"正鰹","sci":"Katsuwonus pelamis","fishdb":"382489","pool":["sea"],"stars":3,"len":[16,77],"juv":28,"shape":"tuna","col":{"b":"#3a3f9e","o":"#1c1f5a","w":"#e8eef2","f":"#4a4f8f","p":"#2a2d5e"},"pat":"line","desc":"側身有4到5條暗色縱帶，柴魚就是拿牠做的喔！"},
+ {"id":"spanish_mackerel","name":"康氏馬加鰆","alias":"土魠","sci":"Scomberomorus commerson","fishdb":"382495","pool":["stream","sea"],"stars":3,"len":[36,168],"juv":60,"shape":"fusi","col":{"b":"#8fa89a","o":"#3e5448","w":"#eef2f0","f":"#6f8579","p":"#222222"},"pat":"bar","desc":"成魚身上有五六十條波浪黑橫帶，小時候卻只是點點。"},
+ {"id":"orange_spotted_grouper","name":"點帶石斑魚","sci":"Epinephelus coioides","fishdb":"382535","pool":["stream","sea"],"stars":3,"len":[18,84],"juv":30,"shape":"grouper","col":{"b":"#b08a4a","o":"#5a4220","w":"#efe6d6","f":"#a07a3e","p":"#c0602a"},"pat":"dots","desc":"先當媽媽再變爸爸！全身撒滿橘褐色小點點。"},
+ {"id":"greater_amberjack","name":"杜氏鰤","alias":"紅甘","sci":"Seriola dumerili","fishdb":"381549","pool":["stream","sea"],"stars":3,"len":[28,133],"juv":48,"shape":"fusi","col":{"b":"#6b7f8a","o":"#2e3b44","w":"#e6e6e0","f":"#3a3a3a","p":"#e0b83a"},"pat":"line","desc":"成魚身側有一條黃色縱帶，常三兩成群在深礁區巡游。"},
+ {"id":"cobia","name":"海鱺","sci":"Rachycentron canadum","fishdb":"382432","pool":["sea"],"stars":3,"len":[30,140],"juv":50,"shape":"fusi","col":{"b":"#5a3e2a","o":"#2a1a10","w":"#e8dcae","f":"#7a3e2a","p":"#d0d6dc"},"pat":"line","desc":"小時候跟著鯊魚、魟魚撿剩菜吃，長大才自己狩獵。"},
+ {"id":"spangled_emperor","name":"青嘴龍占魚","sci":"Lethrinus nebulosus","fishdb":"382074","pool":["stream","sea"],"stars":3,"len":[13,61],"juv":22,"shape":"bream","col":{"b":"#a89880","o":"#4e4436","w":"#ddd4c4","f":"#e8dc90","p":"#3a8ad0"},"pat":"dots","desc":"每片鱗都點著一顆藍色小點，眼睛下還畫了三條藍線。"},
+ {"id":"great_barracuda","name":"巴拉金梭魚","sci":"Sphyraena barracuda","fishdb":"382645","pool":["stream","sea"],"stars":3,"len":[30,140],"juv":50,"shape":"needle","col":{"b":"#6a8aa0","o":"#2a3e50","w":"#f2f4f6","f":"#3a3a44","p":"#2a3a7a"},"pat":"bar","desc":"金梭魚家族裡最大隻，專挑逃跑中的獵物下手。"},
+ {"id":"red_tilefish","name":"日本馬頭魚","sci":"Branchiostegus japonicus","fishdb":"382147","pool":["sea"],"stars":3,"len":[7,32],"juv":12,"shape":"bream","col":{"b":"#f0b8b8","o":"#8a3030","w":"#ffffff","f":"#f5c0c8","p":"#f0d040"},"pat":"blotch","desc":"頭頂一塊肉肉的脊突然陡降，頭看起來方方的，像馬頭。"},
+ {"id":"large_yellow_croaker","name":"大黃魚","sci":"Larimichthys crocea","fishdb":"382473","pool":["stream","sea"],"stars":3,"len":[12,56],"juv":20,"shape":"fusi","col":{"b":"#b89a50","o":"#5a4820","w":"#f0c840","f":"#f5d830","p":"#e0b030"},"desc":"魚鰾會發聲，生殖期「咯咯」叫，魚群一多像水煮滾。"},
+ {"id":"lionfish","name":"魔鬼簑鮋","alias":"獅子魚","sci":"Pterois volitans","fishdb":"382867","pool":["sea"],"stars":3,"len":[6,27],"juv":10,"shape":"lion","col":{"b":"#d04a30","o":"#6a2010","w":"#f0d8c8","f":"#d84a3a","p":"#7a4a2a"},"pat":"bar","desc":"身上紅棕條紋超華麗，但背鰭棘下藏著毒腺，別亂摸！"},
+ {"id":"spotted_boxfish","name":"米點箱魨","sci":"Ostracion meleagris","fishdb":"383011","pool":["sea"],"stars":3,"len":[4,18],"juv":6,"shape":"box","col":{"b":"#3a3050","o":"#1a1428","w":"#4a405e","f":"#3a3050","p":"#f0d040"},"pat":"spot","desc":"身體像個方盒子，可是有毒，完全不能吃。"},
+ {"id":"clownfish","name":"眼斑雙鋸魚","alias":"小丑魚","sci":"Amphiprion ocellaris","fishdb":"382320","pool":["sea"],"stars":3,"len":[2,8],"juv":3,"shape":"bream","col":{"b":"#f06a1a","o":"#1a1a1a","w":"#f08030","f":"#f06a1a","p":"#ffffff"},"pat":"bar","desc":"老大是最大隻的雌魚，她不在了，老公就變性接班！"},
+ {"id":"parrotfish","name":"藍點鸚哥魚","alias":"鸚哥魚","sci":"Scarus ghobban","fishdb":"382449","pool":["sea"],"stars":3,"len":[14,63],"juv":22,"shape":"bream","col":{"b":"#c8a050","o":"#5a4420","w":"#e8d090","f":"#e8c840","p":"#3a7ad0"},"pat":"line","sex":1,"desc":"雌魚黃褐配藍紋，雄魚卻換成綠衣橘邊，像兩種魚。"},
+ {"id":"red_stingray","name":"赤魟","sci":"Hemitrygon akajei","fishdb":"383140","pool":["stream","sea"],"stars":3,"len":[30,140],"juv":50,"shape":"ray","col":{"b":"#a0502a","o":"#5a2810","w":"#f0c060","f":"#c8803a","p":"#e0a040"},"desc":"尾巴細長像條鞭子，尾刺還有毒，千萬別踩到。"},
+ {"id":"giant_trevally","name":"浪人鰺","alias":"GT","sci":"Caranx ignobilis","fishdb":"381526","pool":["stream","sea"],"stars":4,"len":[26,119],"juv":42,"shape":"fusi","col":{"b":"#3a8a8a","o":"#1a4a4a","w":"#e8eef0","f":"#e8e0a0","p":"#3a8a8a"},"desc":"大多趁夜出門覓食，螃蟹、龍蝦都在牠的菜單上。"},
+ {"id":"akamutsu","name":"赤鯥","alias":"紅喉","sci":"Doederleinia berycoides","fishdb":"381299","pool":["sea"],"stars":4,"len":[6,28],"juv":10,"shape":"bream","col":{"b":"#e03030","o":"#7a1010","w":"#f08080","f":"#e03030","p":"#1a1a1a"},"desc":"活著時全身赤紅，住在80到200公尺深的大陸棚斜坡。"},
+ {"id":"yellow_goosefish","name":"黃鮟鱇","sci":"Lophius litulon","fishdb":"381160","pool":["sea"],"stars":5,"len":[22,105],"juv":38,"shape":"angler","col":{"b":"#b08a50","o":"#4a3018","w":"#e8dcc0","f":"#1a1a1a","p":"#5a3a20"},"pat":"blotch","desc":"頭上掛著小旗子般的餌球，騙獵物靠近再一口吸掉。"},
+ {"id":"sailfish","name":"雨傘旗魚","sci":"Istiophorus platypterus","fishdb":"382687","pool":["sea"],"stars":4,"len":[52,244],"juv":87,"shape":"sail","col":{"b":"#3a2a50","o":"#1a1028","w":"#e8eef2","f":"#2a3a7a","p":"#111111"},"desc":"第一背鰭比身體還高，撐開像一面帆，游起來超快。"},
+ {"id":"ocean_sunfish","name":"翻車魨","alias":"曼波魚","sci":"Mola mola","fishdb":"382983","pool":["sea"],"stars":4,"len":[50,233],"juv":83,"shape":"sunfish","col":{"b":"#8a8478","o":"#4a443a","w":"#c8ccd0","f":"#8a8478","p":"#d8d8d0"},"pat":"dots","desc":"一次能產下三億顆卵，是魚界產卵數冠軍！"},
+ {"id":"pacific_bluefin","name":"太平洋黑鮪","sci":"Thunnus orientalis","fishdb":"382503","pool":["sea"],"stars":4,"len":[45,210],"juv":75,"shape":"tuna","col":{"b":"#1a2a50","o":"#0a1028","w":"#e8eef2","f":"#f0d040","p":"#c8d0e0"},"pat":"bar","months":[3,4,5,6,7,8],"desc":"春夏洄游到臺灣東方海域產卵，是延繩釣的頭號目標。","alias":"黑鮪"},
+ {"id":"kuda_seahorse","name":"庫達海馬","sci":"Hippocampus kuda","fishdb":"381118","pool":["stream","sea"],"stars":4,"len":[4,21],"juv":8,"shape":"horse","col":{"b":"#e8c040","o":"#8a6a10","w":"#f0d870","f":"#e8c040","p":"#2a2a2a"},"pat":"blotch","desc":"體色超多變，粉紅、黃、綠、褐都有，還常被拿去當中藥。","alias":"海馬"},
+ {"id":"scalloped_hammerhead","name":"路易氏雙髻鯊","sci":"Sphyrna lewini","fishdb":"383088","pool":["stream","sea"],"stars":5,"len":[64,301],"juv":108,"shape":"hammer","col":{"b":"#8a6a4a","o":"#3a2a1a","w":"#f4f4f0","f":"#8a6a4a","p":"#1a1a1a"},"desc":"頭像一把大鎚子；小時候成群結隊，長大卻愛獨行。","protect":1,"alias":"雙髻鯊"},
+ {"id":"giant_grouper","name":"鞍帶石斑魚","alias":"龍膽石斑","sci":"Epinephelus lanceolatus","fishdb":"382543","pool":["stream","sea"],"stars":5,"len":[40,189],"juv":68,"shape":"grouper","col":{"b":"#4a3a2a","o":"#1e160e","w":"#6a5a48","f":"#2e2418","p":"#2e2418"},"desc":"小時候黃底配黑斑，長成大傢伙後變成一身暗褐色。"},
+ {"id":"humphead_wrasse","name":"曲紋唇魚","alias":"蘇眉","sci":"Cheilinus undulatus","fishdb":"381941","pool":["sea"],"stars":5,"len":[34,160],"juv":57,"shape":"bream","col":{"b":"#2a9a8a","o":"#10443c","w":"#5ab8a8","f":"#2a9a8a","p":"#3a1a4a"},"pat":"line","desc":"個性溫和又愛親近人，但牠是保育類，禁止捕捉喔！","protect":1},
+ {"id":"whale_shark","name":"鯨鯊","sci":"Rhincodon typus","fishdb":"383137","pool":["sea"],"stars":5,"len":[300,1400],"juv":500,"shape":"whale","col":{"b":"#4a5a7a","o":"#1e2638","w":"#8a96a8","f":"#4a5a7a","p":"#ffffff"},"pat":"spot","desc":"世界上體型最大的魚，可長到約20公尺，卻只愛吃浮游生物。","protect":1}
+];
+const RODS=[[0,'竹竿'],[5,'碳纖竿'],[15,'溪流竿'],[30,'海釣竿'],[50,'黃金竿'],[80,'傳說竿']];
+const FORM_NAME={a:'成魚',j:'幼魚',b:'婚姻色',m:'雄魚',f:'雌魚'};
+const sp=id=>SPECIES.find(s=>s.id===id);
+const formsOf=s=>[...(s.sex?['m','f']:['a']),'j',...(s.breed?['b']:[])];
+const TOTAL_FORMS=SPECIES.reduce((n,s)=>n+formsOf(s).length,0);
+const commonName=s=>s.alias||s.name;
+const fishName=f=>commonName(sp(f.sp))+(f.form==='j'?'（幼魚）':f.form==='b'?'（婚姻色）':f.form==='m'?' ♂':f.form==='f'?' ♀':'');
+const fishKey=f=>`${f.sp}|${f.form||'a'}`;
+function fishStars(f){return Math.min(5,sp(f.sp).stars+(f.form==='b'?1:0)+(f.big?1:0))}
+const STAR_WORD=['','普通','普通','稀有','非常稀有','傳說'];
+const WATER_NAME={stream:'溪流',sea:'海邊',all:'溪流＋海邊'};
+const POOL_WORD=s=>s.pool.length>1?'河口':s.pool[0]==='stream'?'溪流':'海邊';
+function monthsText(m){const set=new Set(m),st=m.find(v=>!set.has((v+10)%12+1));if(st===undefined)return '整年';
+  const seq=[st];while(set.has(seq[seq.length-1]%12+1)&&seq.length<m.length)seq.push(seq[seq.length-1]%12+1);
+  return seq.length===m.length&&m.length>1?`${seq[0]}–${seq[seq.length-1]} 月`:m.join('、')+' 月'}
+function fishDesc(f){const s=sp(f.sp);return s.desc+(f.form==='b'&&s.breed?.line?' '+s.breed.line:'')}
+
+function fishGrid(f){
+  const s=sp(f.sp), g=SHAPES[s.shape]||SHAPES.fusi;
+  const C=Object.assign({o:'#2F4858',b:'#9CC3D3',w:'#EAF2F4',f:'#6E99AE',p:'#2F4858'},s.col,f.form==='b'&&s.breed?.col||{});
+  const P=s.pat||'none';
+  return g.map((row,y)=>[...row].map((c,x)=>{
+    switch(c){
+      case 'o':case 'm':return C.o; case 'w':return C.w; case 'f':return C.f; case 'p':return C.p;
+      case 'e':return '#14223A';
+      case 'b':{
+        let on=false;
+        if(P==='spot')on=(x*7+y*13)%9===0||(x*5+y*3)%11===0;
+        else if(P==='dots')on=(x+y*3)%5===0;
+        else if(P==='bar')on=x%4===1&&x>2;
+        else if(P==='line')on=y===Math.floor(g.length/2)-1;
+        else if(P==='blotch')on=((x>>1)*3+(y>>1)*5)%4===0;
+        return on?C.p:C.b}
+      default:return null}
+  }));
+}
+// 幼魚畫小一點
+const cellFor=(f,cell)=>f.form==='j'?Math.max(2,Math.round(cell*.7)):cell;
+function fishCanvas(f,cell=6){
+  const g=fishGrid(f), c=document.createElement('canvas'), k=cellFor(f,cell);
+  c.width=g[0].length*k;c.height=g.length*k;
+  const x=c.getContext('2d');
+  g.forEach((row,yy)=>row.forEach((col,xx)=>{if(col){x.fillStyle=col;x.fillRect(xx*k,yy*k,k,k)}}));
+  return c;
+}
+function drawFishOn(ctx,f,cx,cy,cell){
+  const g=fishGrid(f),k=cellFor(f,cell),w=g[0].length*k,h=g.length*k,x0=Math.round(cx-w/2),y0=Math.round(cy-h/2);
+  g.forEach((row,yy)=>row.forEach((col,xx)=>{if(col){ctx.fillStyle=col;ctx.fillRect(x0+xx*k,y0+yy*k,k,k)}}));
+}
+
+// ───────── 資料 ─────────
+let S=store.get('settings');
+const getDay=d=>store.get('day:'+d);
+const putDay=(d,v)=>store.set('day:'+d,v);
+function save(){store.set('settings',S)}
+function weeklyTarget(dstr){
+  const wk=weekKey(parseYmd(dstr)), keys=Object.keys(S.targets).sort();
+  let t=null;for(const k of keys){if(k<=wk)t=S.targets[k]}
+  return t||S.targets[keys[0]]||'08:30';
+}
+// 每天自訂（星期幾各自一個時間）；沒設的那天用每週目標
+function targetFor(dstr){
+  if(S.mode!=='weekly'){const t=S.days?.[parseYmd(dstr).getDay()];if(t)return t}
+  return weeklyTarget(dstr);
+}
+function spotObj(){return S.spots[S.spot]||S.spots.home}
+function monthBadCount(d){const m=d.slice(0,7);return (S.badLog||[]).filter(x=>x.startsWith(m)).length}
+function weekManualCount(d){const wk=weekKey(parseYmd(d));return (S.manualLog||[]).filter(x=>weekKey(parseYmd(x))===wk).length}
+function allCaught(){const out=[];for(let i=0;i<__ls.length;i++){const k=__ls.key(i);if(k&&k.startsWith('day:')){const r=store.get(k);(r?.fish||[]).forEach(f=>out.push(f))}}return out}
+function rodOf(n){let lv=0;RODS.forEach(([t],i)=>{if(n>=t)lv=i});return {lv,name:RODS[lv][1],next:RODS[lv+1]?.[0]}}
+
+// ───────── 一天的狀態 ─────────
+function newDay(dstr){return {target:targetFor(dstr),bait:[...S.bait],spot:S.spot,bad:S.badFor===dstr,hookAt:null,shots:[],fish:[],final:false,status:null,wakeAt:null}}
+function chainShots(rec,ch){return rec.shots.filter(s=>s.ch===ch)}
+function limits(rec){const k=rec.bad?1.5:1;return {k,total:COMBO_TOTAL*k,gap:COMBO_GAP*k}}
+// 每條線：下一步、期限、有沒有斷
+function chainState(rec,ch,now){
+  const def=CHAINS[ch], shots=chainShots(rec,ch), n=shots.length, L=limits(rec);
+  if(n>=def.steps.length)return {done:true,n,doneAt:shots[n-1].at};
+  if(!rec.hookAt)return {n,deadline:atTime(rec.date,rec.target)+HOOK_LATE*MIN};
+  let deadline, earliest=0;
+  if(n>0){const st=def.steps[n];earliest=shots[n-1].at+st.after[0]*MIN;deadline=shots[n-1].at+st.after[1]*MIN*L.k}
+  else{
+    deadline=rec.hookAt+L.total*MIN;
+    // 另一條線收完了 → 10 分鐘內要開始這條
+    const other=rec.bait.find(c=>c!==ch), os=other?chainShots(rec,other):[];
+    if(other&&os.length>=CHAINS[other].steps.length)deadline=Math.min(deadline,os[os.length-1].at+L.gap*MIN);
+  }
+  if(rec.bait.length>1)deadline=Math.min(deadline,rec.hookAt+L.total*MIN);
+  return {n,deadline,earliest,broken:now>deadline};
+}
+function settle(rec,now){
+  if(rec.final)return rec;
+  const T=atTime(rec.date,rec.target);
+  if(!rec.hookAt){
+    if(now>T+HOOK_LATE*MIN){rec.final=true;rec.status='miss'}
+    return rec;
+  }
+  const st=rec.bait.map(ch=>chainState(rec,ch,now));
+  if(st.every(s=>s.done||s.broken)){
+    rec.final=true;rec.status=rec.fish.length?'caught':'splash';
+  }
+  return rec;
+}
+function loadToday(now){
+  const d=ymd(new Date(now));let rec=getDay(d);
+  if(rec){rec.date=d;settle(rec,now);putDay(d,rec)}
+  return {d,rec};
+}
+
+// ───────── 釣魚 ─────────
+function catchFish(rec,ch){
+  const T=atTime(rec.date,rec.target), delta=(rec.hookAt-T)/MIN;
+  const tier=delta<=1?2:delta<=2?1:.6;          // 越早上鉤越稀有
+  const rod=rodOf(allCaught().length);
+  const mul=tier*(1+.1*rod.lv);
+  const dow=parseYmd(rec.date).getDay(), month=parseYmd(rec.date).getMonth()+1;
+  let big=false;
+  if(dow===0){let hits=0;for(let i=1;i<=6;i++){const r=getDay(ymd(addDays(parseYmd(rec.date),-i)));if(r?.hookAt)hits++}big=hits>=4}
+  // 魚池：釣點的水域＋這個月有出現的魚（季節魚只在牠的月份出現，當季機率稍高）
+  const spotDef=S.spots[rec.spot]||S.spots.home, water=spotDef.water||'stream';
+  const pool=SPECIES.filter(s=>(water==='all'||s.pool.includes(water))&&(!s.months||s.months.includes(month)));
+  const r=rng(rec.date+ch+rec.hookAt);
+  const w=x=>(x.stars===1?10:x.stars===2?5*mul:x.stars===3?2*mul:x.stars===4?.6*mul:.25*mul)*(x.months?1.5:1);
+  let s=pickW(pool,w,r);
+  if(big&&s.stars<3){const rare=pool.filter(x=>x.stars>=3);if(rare.length)s=pickW(rare,w,r)}
+  const [lo,hi]=s.len;
+  const cm=Math.max(1,Math.round((lo+(hi-lo)*r())*(tier<1?.7:1)*(big?1.3:1)));
+  let form=s.sex?(r()<.5?'m':'f'):'a';
+  if(cm<s.juv)form='j';
+  else if(s.breed&&(!s.breed.months||s.breed.months.includes(month))&&form!=='f'&&r()<.4)form='b';
+  const f={sp:s.id,form,cm,ch,big,at:Date.now()};
+  rec.fish.push(f);
+  const dex=store.get('dex')||{}, k=fishKey(f);
+  const isNew=!dex[k];dex[k]=dex[k]||{n:0,first:rec.date};dex[k].n++;store.set('dex',dex);
+  return {f,isNew};
+}
+// 第一版的組合魚（橙紋黑鯛…）→ 真魚：魚種、體長、日期保留，掛「初代」徽章
+function migrateFish(){
+  if(store.get('fishV')>=2)return;
+  const keys=[];for(let i=0;i<__ls.length;i++){const k=__ls.key(i);if(k&&k.startsWith('day:'))keys.push(k)}
+  const backup={dex:store.get('dex')};keys.forEach(k=>backup[k]=store.get(k));
+  try{if(!store.get('backup:fishV1'))store.set('backup:fishV1',backup)}catch(e){}
+  const dex={};
+  keys.sort().forEach(k=>{const r=store.get(k);if(!r?.fish?.length)return;
+    r.fish=r.fish.map(f=>{
+      if(f.pat!==undefined||f.pal!==undefined){const s=sp(f.sp);if(!s)return null;
+        f={sp:f.sp,form:f.cm<s.juv?'j':s.sex?'m':'a',cm:f.cm,ch:f.ch,big:f.big,at:f.at,legacy:true}}
+      return f}).filter(Boolean);
+    r.fish.forEach(f=>{const fk=fishKey(f);dex[fk]=dex[fk]||{n:0,first:r.date||k.slice(4)};dex[fk].n++});
+    store.set(k,r)});
+  store.set('dex',dex);store.set('fishV',2);
+}
+
+// ───────── 相機與比對 ─────────
+let stream=null;
+async function openCamera(video){
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+  video.srcObject=stream;await video.play();
+}
+function closeCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function grab(video){
+  const N=64,c=document.createElement('canvas');c.width=N;c.height=N;
+  const x=c.getContext('2d',{willReadFrequently:true});
+  const vw=video.videoWidth,vh=video.videoHeight,s=Math.min(vw,vh);
+  x.drawImage(video,(vw-s)/2,(vh-s)/2,s,s,0,0,N,N);
+  return {c,data:x.getImageData(0,0,N,N).data,N};
+}
+// 簽名：顏色分佈＋8×8 明暗格＋清晰度＋中心顏色；照片本身不留
+function signature({c,data,N}){
+  const hist=new Array(64).fill(0), gray=new Array(N*N), grid=new Array(64).fill(0);
+  let lum=0;
+  for(let i=0;i<N*N;i++){
+    const r=data[i*4],g=data[i*4+1],b=data[i*4+2];
+    hist[(r>>6)*16+(g>>6)*4+(b>>6)]++;
+    const L=.299*r+.587*g+.114*b;gray[i]=L;lum+=L;
+    const x=i%N,y=(i/N)|0;grid[((y>>3)*8)+(x>>3)]+=L/64;
+  }
+  for(let i=0;i<64;i++)hist[i]/=N*N;
+  let sharp=0;
+  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;sharp+=Math.abs(4*gray[i]-gray[i-1]-gray[i+1]-gray[i-N]-gray[i+N])}
+  sharp/=(N-2)*(N-2);
+  let cr=0,cg=0,cb=0,cn=0;
+  for(let y=24;y<40;y++)for(let x=24;x<40;x++){const i=(y*N+x)*4;cr+=data[i];cg+=data[i+1];cb+=data[i+2];cn++}
+  const thumb=document.createElement('canvas');thumb.width=16;thumb.height=16;thumb.getContext('2d').drawImage(c,0,0,16,16);
+  return {hist,grid,sharp,lum:lum/(N*N),center:[cr/cn,cg/cn,cb/cn],thumb:thumb.toDataURL('image/png')};
+}
+function similarity(a,b){
+  let hi=0;for(let i=0;i<64;i++)hi+=Math.min(a.hist[i],b.hist[i]);
+  const ma=a.grid.reduce((s,v)=>s+v,0)/64, mb=b.grid.reduce((s,v)=>s+v,0)/64;
+  let num=0,da=0,db=0;for(let i=0;i<64;i++){const x=a.grid[i]-ma,y=b.grid[i]-mb;num+=x*y;da+=x*x;db+=y*y}
+  const corr=da&&db?num/Math.sqrt(da*db):0;
+  return .5*hi+.5*(corr+1)/2;
+}
+const cdist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function check(step,sig,rec,ch){
+  if(sig.lum<18)return {ok:false,why:'太暗了，開燈再拍一次'};
+  if(step.tpl){
+    const tpl=(S.spots[rec?rec.spot:S.spot]||{}).tpl?.[step.k];
+    if(!tpl)return {ok:false,why:'這個釣點還沒登記範本',noTpl:true};
+    const sim=similarity(sig,tpl);
+    if(step.wet){
+      // 相機會自動補光，乾濕分不出來；改成「同一塊地板＋時間到」就算
+      return sim>=.4?{ok:true}:{ok:false,why:`看起來不像登記的那塊地板（${Math.round(sim*100)} 分），換個角度再拍`};
+    }
+    if(step.fog){
+      if(sim<.45)return {ok:false,why:'看起來不像登記的鏡子'};
+      if(sig.sharp>tpl.sharp*.8)return {ok:false,why:'鏡子好像還沒起霧'};
+      return {ok:true};
+    }
+    return sim>=.55?{ok:true}:{ok:false,why:`跟範本不太像（${Math.round(sim*100)} 分），換個角度再拍`};
+  }
+  const otpl=step.opt&&(S.spots[rec?rec.spot:S.spot]||{}).tpl?.[step.opt];
+  if(otpl){const sim=similarity(sig,otpl);if(sim<(step.optLoose?.4:.5))return {ok:false,why:`看起來不是登記的${step.opt==='cup'?'杯子':'水杯'}（${Math.round(sim*100)} 分）`}}
+  if(step.cup==='empty'){
+    const full=chainShots(rec,ch)[0];
+    if(full?.center&&cdist(full.center,sig.center)<30)return {ok:false,why:'杯子中間看起來還是滿的'};
+  }
+  return {ok:true};
+}
+
+// ───────── 畫面：今天 ─────────
+let tick=null;
+let carTimers=[];
+function renderToday(){
+  clearInterval(tick);carTimers.forEach(clearInterval);carTimers=[];
+  const now=Date.now(), {d,rec}=loadToday(now), v=$('#viewToday');
+  const target=rec?.target||targetFor(d), T=atTime(d,target);
+  $('#spotChip').textContent='釣點：'+spotObj().name;
+  let h='';
+  if(rec?.final) h+=finalBlock(rec)+tomorrowBlock(d);
+  else if(rec?.hookAt) h+=reelBlock(rec,now);
+  else if(now>=T-HOOK_EARLY*MIN&&now<=T+HOOK_LATE*MIN) h+=windowBlock(d,target,T,now);
+  else if(now>T+HOOK_LATE*MIN&&S.created===d) h+=`<section class="hero"><div class="label">歡迎來到晨釣</div><div class="big" style="font-size:20px;line-height:1.6">今天的魚已經游走了，<br>明天早上見。</div></section>`+tomorrowBlock(d);
+  else if(now>T+HOOK_LATE*MIN) h+=missedBlock(d,target)+tomorrowBlock(d);
+  else h+=beforeBlock(d,target);
+  const busy=rec?.hookAt&&!rec.final || (!rec?.final&&now>=T-HOOK_EARLY*MIN&&now<=T+HOOK_LATE*MIN);
+  if(!busy)h=readyBlock(d)+backupBlock(d)+sleepBlock(now)+h+diaryBlock(now);
+  h+=weekBlock(d)+trendBlock(d);
+  v.innerHTML=h;
+  v.querySelector('#sleepBtn')?.addEventListener('click',()=>{saveSleep(Date.now());sfx('tap');toast('晚安，記下來了');renderToday()});
+  v.querySelector('#sleepT')?.addEventListener('change',e=>{const md0=sleepDay(Date.now()),r=getDay(md0);if(!r||!e.target.value)return;
+    const [hh,mm]=e.target.value.split(':').map(Number),base=parseYmd(md0);if(hh>=12)base.setDate(base.getDate()-1);base.setHours(hh,mm,0,0);r.sleepAt=base.getTime();putDay(md0,r);toast('入睡時間改成 '+e.target.value);renderToday()});
+  const dd=v.querySelector('#diary');
+  if(dd){const d0=dd.dataset.day,ta=dd.querySelector('textarea'),ok=dd.querySelector('#dsaved');let tm;
+    const grow=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+4+'px'};
+    const put=()=>{let r=getDay(d0);if(!r)r=Object.assign(newDay(d0),{date:d0});
+      r.sleepNote=ta.value.trim();r.sleepTags=[...dd.querySelectorAll('[data-tag].on')].map(b=>b.dataset.tag);
+      const sc=dd.querySelector('[data-score].on');if(sc)r.sleepScore=+sc.dataset.score;else delete r.sleepScore;
+      if(!r.sleepNote)delete r.sleepNote;if(!r.sleepTags.length)delete r.sleepTags;r.noteAt=Date.now();putDay(d0,r);
+      ok.textContent='✓ 已存 '+hm(r.noteAt);dd.querySelector('.dstate').textContent=diaryDone(r)?'✓ 寫好了':'還沒寫'};
+    dd.addEventListener('toggle',()=>{if(dd.open)grow()});grow();
+    ta.addEventListener('input',()=>{grow();clearTimeout(tm);tm=setTimeout(put,600)});
+    ta.addEventListener('change',()=>{clearTimeout(tm);put()});
+    dd.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{sfx('tap');b.classList.toggle('on');put()});
+    dd.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{sfx('tap');const on=b.classList.contains('on');dd.querySelectorAll('[data-score]').forEach(x=>x.classList.remove('on'));if(!on)b.classList.add('on');put()})}
+  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='set')showTab('Set');else if(g==='night')showTab('Night');else if(g==='home')showHomeHelp();else if(g==='alarm'){S.alarmOk=true;save();renderToday();toast('好，明天鬧鐘響了就打開晨釣')}else if(g==='backup')exportData();else if(g==='safari'){S.safariOk=true;save();renderToday();toast('好，之後都從 Safari 玩')}});
+  // 放上像素魚
+  v.querySelectorAll('[data-fish]').forEach(el=>{const f=JSON.parse(el.dataset.fish);el.appendChild(fishCanvas(f,+el.dataset.cell||6))});
+  v.querySelectorAll('[data-bait]').forEach(b=>b.onclick=()=>toggleBait(b.dataset.bait,b.dataset.for));
+  v.querySelectorAll('[data-shoot]').forEach(b=>b.onclick=()=>shoot(b.dataset.shoot));
+  v.querySelectorAll('[data-late]').forEach(b=>b.onclick=()=>lateShoot(b.dataset.late));
+  v.querySelector('#badBtn')?.addEventListener('click',useBad);
+  v.querySelector('#badUndo')?.addEventListener('click',undoBad);
+  v.querySelector('#wakeBtn')?.addEventListener('click',()=>{const {d,rec}=loadToday(Date.now());const r=rec||Object.assign(newDay(d),{date:d,final:true,status:'miss'});const tv=v.querySelector('#wakeT')?.value;let at=Date.now();if(tv){const [hh,mm]=tv.split(':').map(Number),b=parseYmd(d);b.setHours(hh,mm,0,0);at=b.getTime()}r.wakeAt=at;putDay(d,r);toast('記下來了：'+hm(r.wakeAt)+' 起床');renderToday()});
+  v.querySelector('#weekShare')?.addEventListener('click',()=>shareWeek(d));
+  v.querySelector('#dayShare')?.addEventListener('click',()=>shareDay(d));
+  setupCarousel(v);
+  playBgm(rec?.hookAt&&!rec.final||(!rec?.final&&now>=T-HOOK_EARLY*MIN&&now<=T+HOOK_LATE*MIN)?'fishing':'menu');
+  const live=rec?.hookAt&&!rec.final || (!rec?.final&&now>=T-HOOK_EARLY*MIN&&now<=T+HOOK_LATE*MIN+1000);
+  if(live)tick=setInterval(()=>{if(!$('#ov').hidden)return;const n=Date.now();v.querySelectorAll('[data-until]').forEach(el=>{const ms=Math.max(0,+el.dataset.until-n);el.textContent=`${pad(Math.floor(ms/60000))}:${pad(Math.floor(ms/1000)%60)}`;if(ms===0)renderToday()})},500);
+}
+// 準備清單：還沒弄好的才出現，全部好了就消失
+const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function readyBlock(d){
+  const items=[];
+  if(!isStandalone()&&!S.safariOk)items.push(['加到主畫面','或者固定用 Safari 玩（要用捷徑自動打開的話選這個）','home','怎麼做'],['固定用 Safari 玩','鬧鐘停止自動打開晨釣，只能開在 Safari','safari','就用 Safari']);
+  if(S.bait.includes('shower')&&!hasShowerTpl()){const miss=SHOWER_TPL.filter(([k])=>!spotObj().tpl?.[k]).map(t=>t[1]);items.push(['洗澡路線還差範本','還沒登記：'+miss.join('、'),'set','去登記'])}
+  if(!S.alarmOk)items.push(['iPhone 鬧鐘',`設 ${targetFor(ymd(addDays(parseYmd(d),1)))} 一顆、關掉貪睡、手機放遠一點`,'alarm','設好了']);
+  if(!items.length)return '';
+  return `<h2>開始前的準備 <span class="dim">${items.length} 件</span></h2><div style="display:flex;flex-direction:column;gap:8px">${items.map(([t,sub,go,btn])=>`<div class="tplrow"><div class="t">${t}<div class="dim">${sub}</div></div><button data-go="${go}">${btn}</button></div>`).join('')}</div>`;
+}
+// 🌙 入睡紀錄：只記不管，存在「隔天早上」那天的紀錄裡（中午前按＝今天早上）
+function sleepDay(now){const t=new Date(now);return t.getHours()<12?ymd(t):ymd(addDays(t,1))}
+function sleepBlock(now){
+  const h=new Date(now).getHours(), md0=sleepDay(now), r=getDay(md0);
+  if(r?.night?.doneAt)return `<div class="tplrow" style="margin-top:12px"><div class="t">🧰 收工 <b class="px" style="font-size:12px">${hm(r.night.doneAt)}</b>${r.night.gold?'<span class="gold">金竿</span>':''}<div class="dim">推估 ${hm(r.sleepAt)} 入睡（收工＋20 分鐘看書）</div></div></div>`;
+  if(r?.sleepAt)return `<div class="tplrow" style="margin-top:12px"><div class="t">🌙 已記錄入睡 <b class="px" style="font-size:12px">${hm(r.sleepAt)}</b><div class="dim">${md(md0)}早上那天的前一晚・時間不對可以改</div></div><input type="time" id="sleepT" value="${hm(r.sleepAt)}" aria-label="修改入睡時間" style="width:110px;min-height:40px;background:var(--panel2);border:2px solid var(--line2);color:var(--text);font-size:15px"></div>`;
+  if(!(h>=18||h<6))return '';
+  const left=NT_TOOLS.length-(r?.night?.s?.length||0);
+  return `<button class="btn primary" data-go="night" style="margin-top:12px">🧰 去收拾釣具（還有 ${left} 件）</button><button class="btn" id="sleepBtn" style="margin-top:8px">🌙 沒收拾，直接睡了（記錄 ${hm(now)}）</button>`;
+}
+function saveSleep(ts){
+  const md0=sleepDay(ts);let r=getDay(md0);if(!r)r=Object.assign(newDay(md0),{date:md0});
+  r.sleepAt=ts;putDay(md0,r);
+}
+// 📝 睡眠日記：記今早起床的精神＋發生什麼事＋心得，存在「今天早上」那天（凌晨 6 點前算前一天）
+// 白天還沒寫＝展開；寫過或晚上＝收成一行，點開才編輯
+const DIARY_TAGS=['有作夢','半夜醒來','很難睡著','太晚放下手機','賴床'];
+const SCORE_WORD=['','累爆','很累','普通','還不錯','精神飽滿'];
+const diaryDone=r=>!!(r&&(r.sleepNote||r.sleepTags?.length||r.sleepScore));
+function diaryDay(now){const t=new Date(now);return t.getHours()<6?ymd(addDays(t,-1)):ymd(t)}
+function diaryBlock(now){
+  const d0=diaryDay(now), r=getDay(d0), tags=r?.sleepTags||[], h=new Date(now).getHours(), done=diaryDone(r);
+  const open=!done&&h>=6&&h<18;
+  return `<details class="card diary" id="diary" data-day="${d0}" ${open?'open':''}><summary><span>📝 睡眠日記 <span class="dim">今早・${md(d0)}</span></span><span class="dstate dim">${done?'✓ 寫好了':'還沒寫'}</span></summary>
+  <div class="dim" style="margin-top:10px">起床時的精神</div>
+  <div class="dscore">${[1,2,3,4,5].map(n=>`<button class="dtag ${r?.sleepScore===n?'on':''}" data-score="${n}"><b>${n}</b><span>${SCORE_WORD[n]}</span></button>`).join('')}</div>
+  <div class="dim" style="margin-top:10px">發生了什麼</div>
+  <div class="row" style="flex-wrap:wrap;gap:6px;margin:6px 0 10px">${DIARY_TAGS.map(t=>`<button class="chip dtag ${tags.includes(t)?'on':''}" data-tag="${t}">${t}</button>`).join('')}</div>
+  <textarea rows="3" placeholder="心得：夢到什麼、幾點醒、洗完澡才清醒…（打完自動存）">${esc(r?.sleepNote||'')}</textarea>
+  <div class="dim" id="dsaved" style="text-align:right;margin-top:4px">${r?.noteAt?'✓ 已存 '+hm(r.noteAt):''}</div></details>`;
+}
+function diaryList(days){
+  const it=days.map(day=>{const r=getDay(day);return diaryDone(r)?{day,r}:null}).filter(Boolean).reverse().slice(0,7);
+  if(!it.length)return '';
+  return `<h2>睡眠日記 <span class="dim">最近 ${it.length} 則</span></h2><div style="display:flex;flex-direction:column;gap:8px">${it.map(({day,r})=>{const w=r.hookAt||r.wakeAt,dur=r.sleepAt&&w>r.sleepAt?(w-r.sleepAt)/MIN:0;
+    return `<div class="card"><div class="dim">${md(day)}${r.sleepAt?` ・ ${hm(r.sleepAt)} 睡`:''}${w?` → ${hm(w)} 起`:''}${dur?` ・ ${Math.floor(dur/60)}h${pad(Math.round(dur%60))}`:''}</div>${r.sleepScore?`<div style="margin-top:4px">精神 <b>${r.sleepScore}</b>/5 ${SCORE_WORD[r.sleepScore]}</div>`:''}${r.sleepTags?.length?`<div style="margin-top:4px">${r.sleepTags.map(t=>`<span class="chip">${esc(t)}</span>`).join(' ')}</div>`:''}${r.sleepNote?`<div style="margin-top:6px;line-height:1.7;white-space:pre-wrap">${esc(r.sleepNote)}</div>`:''}</div>`}).join('')}</div>`;
+}
+function daysBetween(a,b){return Math.round((parseYmd(b)-parseYmd(a))/864e5)}
+function backupBlock(d){
+  const since=S.lastBackup?daysBetween(S.lastBackup,d):daysBetween(S.created||d,d);
+  if(S.lastBackup?since<14:since<3)return '';
+  return `<div class="tplrow" style="margin-top:12px;border-color:var(--accent)"><div class="t">${S.lastBackup?`${since} 天沒備份了`:'還沒備份過'}<div class="dim">資料只存在這支手機，換手機或清 Safari 就會不見</div></div><button data-go="backup">備份</button></div>`;
+}
+function showHomeHelp(){
+  showOv(`<div class="ovhead"><b>加到主畫面</b><button class="x" id="hhX" aria-label="關閉">×</button></div>
+  <div class="card" style="line-height:1.9;font-size:15px">① 用 <b>Safari</b> 打開這個網址<br>② 按下方中間的「分享」（方框加箭頭）<br>③ 往下滑，選「加入主畫面」<br>④ 之後都從主畫面的晨釣圖示打開</div>
+  <p class="dim">從主畫面打開和從 Safari 分頁打開，資料是分開的。已經在 Safari 玩過的話，先在設定「匯出備份」，再到主畫面版「匯入備份」。</p>`);
+  $('#hhX').onclick=hideOv;
+}
+// 起床時間趨勢：最近 28 天
+// 睡眠時間軸：每天一條，從「我要睡了」畫到上鉤（起床）
+function sleepChartSVG(days){
+  let rows=days.map(day=>{const r=getDay(day),w=r?.hookAt||r?.wakeAt;return {day,s:r?.sleepAt,w,n:r?.night?.doneAt}});
+  if(!rows.some(x=>x.s))return '';
+  rows=rows.slice(rows.findIndex(x=>x.s||x.w));
+  const mm=t=>{const x=new Date(t);let m=x.getHours()*60+x.getMinutes();if(m<18*60)m+=1440;return m};
+  const A=21*60,B=37*60,L=44,W=336,RH=16,H=rows.length*RH+22,X=m=>L+(Math.min(B,Math.max(A,m))-A)/(B-A)*(W-L-6);
+  const fmtH=m=>pad(Math.floor(m/60)%24);
+  let g='';
+  [21,24,27,30,33,36].forEach(h=>{const x=X(h*60);g+=`<rect x="${x}" y="0" width="1" height="${H-18}" fill="#2D4A73"/><text x="${x}" y="${H-6}" fill="#8E9BB0" font-size="9" text-anchor="middle">${fmtH(h*60)}</text>`});
+  rows.forEach((r,i)=>{const y=i*RH+2;
+    g+=`<text x="0" y="${y+11}" fill="#8E9BB0" font-size="9">${r.day.slice(5).replace('-','/')}</text>`;
+    if(r.s&&r.w&&r.w>r.s){const a=X(mm(r.s)),b=X(mm(r.w));const dur=(r.w-r.s)/MIN;
+      if(r.n&&r.n<r.s){const c0=X(mm(r.n));g+=`<rect x="${c0}" y="${y+2}" width="${Math.max(1,a-c0)}" height="${RH-5}" fill="#8A7BB5" opacity=".45"/>`}
+      g+=`<rect x="${a}" y="${y+2}" width="${Math.max(2,b-a)}" height="${RH-5}" fill="#4B3F72"/><rect x="${b-3}" y="${y+2}" width="3" height="${RH-5}" fill="#F2A65A"/>`;
+      g+=`<text x="${Math.min(b+3,W-30)}" y="${y+11}" fill="#B9C4D6" font-size="9">${Math.floor(dur/60)}h${pad(Math.round(dur%60))}</text>`}
+    else if(r.s){const a=X(mm(r.s));g+=`<rect x="${a}" y="${y+2}" width="3" height="${RH-5}" fill="#9B7FD0"/>`}
+    else if(r.w){const b=X(mm(r.w));g+=`<rect x="${b-3}" y="${y+2}" width="3" height="${RH-5}" fill="#F2A65A"/>`}});
+  return `<div class="card" style="margin-top:10px"><div class="dim" style="margin-bottom:6px">睡覺 → 起床（最近 14 天）</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="最近 14 天睡覺到起床的時間" shape-rendering="crispEdges">${g}</svg>
+  <div class="dim">紫色＝睡著的時間、橘色＝起床（上鉤）、淡紫＝收工後看書的 20 分鐘。只有起床沒有入睡的日子，是那晚沒收工也沒按「我要睡了」。</div></div>`;
+}
+function trendBlock(d){
+  const days=[...Array(28)].map((_,i)=>ymd(addDays(parseYmd(d),i-27)));
+  const pts=days.map((day,i)=>{const r=getDay(day),t=r?.hookAt||r?.wakeAt;if(!t)return null;const x=new Date(t);return {i,m:x.getHours()*60+x.getMinutes(),hit:!!r.hookAt,tg:(r.target||targetFor(day)).split(':').reduce((a,b)=>a*60+ +b)}}).filter(Boolean);
+  if(pts.length<2)return `<h2>起床時間趨勢</h2><div class="card dim">記錄兩天以上就會出現：平均幾點起床、每天差多少。</div>`+sleepChartSVG(days.slice(-14))+diaryList(days);
+  const ms=pts.map(p=>p.m), avg=ms.reduce((a,b)=>a+b,0)/ms.length, sd=Math.sqrt(ms.reduce((a,b)=>a+(b-avg)**2,0)/ms.length);
+  const lo=Math.min(...ms,...pts.map(p=>p.tg))-20, hi=Math.max(...ms,...pts.map(p=>p.tg))+20;
+  const W=336,H=140,X=i=>8+i*(W-16)/27,Y=m=>8+(m-lo)/(hi-lo)*(H-16);
+  const fmt=m=>`${pad(Math.floor(m/60))}:${pad(Math.round(m%60))}`;
+  const tgLine=pts.map(p=>`<rect x="${X(p.i)-5}" y="${Y(p.tg)-1}" width="10" height="2" fill="#4A6690"/>`).join('');
+  const path=pts.map((p,k)=>`${k?'L':'M'}${X(p.i).toFixed(1)} ${Y(p.m).toFixed(1)}`).join(' ');
+  const dots=pts.map(p=>`<rect x="${X(p.i)-4}" y="${Y(p.m)-4}" width="8" height="8" fill="${p.hit?'#F2A65A':'#E5533D'}"/>`).join('');
+  const hits=pts.filter(p=>p.hit).length;
+  const sl=days.map(day=>{const r=getDay(day),w=r?.hookAt||r?.wakeAt;return r?.sleepAt?{s:r.sleepAt,w}:null}).filter(Boolean);
+  const sm=sl.map(x=>{const t=new Date(x.s);let m=t.getHours()*60+t.getMinutes();if(m<12*60)m+=1440;return m});
+  const sAvg=sm.length?sm.reduce((a,b)=>a+b,0)/sm.length:null, durs=sl.filter(x=>x.w&&x.w>x.s).map(x=>(x.w-x.s)/MIN), dAvg=durs.length?durs.reduce((a,b)=>a+b,0)/durs.length:null;
+  const sleepRow=sm.length?`<div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px"><div class="card"><div class="dim">平均入睡（${sm.length} 天）</div><div class="px" style="font-size:15px;margin-top:6px">${fmt(sAvg%1440)}</div></div><div class="card"><div class="dim">平均睡多久</div><div class="px" style="font-size:15px;margin-top:6px">${dAvg?Math.floor(dAvg/60)+'h'+pad(Math.round(dAvg%60))+'m':'--'}</div></div></div>`:'';
+  const sleepChart=sleepChartSVG(days.slice(-14));
+  const word=sd<=15?'很穩 ✓':sd<=30?'還算穩':'起伏有點大';
+  return `<h2>起床時間趨勢 <span class="dim">最近 28 天</span></h2>
+  <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card"><div class="dim">平均起床</div><div class="px" style="font-size:15px;margin-top:6px">${fmt(avg)}</div></div><div class="card"><div class="dim">每天差多少</div><div class="px" style="font-size:15px;margin-top:6px">±${Math.round(sd)}分</div></div><div class="card"><div class="dim">準時</div><div class="px" style="font-size:15px;margin-top:6px">${hits}/${pts.length}</div></div></div>${sleepRow}${sleepChart}
+  <div class="card" style="margin-top:10px"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="最近 28 天起床時間" shape-rendering="crispEdges"><text x="8" y="12" fill="#8E9BB0" font-size="9">${fmt(lo+20)}</text><text x="8" y="${H-4}" fill="#8E9BB0" font-size="9">${fmt(hi-20)}</text>${tgLine}<path d="${path}" fill="none" stroke="#4A6690" stroke-width="2" shape-rendering="auto"/>${dots}</svg>
+  <div class="dim">越往上越早起・橘點＝準時上鉤、紅點＝晚了・灰線＝當天目標。穩定度：<b style="color:var(--text)">${word}</b>（研究上「每天一樣」比「多早」重要）</div></div>`+diaryList(days);
+}
+function baitPicker(forWhat,bait){
+  const opt=c=>`<button class="bait ${bait.includes(c)?'on':''}" data-bait="${c}" data-for="${forWhat}"><b>${CHAINS[c].name}</b><span>${CHAINS[c].short}</span></button>`;
+  return `<h2>${forWhat==='today'?'今天的魚餌':'明天的魚餌'}</h2><div class="grid2">${opt('shower')}${opt('coffee')}${opt('water')}</div><p class="dim" style="margin:8px 0 0">${bait.length>1?'⭐ 雙餌中：上鉤後 60 分鐘內兩條都收完，多釣一條魚':'點兩種就是雙餌，多一條魚'}・魚餌＝早上要拍的路線</p>`;
+}
+function toggleBait(c,forWhat){sfx('tap');
+  let b=[...S.bait];
+  if(b.includes(c)){if(b.length===1)return toast('至少要一種魚餌');b=b.filter(x=>x!==c)}
+  else{b.push(c);if(b.length>2)b.shift()}
+  if(b.includes('shower')&&!hasShowerTpl())toast('洗澡路線要先在「設定」登記浴室範本');
+  S.bait=b;save();
+  const {d,rec}=loadToday(Date.now());
+  if(forWhat==='today'&&rec&&!rec.hookAt&&!rec.final){rec.bait=[...b];putDay(d,rec)}
+  renderToday();
+}
+const hasShowerTpl=()=>SHOWER_TPL.every(([k])=>spotObj().tpl?.[k]);
+function badLine(d){
+  const used=monthBadCount(d), left=BAD_PER_MONTH-used, tomorrow=ymd(addDays(parseYmd(d),1));
+  const forDay=new Date().getHours()<12?d:tomorrow;
+  if(S.badFor===forDay){const r=getDay(forDay),canUndo=!r?.hookAt&&!r?.final;return `<div class="card" style="margin-top:12px">壞夜卡已用：${md(forDay)} 一樣要準時上鉤，收線時限放寬 1.5 倍；當天 15:00 前可以午睡 20 分鐘。${canUndo?'<button class="btn ghost" id="badUndo" style="margin-top:10px">按錯了，取消（卡片退回）</button>':''}</div>`}
+  return `<button class="btn ghost" id="badBtn" style="margin-top:12px" ${left<=0?'disabled':''}>壞夜卡：睡不好也要起來，但時限放寬（本月剩 ${Math.max(0,left)} 張）</button>`;
+}
+function useBad(){
+  const now=new Date(),d=ymd(now),forDay=now.getHours()<12?d:ymd(addDays(now,1));
+  if(monthBadCount(forDay)>=BAD_PER_MONTH)return toast('這個月的壞夜卡用完了');
+  S.badFor=forDay;S.badLog=[...(S.badLog||[]),forDay];save();
+  const rec=getDay(forDay);if(rec&&!rec.final){rec.bad=true;putDay(forDay,rec)}
+  toast('今晚先好好睡。明天一樣要準時上鉤喔');renderToday();
+}
+const BOB_SVG='<svg class="bob" viewBox="0 0 6 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#E5533D" d="M1 0h4v4H1z"/><path fill="#F4F1EA" d="M1 4h4v3H1z"/><path fill="#14223A" d="M2 7h2v2H2z"/><path fill="#FFD58A" d="M2 1h1v1H2z"/></svg>';
+const HILLS_SVG='<svg class="hills" viewBox="0 0 96 23" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2A3A5E" d="M0 23V14h8v-3h6V7h6v4h4v3h10V9h6V4h8v5h6v4h8V8h6v3h6V6h8v8h4v9z"/><path fill="#22304E" d="M0 23v-5h12v-2h10v3h14v-4h12v3h16v-3h14v3h18v5z"/></svg>';
+const REEDS_SVG=c=>`<svg class="reeds ${c}" viewBox="0 0 10 22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5E8C61" d="M2 6h1v16H2zM5 3h1v19H5zM8 8h1v14H8z"/><path fill="#8A6A3E" d="M1 2h2v4H1zM4 0h2v3H4zM7 5h2v3H7z"/><path fill="#3F6B48" d="M3 14h2v1H3zM6 11h2v1H6z"/></svg>`;
+function pondHTML(biting,shadowFish){
+  return `<div class="pond ${biting?'biting':''}"><div class="sun"></div>${HILLS_SVG}<div class="water"></div><div class="glint"></div><div class="surface"></div>${REEDS_SVG('l')}${REEDS_SVG('r')}<div class="lineV"></div><div class="rip"></div><div class="rip b"></div>${BOB_SVG}${shadowFish?`<div class="shadow" data-fish='${JSON.stringify(shadowFish)}' data-cell="4"></div>`:''}</div>`;
+}
+const SHADOW_FISH={sp:'ayu',pat:'plain',pal:'ink',trait:'none'};
+const GEM=['','#B9C4D6','#4AA3DF','#9B7BD4','#FFD58A','#FFD58A'];
+const gemSvg=c=>`<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="${c}" d="M3 0h2v1h1v1h1v1h1v2H7v1H6v1H5v1H3V7H2V6H1V5H0V3h1V2h1V1h1z"/><path fill="#fff" opacity=".6" d="M3 1h1v1H3zM2 2h1v1H2z"/></svg>`;
+function undoBad(){
+  const f=S.badFor;if(!f)return;const r=getDay(f);if(r?.hookAt||r?.final)return toast('已經開始釣了，不能取消');
+  const i=(S.badLog||[]).lastIndexOf(f);if(i>=0)S.badLog.splice(i,1);S.badFor=null;save();
+  if(r){r.bad=false;putDay(f,r)}toast('取消了，壞夜卡退回');renderToday();
+}
+function beforeBlock(d,target){
+  return `<section class="hero"><div class="label">${md(d)} 魚訊</div><div class="big">${target}</div><div class="note">鬧鐘響後 3 分鐘內上鉤</div></section>
+  ${pondHTML(false,SHADOW_FISH)}
+  ${baitPicker('today',S.bait)}${badLine(d)}
+  <p class="dim" style="margin-top:12px">提醒：iPhone 鬧鐘設 ${target} 一顆就好、關掉貪睡，手機放在離床最遠的地方充電。${target}前 ${HOOK_EARLY} 分鐘就可以開始拍，越早越稀有。</p>`;
+}
+function firstSteps(bait){return bait.map(ch=>{const s=CHAINS[ch].steps[0];return `<button class="btn ${bait.length===1?'primary':''}" data-shoot="${ch}">拍${s.label}（${CHAINS[ch].name}）</button>`}).join('')}
+function windowBlock(d,target,T,now){
+  const dl=T+HOOK_LATE*MIN, late=(now-T)/MIN;
+  const on=late<=1?0:late<=2?1:2;
+  const needTpl=S.bait.includes('shower')&&!hasShowerTpl();
+  return `<section class="hero" style="text-align:center"><div style="color:var(--red);font-weight:700">浮標在動！</div>
+  <div class="countdown" style="--gem:${[GEM[3],GEM[2],GEM[1]][on]}" data-until="${dl}">--:--</div><div class="sub">${target} 鬧鐘 · ${hm(dl)} 前拍下第一張</div></section>
+  <div class="tiers">${[['0–1 分','稀有 ×2',GEM[3]],['1–2 分','一般魚',GEM[2]],['2–3 分','小魚',GEM[1]]].map(([a,b,c],i)=>`<div class="${on===i?'on':''}" style="--gem:${c}">${gemSvg(c)}<span>${a}<br>${b}</span></div>`).join('')}</div>
+  ${pondHTML(true,SHADOW_FISH)}
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">${needTpl?'<div class="warn">洗澡路線還沒登記範本，先改用咖啡或水</div>':''}${firstSteps(S.bait.filter(c=>c!=='shower'||!needTpl))}</div>`;
+}
+function reelBlock(rec,now){
+  const T=atTime(rec.date,rec.target);
+  let total=0,done=0,low=false;
+  const chains=rec.bait.map(ch=>{
+    const def=CHAINS[ch], shots=chainShots(rec,ch), st=chainState(rec,ch,now);
+    total+=def.steps.length;done+=shots.length;
+    const rows=def.steps.map((s,i)=>{
+      const shot=shots[i];
+      let cls='',tm='--:--',rule=i===0?(ch===rec.hookCh?'上鉤':'另一條收完後 10 分鐘內'):`上一張後 ${s.after[0]?s.after[0]+'–':''}${Math.round(s.after[1]*(rec.bad?1.5:1))} 分鐘內`;
+      if(shot){cls='done';tm=hm(shot.at)}
+      else if(i===st.n&&!st.broken){cls='now';tm=`<span data-until="${st.deadline}">--:--</span>`;const start=i>0?shots[i-1].at:rec.hookAt;if((st.deadline-now)<(st.deadline-start)/3)low=true}
+      else if(st.broken)cls='broken';
+      return `<div class="step ${cls}"><div class="no">${i+1}</div><div class="t"><b>${s.label}</b><span>${rule}</span></div><div class="tm">${tm}</div></div>`;
+    }).join('');
+    const btn=!st.done&&!st.broken?`<button class="btn primary" data-shoot="${ch}" style="margin-top:8px">拍${def.steps[st.n].label}</button>`:'';
+    const tag=st.done?'<span style="color:var(--ok)">釣起來了</span>':st.broken?'<span style="color:var(--red)">脫鉤了</span>':'';
+    return `<h2>${def.name}線 ${tag}</h2><div class="steps">${rows}</div>${btn}`;
+  }).join('');
+  return `<section class="hero"><div style="font-size:13px;color:var(--accent);font-weight:700">上鉤了！起床時間</div><div class="big" style="font-size:30px">${hm(rec.hookAt)}</div>
+  <div class="sub">${rec.bait.length>1?`雙餌 · ${hm(rec.hookAt+limits(rec).total*MIN)} 前兩條都收完＝多一條魚`:CHAINS[rec.bait[0]].name+'線'}${rec.bad?' · 壞夜卡：時限放寬':''}</div></section>
+  <div style="margin-top:18px"><div style="display:flex;justify-content:space-between" class="dim"><span>張力</span><span>魚越拉越近</span></div><div class="tension ${low?'low':''}"><div style="width:${Math.round(done/total*100)}%"></div></div></div>
+  ${chains}
+  <div class="warn" style="margin-top:18px">任何一步超時，線上的魚就會脫鉤。洗完澡的下一站是<b>客廳</b>，不是房間。</div>`;
+}
+function fishCardHTML(f,rec){
+  const s=sp(f.sp),stars=fishStars(f),dex=store.get('dex')||{};
+  const no=Object.keys(dex).sort((a,b)=>dex[a].first<dex[b].first?-1:1).indexOf(fishKey(f))+1;
+  const deco='<i class="bub" style="left:18%"></i><i class="bub" style="left:52%;animation-delay:1.2s"></i><i class="bub" style="left:80%;animation-delay:2.4s"></i>'+(stars>=3?'<i class="spk" style="left:12%;top:20%"></i><i class="spk" style="left:84%;top:26%;animation-delay:.6s"></i><i class="spk" style="left:20%;top:76%;animation-delay:.3s"></i><i class="spk" style="left:76%;top:70%;animation-delay:.9s"></i>':'');
+  return `<div class="fcard" style="--gem:${GEM[stars]}"><div class="top"><div class="no">No.${String(no||0).padStart(3,'0')}</div><div class="stars">${'★'.repeat(stars)} ${STAR_WORD[stars]}${f.big?' · 週日大魚':''}</div></div>
+  <div class="tank" data-fish='${JSON.stringify(f)}' data-cell="9">${deco}</div>
+  <div class="name">${fishName(f)}${f.legacy?'<span class="legacy">初代</span>':''}${f.gold?'<span class="gold">金竿</span>':''}</div>
+  <div class="sci">${s.alias?s.name+' · ':''}<i>${s.sci}</i></div>
+  <div class="desc">${fishDesc(f)}</div>
+  <div class="attrs"><div>魚種<b>${s.name}</b></div><div>型態<b>${FORM_NAME[f.form||'a']}</b></div><div>棲地<b>${POOL_WORD(s)}</b></div><div>體長<b>${f.cm} cm</b></div></div>
+  <div class="foot"><div style="font-size:12px;color:#3A4A5E">${md(rec.date)}起床</div><div class="px">${hm(rec.hookAt)}</div></div></div>`;
+}
+function emptyCardHTML(rec,kind){
+  const t=rec.hookAt||rec.wakeAt, L=kind==='miss'&&rec.late?.doneAt?rec.late:null;
+  if(L)return `<div class="fcard miss"><div class="top"><div class="no">No.---</div><div class="dim" style="color:#3A4A5E">晚起有做完</div></div>
+  <div class="tank"><div class="ripple" style="width:60px;height:14px"></div><div class="ripple" style="width:110px;height:26px;opacity:.35"></div></div>
+  <div class="name">晚起，路線走完了</div><div class="desc">${lateDesc(L)}</div>
+  <div class="foot"><div style="font-size:12px;color:#3A4A5E">${md(rec.date)}起床</div><div class="px">${t?hm(t):'—'}</div></div></div>`;
+  const title=kind==='splash'?'脫鉤的水花':'只剩一圈漣漪';
+  const desc=kind==='splash'?'準時起床了！只是收線的時候魚跑掉了。起床這件事，今天已經做到。':`浮標沉下去的時候你還在棉被裡。魚不會記仇，明天 ${targetFor(ymd(addDays(parseYmd(rec.date),1)))} 牠還會來。`;
+  return `<div class="fcard miss"><div class="top"><div class="no">No.---</div><div class="dim" style="color:#3A4A5E">${kind==='splash'?'準時起床':'空水面'}</div></div>
+  <div class="tank"><div class="ripple" style="width:60px;height:14px"></div><div class="ripple" style="width:110px;height:26px;opacity:.35"></div></div>
+  <div class="name">${title}</div><div class="desc">${desc}</div>
+  <div class="foot"><div style="font-size:12px;color:#3A4A5E">${md(rec.date)}起床</div><div class="px">${t?hm(t):'—'}</div></div></div>`;
+}
+function cardsHTML(rec){
+  if(!rec.fish.length)return emptyCardHTML(rec,rec.status==='splash'?'splash':'miss');
+  if(rec.fish.length===1)return fishCardHTML(rec.fish[0],rec);
+  return `<div class="carousel" data-n="${rec.fish.length}"><button class="swapbtn l" aria-label="上一條魚">‹</button><button class="swapbtn r" aria-label="下一條魚">›</button><div class="track">${rec.fish.map(f=>`<div>${fishCardHTML(f,rec)}</div>`).join('')}</div></div><div class="dots">${rec.fish.map((_,i)=>`<button aria-label="第 ${i+1} 條" class="${i?'':'on'}"></button>`).join('')}</div>`;
+}
+function setupCarousel(root){
+  root.querySelectorAll('.carousel').forEach(car=>{
+    const track=car.querySelector('.track'),n=+car.dataset.n,dots=car.nextElementSibling.querySelectorAll('button');
+    let i=0,timer,sx=null;
+    const go=k=>{i=(k+n)%n;track.style.transform=`translateX(${-100*i}%)`;dots.forEach((d,j)=>d.classList.toggle('on',j===i));clearInterval(timer);timer=setInterval(()=>go(i+1),3500);carTimers.push(timer)};
+    car.querySelector('.l').onclick=()=>go(i-1);car.querySelector('.r').onclick=()=>go(i+1);
+    dots.forEach((d,j)=>d.onclick=()=>go(j));
+    car.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+    car.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));sx=null});
+    go(0);
+  });
+}
+function finalBlock(rec){
+  const main=rec.fish.filter(f=>!f.gold).length,gb=rec.fish.length-main;
+  const head=rec.status==='caught'?(main>1?`釣起來了！雙餌 ×${main}`:'釣起來了！')+(gb?'＋金竿':''):rec.status==='splash'?'準時起床，魚脫鉤了':rec.late?.doneAt?'魚跑了，但你做完了':'今天魚跑了';
+  const extra=rec.status==='miss'&&!rec.fish.length?lateBlock(rec):'';
+  const wake=rec.status==='miss'&&!rec.wakeAt&&!rec.late?`<div class="tplrow" style="margin-top:10px"><div class="t">幾點起床的？<div class="dim">預設是現在，可以改成實際起床的時間</div></div><input type="time" id="wakeT" value="${hm(Date.now())}" aria-label="起床時間" style="width:110px;min-height:40px;background:var(--panel2);border:2px solid var(--line2);color:var(--text);font-size:15px"></div><button class="btn" id="wakeBtn" style="margin-top:8px">記錄起床時間</button>`:'';
+  return `<h2 style="text-align:center;color:var(--accent);font-weight:700;font-size:15px">${head}</h2>${cardsHTML(rec)}${extra}${wake}
+  <button class="btn primary" id="dayShare" style="margin-top:14px">分享到 IG 限動（摯友）</button>
+  ${rec.status!=='caught'?'<p class="dim" style="text-align:center">空水面也發：週日的週漁獲卡會留下這一格。唯一的規則是不要連續兩天。</p>':''}`;
+}
+// 晚起路線：魚跑了也能照路線拍完，記起床時間和完成幾步（不釣魚、不算準時）
+function lateUsable(rec){const ok=c=>c!=='shower'||hasShowerTpl();const mine=(rec.bait||[]).filter(ok);return [...mine,...Object.keys(CHAINS).filter(c=>ok(c)&&!mine.includes(c))]}
+function lateDesc(L){const names=L.bait.map(c=>CHAINS[c].name).join('、');return `魚跑了，但起床後該做的事都做完了：${names}，${hm(L.start)}–${hm(L.doneAt)}。起床這件事，今天一樣做到了。`}
+function lateBlock(rec){
+  const L=rec.late;
+  if(!L){const opts=lateUsable(rec);
+    return `<div class="card" style="margin-top:14px"><b>魚跑了，事情還是可以做</b><p class="dim" style="margin:6px 0 10px">照路線拍完，會記下起床時間和完成幾步。不會釣到魚，做完蓋一個「晚起但有做完」。</p>
+    <div style="display:flex;flex-direction:column;gap:10px">${opts.map((ch,i)=>`<button class="btn ${i?'':'primary'}" data-late="${ch}">拍${CHAINS[ch].steps[0].label}（${CHAINS[ch].name}）</button>`).join('')}</div></div>`}
+  let total=0,done=0;
+  const chains=L.bait.map(ch=>{
+    const def=CHAINS[ch], shots=L.shots.filter(s=>s.ch===ch);total+=def.steps.length;done+=shots.length;
+    const rows=def.steps.map((s,i)=>{const shot=shots[i];
+      const rule=i===0?'第一張':s.after[0]?`上一張後至少 ${s.after[0]} 分鐘`:'接著拍';
+      return `<div class="step ${shot?'done':i===shots.length?'now':''}"><div class="no">${i+1}</div><div class="t"><b>${s.label}</b><span>${rule}</span></div><div class="tm">${shot?hm(shot.at):'--:--'}</div></div>`}).join('');
+    const btn=shots.length<def.steps.length?`<button class="btn primary" data-late="${ch}" style="margin-top:8px">拍${def.steps[shots.length].label}</button>`:'';
+    return `<h2>${def.name}線 ${shots.length>=def.steps.length?'<span style="color:var(--ok)">做完了</span>':''}</h2><div class="steps">${rows}</div>${btn}`}).join('');
+  const more=L.doneAt?'':lateUsable(rec).filter(c=>!L.bait.includes(c)).map(ch=>`<button class="btn ghost" data-late="${ch}">再加一條：${CHAINS[ch].name}</button>`).join('');
+  return `<div style="margin-top:18px"><div style="display:flex;justify-content:space-between" class="dim"><span>晚起路線</span><span>${done}/${total} 步${L.doneAt?' · 做完了':''}</span></div><div class="tension"><div style="width:${Math.round(done/total*100)}%"></div></div></div>
+  ${chains}${more?`<div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">${more}</div>`:''}`;
+}
+async function lateShoot(ch){
+  const {d,rec}=loadToday(Date.now());
+  if(!rec||rec.status!=='miss'||rec.fish.length)return renderToday();
+  const L=rec.late||{bait:[],shots:[]}, done=L.shots.filter(s=>s.ch===ch), step=CHAINS[ch].steps[done.length];
+  if(!step)return;
+  if(step.tpl&&!spotObj().tpl?.[step.k])return toast('先到「設定」登記這個釣點的「'+step.label.replace('洗完澡的','')+'」範本');
+  if(done.length&&step.after[0]){const e=done[done.length-1].at+step.after[0]*MIN;if(Date.now()<e)return toast(step.wet?`才剛開始洗，${Math.ceil((e-Date.now())/MIN)} 分鐘後再拍地板`:`再等 ${Math.ceil((e-Date.now())/MIN)} 分鐘`)}
+  await cameraFlow({title:'晚起路線：'+step.label,hint:step.hint,round:!!step.cup,deadline:null,tpl:step.tpl?spotObj().tpl[step.k]:step.opt?spotObj().tpl?.[step.opt]:null,
+    onShot:sig=>({res:check(step,sig,{spot:rec.spot,shots:L.shots},ch),commit:()=>commitLate(d,ch,step,sig)})});
+}
+function commitLate(d,ch,step,sig){
+  const now=Date.now(), rec=getDay(d);if(!rec)return hideOv();
+  const L=rec.late||(rec.late={bait:[],shots:[],start:now});
+  if(!L.bait.includes(ch))L.bait.push(ch);
+  L.shots.push({ch,k:step.k,at:now,center:step.cup==='full'?sig.center:undefined});
+  if(!rec.wakeAt)rec.wakeAt=now;
+  const first=L.shots.length===1;
+  if(!L.doneAt&&L.bait.every(c=>L.shots.filter(s=>s.ch===c).length>=CHAINS[c].steps.length))L.doneAt=now;
+  putDay(d,rec);hideOv();
+  if(L.doneAt===now){sfx('hook');toast('做完了！晚起但有做完',3200)}
+  else{sfx('click');toast(first?'開始了，起床時間記成 '+hm(rec.wakeAt):'記下來了，繼續')}
+}
+function missedBlock(d,target){
+  const rec=Object.assign(newDay(d),{date:d,final:true,status:'miss'});
+  putDay(d,rec);return finalBlock(rec);
+}
+function tomorrowBlock(d){
+  const t=ymd(addDays(parseYmd(d),1)), target=targetFor(t);
+  return `<h2>明天的魚訊</h2><div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><div class="sub">${md(t)}</div><div class="px" style="font-size:22px;margin-top:6px">${target}</div></div><div class="sub" style="text-align:right">iPhone 鬧鐘一顆<br>關掉貪睡</div></div>
+  ${baitPicker('tomorrow',S.bait)}${badLine(d)}`;
+}
+function weekBlock(d){
+  const mon=mondayOf(parseYmd(d));let hits=0;
+  const cells=[...Array(7)].map((_,i)=>{
+    const day=ymd(addDays(mon,i)), r=getDay(day);let cls='',inner='';
+    if(r?.hookAt)hits++;
+    if(r?.fish?.length){cls='hit';inner=`<span data-fish='${JSON.stringify(r.fish[0])}' data-cell="2"></span>`}
+    else if(r?.status==='splash'){cls='splash';inner='<i></i>'}
+    else if(r?.late?.doneAt){cls='late';inner='<i></i>'}
+    return `<div class="d"><div class="c ${cls} ${day===d?'today':''} ${i===6?'sun':''}">${inner}</div><div class="n">${'一二三四五六日'[i]}</div></div>`;
+  }).join('');
+  return `<h2 style="display:flex;justify-content:space-between"><span>本週漁獲 ${hits}/7</span><span class="dim">一到六準時 4 天＝週日大魚</span></h2><div class="week">${cells}</div>
+  <button class="btn ghost" id="weekShare" style="margin-top:10px">分享本週漁獲卡</button>`;
+}
+
+// ───────── 拍照流程 ─────────
+function showOv(html){$('#ovBody').innerHTML=html;$('#ov').hidden=false;window.scrollTo(0,0)}
+function hideOv(){closeCamera();$('#ov').hidden=true;$('#ovBody').innerHTML='';renderToday()}
+async function shoot(ch){
+  const now=Date.now();let {d,rec}=loadToday(now);
+  if(!rec){rec=Object.assign(newDay(d),{date:d})}
+  if(rec.final)return renderToday();
+  // 範本沒登記齊的洗澡線不算進今天，免得另一條收完還要等它逾時
+  if(!rec.hookAt){rec.bait=S.bait.filter(c=>c!=='shower'||hasShowerTpl());if(!rec.bait.includes(ch))rec.bait=[ch]}
+  const def=CHAINS[ch], n=chainShots(rec,ch).length, step=def.steps[n];
+  if(!step)return;
+  if(step.tpl&&!spotObj().tpl?.[step.k])return toast('先到「設定」登記這個釣點的「'+step.label.replace('洗完澡的','')+'」範本');
+  const st=chainState(rec,ch,now);
+  if(rec.hookAt&&st.earliest&&now<st.earliest)return toast(step.wet?`才剛開始洗，${Math.ceil((st.earliest-now)/MIN)} 分鐘後再拍地板`:`再等 ${Math.ceil((st.earliest-now)/MIN)} 分鐘`);
+  await cameraFlow({title:(rec.hookAt?'收線：':'上鉤：')+step.label,hint:step.hint,round:!!step.cup,deadline:rec.hookAt?st.deadline:atTime(d,rec.target)+HOOK_LATE*MIN,tpl:step.tpl?spotObj().tpl[step.k]:step.opt?spotObj().tpl?.[step.opt]:null,
+    onShot:(sig)=>{
+      const fresh=loadToday(Date.now());const r=fresh.rec||rec;r.date=d;
+      if(!r.hookAt)Object.assign(r,{bait:rec.bait,bad:rec.bad,target:rec.target,spot:rec.spot});
+      const res=check(step,sig,r,ch);
+      return {res,commit:()=>commitShot(r,d,ch,step,sig)};
+    }});
+}
+function commitShot(rec,d,ch,step,sig){
+  const now=Date.now();
+  if(!rec.hookAt){
+    const T=atTime(d,rec.target);
+    if(now>T+HOOK_LATE*MIN){rec.final=true;rec.status='miss';rec.wakeAt=now;
+      rec.late={bait:[ch],shots:[{ch,k:step.k,at:now,center:step.cup==='full'?sig.center:undefined}],start:now};
+      if(CHAINS[ch].steps.length<=1)rec.late.doneAt=now;
+      putDay(d,rec);hideOv();toast('差一點！魚跑了。這張先算晚起路線第一步，繼續拍完吧');return}
+    rec.hookAt=now;rec.hookCh=ch;
+  }
+  rec.shots.push({ch,k:step.k,at:now,center:step.cup==='full'?sig.center:undefined});
+  let caught=null;
+  if(chainShots(rec,ch).length>=CHAINS[ch].steps.length){caught=catchFish(rec,ch);const b=catchNightBonus(rec);if(b)caught.bonus=b}
+  settle(rec,now);putDay(d,rec);
+  if(caught)return showCatch(caught,rec);
+  const first=rec.shots.length===1;
+  hideOv();toast(first?'上鉤了！起床時間 '+hm(now):'收線！');
+  if(first)sfx('hook');
+}
+async function cameraFlow({title,hint,round,deadline,tpl,onShot,register}){
+  showOv(`<div class="ovhead"><b>${esc(title)}</b><button class="x" id="camX" aria-label="關閉">×</button></div>
+  ${deadline?`<div style="text-align:center" class="sub">剩下 <span class="px" style="color:var(--accent)" data-until="${deadline}">--:--</span></div>`:''}
+  <div class="cam" style="margin-top:10px"><video playsinline muted autoplay></video><div class="frame ${round?'round':''}"></div>${tpl?`<img class="tplthumb" src="${tpl.thumb}" alt="範本">`:''}<div class="msg" id="camMsg">${esc(hint||'')}</div></div>
+  <button class="shutter" id="shutter" aria-label="拍照"></button>
+  <p class="dim" style="text-align:center">即時相機・不能從相簿選・比對完照片就丟</p>
+  <div id="camAlt"></div>`);
+  $('#camX').onclick=hideOv;
+  const video=$('#ovBody video');
+  const cd=setInterval(()=>{const el=$('#ovBody [data-until]');if(!el)return clearInterval(cd);const ms=Math.max(0,+el.dataset.until-Date.now());el.textContent=`${pad(Math.floor(ms/60000))}:${pad(Math.floor(ms/1000)%60)}`},500);
+  try{await openCamera(video)}catch(e){$('#camMsg').textContent='打不開相機：請到 iPhone 設定允許 Safari 使用相機';return}
+  $('#shutter').onclick=()=>{
+    const sig=signature(grab(video));
+    if(register){register(sig);return}
+    const {res,commit}=onShot(sig);
+    if(res.ok){sfx('click');commit();return}
+    $('#camMsg').textContent=res.why;sfx('fail');
+    const {d}=loadToday(Date.now()), left=MANUAL_PER_WEEK-weekManualCount(d);
+    $('#camAlt').innerHTML=res.noTpl?'':`<button class="btn ghost" id="manualOk" ${left<=0?'disabled':''}>我確定拍對了，算過（本週剩 ${Math.max(0,left)} 次）</button>`;
+    $('#manualOk')?.addEventListener('click',()=>{S.manualLog=[...(S.manualLog||[]),d];save();commit()});
+  };
+}
+function showCatch({f,isNew,bonus},rec,gold){
+  closeCamera();playJingle();
+  const all=rec.final;
+  showOv(`<div class="catch"><div class="big">${gold?'金竿加碼！':'釣起來了！'}</div>${gold?'<p class="sub">昨晚 01:00 前收工，多送一條圖鑑還沒有的魚</p>':''}<div class="fishbox" id="fishbox"></div>
+  <div style="font-size:22px;font-weight:700">${fishName(f)}</div><div class="sci">${sp(f.sp).alias?sp(f.sp).name+' · ':''}<i>${sp(f.sp).sci}</i></div><div class="sub">${'★'.repeat(fishStars(f))} ${STAR_WORD[fishStars(f)]} · ${f.cm} cm${isNew?' · 圖鑑新登錄！':''}</div>
+  ${!all?'<p class="sub">另一條線還在等你，別回床上喔</p>':''}
+  <button class="btn primary" id="catchOk" style="margin-top:10px">${all?'看今天的魚卡':'繼續收線'}</button></div>`);
+  const box=$('#fishbox');box.appendChild(fishCanvas(f,9));if(isNew){const st=document.createElement('div');st.className='stamp';st.textContent='NEW';box.appendChild(st)}
+  for(let i=0;i<14;i++){const p=document.createElement('div');p.className='splashpx';p.style.left='50%';p.style.top='70%';p.style.setProperty('--dx',(Math.random()*240-120)+'px');p.style.setProperty('--dy',(-Math.random()*130)+'px');box.appendChild(p)}
+  $('#catchOk').onclick=bonus?()=>showCatch(bonus,rec,true):hideOv;
+  if(bonus)$('#catchOk').textContent='還有一條…';
+}
+
+// ───────── 分享圖（IG 限動 1080×1920）─────────
+function wrapText(ctx,text,x,y,maxW,lh){let line='';for(const ch of text){if(ctx.measureText(line+ch).width>maxW){ctx.fillText(line,x,y);line=ch;y+=lh}else line+=ch}ctx.fillText(line,x,y);return y}
+async function fontsReady(){try{await document.fonts.load('40px "Press Start 2P"');await document.fonts.load('700 40px "Noto Sans TC"')}catch(e){}}
+// 分享圖的共用小零件
+function skyBands(x){[['#1A2340',0,150],['#4B3F72',150,200],['#C9707A',200,228],['#F2A65A',228,244]].forEach(([c,a,b])=>{x.fillStyle=c;x.fillRect(0,a,1080,b-a)})}
+function pxWave(x,x0,y,w,c){x.fillStyle=c;for(let i=0;i+32<=w;i+=32){x.fillRect(x0+i,y+4,8,4);x.fillRect(x0+i+8,y,8,4);x.fillRect(x0+i+16,y+4,8,4);x.fillRect(x0+i+24,y+8,8,4)}}
+function rivets(x,x0,y0,w,h){x.fillStyle='#8E9BB0';[[x0+10,y0+10],[x0+w-18,y0+10],[x0+10,y0+h-18],[x0+w-18,y0+h-18]].forEach(([a,b])=>x.fillRect(a,b,8,8))}
+function sparkle(x,cx,cy){x.fillStyle='#FFD58A';x.fillRect(cx-12,cy-4,24,8);x.fillRect(cx-4,cy-12,8,24);x.fillStyle='#FFF6D5';x.fillRect(cx-4,cy-4,8,8)}
+// 一張魚卡（一條、兩條用同一套欄位）
+function drawFishCard(x,f,y0,H,tankH){
+  const stars=f?fishStars(f):0, gem=f?GEM[stars]:'#4A6690';
+  x.fillStyle=gem;x.fillRect(64,y0-16,952,H+32);x.fillStyle='#14223A';x.fillRect(76,y0-4,928,H+8);
+  x.fillStyle='#F4F1EA';x.fillRect(84,y0+4,912,H-8);rivets(x,84,y0+4,912,H-8);
+  const tx=120,tw=840,ty=y0+40;
+  x.fillStyle='#2F7C93';x.fillRect(tx,ty,tw,tankH);x.fillStyle='#1E4E66';x.fillRect(tx,ty+tankH*.2,tw,tankH*.8);pxWave(x,tx,ty+tankH*.2-6,tw,'#8FD3D9');
+  x.strokeStyle='#8FD3D9';x.lineWidth=3;[[.2,.85],[.5,.7],[.82,.8]].forEach(([a,b])=>x.strokeRect(tx+tw*a,ty+tankH*b,10,10));
+  const by=ty+tankH+70;
+  if(f){
+    const g=fishGrid(f), cell=Math.floor(Math.min(28,tankH*.8/g.length,tw*.8/g[0].length)), s=sp(f.sp);
+    drawFishOn(x,f,540,ty+tankH*.58,cell);
+    if(stars>=3)[[tx+80,ty+tankH*.35],[tx+tw-80,ty+tankH*.4],[tx+140,ty+tankH*.82],[tx+tw-150,ty+tankH*.78]].forEach(([a,b])=>sparkle(x,a,b));
+    x.fillStyle='#14223A';x.font='700 58px "Noto Sans TC"';x.fillText(fishName(f),tx,by);
+    x.fillStyle='#7A3A8C';x.font='700 34px "Noto Sans TC"';x.fillText('★'.repeat(stars)+' '+STAR_WORD[stars]+(f.big?' · 週日大魚':'')+(f.legacy?' · 初代':''),tx,by+52);
+    x.fillStyle='#5A6A7E';x.font='italic 30px Georgia,"Times New Roman",serif';x.textAlign='right';x.fillText(s.sci,tx+tw,by+50);x.textAlign='left';
+    x.fillStyle='#3A4A5E';x.font='32px "Noto Sans TC"';const yEnd=wrapText(x,fishDesc(f),tx,by+104,tw,46);
+    const ay=yEnd+64;[['魚種',s.name],['型態',FORM_NAME[f.form||'a']],['棲地',POOL_WORD(s)],['體長',f.cm+' cm']].forEach(([k,v],i)=>{const ax=tx+i*210;x.fillStyle='#5A6A7E';x.font='26px "Noto Sans TC"';x.fillText(k,ax,ay);x.fillStyle='#14223A';x.font='700 32px "Noto Sans TC"';x.fillText(v,ax,ay+40)});
+  }else{
+    x.strokeStyle='#9CC3D3';x.lineWidth=8;x.beginPath();x.ellipse(540,ty+tankH*.6,90,22,0,0,7);x.stroke();x.globalAlpha=.4;x.beginPath();x.ellipse(540,ty+tankH*.6,170,44,0,0,7);x.stroke();x.globalAlpha=1;
+  }
+}
+async function dayImage(rec){
+  await fontsReady();
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  x.fillStyle='#0E1828';x.fillRect(0,0,1080,1920);skyBands(x);
+  x.fillStyle='#F2A65A';x.font='36px "Press Start 2P"';x.fillText('晨釣',80,100);
+  x.fillStyle='#DCE9EE';x.font='40px "Noto Sans TC"';x.fillText(md(rec.date)+(rec.fish.filter(f=>!f.gold).length>1?'　雙餌 ×'+rec.fish.filter(f=>!f.gold).length:'')+(rec.fish.some(f=>f.gold)?'　＋金竿':''),80,140);
+  const fish=rec.fish.length?rec.fish:[null];
+  if(fish.length>1){drawFishCard(x,fish[0],290,680,250);drawFishCard(x,fish[1],1010,680,250)}
+  else{drawFishCard(x,fish[0],300,1120,560);
+    if(!fish[0]){const ty=300+40+560+70,lt=rec.status!=='splash'&&rec.late?.doneAt;x.fillStyle='#14223A';x.font='700 58px "Noto Sans TC"';x.fillText(rec.status==='splash'?'脫鉤的水花':lt?'晚起，路線走完了':'只剩一圈漣漪',120,ty);
+      x.fillStyle='#3A4A5E';x.font='32px "Noto Sans TC"';wrapText(x,rec.status==='splash'?'準時起床了！只是收線的時候魚跑掉了。起床這件事，今天已經做到。':lt?lateDesc(rec.late):'浮標沉下去的時候還在棉被裡。魚不會記仇，明天牠還會來。',120,ty+70,840,46)}}
+  const t=rec.hookAt||rec.wakeAt;
+  x.fillStyle='#B9C4D6';x.font='36px "Noto Sans TC"';x.fillText('起床時間',80,1800);
+  x.fillStyle=rec.hookAt?'#F4F1EA':'#B9C4D6';x.font='64px "Press Start 2P"';x.fillText(t?hm(t):'--:--',80,1880);
+  x.fillStyle='#4A6690';x.font='28px "Noto Sans TC"';x.textAlign='right';x.fillText(rec.hookAt?'準時上鉤':rec.late?.doneAt?'晚起但有做完':'今天魚跑了',1000,1870);x.textAlign='left';
+  return c;
+}
+async function weekImage(d){
+  await fontsReady();
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  x.fillStyle='#0E1828';x.fillRect(0,0,1080,1920);skyBands(x);
+  const mon=mondayOf(parseYmd(d));
+  x.fillStyle='#F2A65A';x.font='36px "Press Start 2P"';x.fillText('晨釣',80,100);
+  x.fillStyle='#F4F1EA';x.font='700 64px "Noto Sans TC"';x.fillText('本週漁獲',80,330);
+  x.fillStyle='#B9C4D6';x.font='40px "Noto Sans TC"';x.fillText(`${md(ymd(mon))} – ${md(ymd(addDays(mon,6)))}`,80,390);
+  let hits=0;
+  for(let i=0;i<7;i++){
+    const day=ymd(addDays(mon,i)),r=getDay(day),y=440+i*190;
+    x.fillStyle=r?.fish?.length?'#24607A':r?.status==='splash'?'#1F3557':'#1B2D4A';x.fillRect(80,y,920,170);
+    x.fillStyle='#B9C4D6';x.font='40px "Noto Sans TC"';x.fillText('一二三四五六日'[i],120,y+100);
+    if(r?.hookAt)hits++;
+    if(r?.fish?.length)drawFishOn(x,r.fish[0],420,y+85,8);
+    else if(r?.status){x.strokeStyle='#9CC3D3';x.lineWidth=6;x.beginPath();x.ellipse(420,y+85,60,14,0,0,7);x.stroke()}
+    const t=r?.hookAt||r?.wakeAt;
+    x.fillStyle=r?.hookAt?'#F4F1EA':'#8E9BB0';x.font='44px "Press Start 2P"';x.fillText(t?hm(t):'--:--',700,y+108);
+  }
+  x.fillStyle='#F2A65A';x.font='700 56px "Noto Sans TC"';x.fillText(`準時 ${hits} / 7 天`,80,1860);
+  return c;
+}
+async function shareCanvas(c,name){
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const file=new File([blob],name,{type:'image/png'});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  showOv(`<div class="ovhead"><b>長按圖片儲存，再發到 IG 限動</b><button class="x" id="shX" aria-label="關閉">×</button></div><img class="shareimg" src="${URL.createObjectURL(blob)}" alt="分享圖">`);
+  $('#shX').onclick=hideOv;
+}
+async function shareDay(d){const rec=getDay(d);if(!rec)return;shareCanvas(await dayImage(rec),`晨釣-${d}.png`)}
+async function shareWeek(d){shareCanvas(await weekImage(d),`晨釣-週-${weekKey(parseYmd(d))}.png`)}
+
+// ───────── 音樂（CC0：Memoraphile @ You're Perfect Studio）─────────
+const BGM={menu:new Audio('audio/bgm-menu.m4a'),fishing:new Audio('audio/bgm-fishing.m4a')};
+Object.values(BGM).forEach(a=>{a.loop=true;a.volume=.35;a.preload='none'});
+const JINGLE=new Audio('audio/jingle-catch.m4a');JINGLE.volume=.6;JINGLE.preload='none';
+let unlocked=false,curBgm=null,wantBgm='menu';
+function musicOn(){return S?.music!==false}
+// 配樂關著時改成「環境音」：音效跟 Spotify 一起出聲，不會把它停掉
+function setSession(){try{if(navigator.audioSession)navigator.audioSession.type=musicOn()?'playback':'ambient'}catch(e){}}
+function playBgm(kind){
+  wantBgm=kind;if(!unlocked||!musicOn()||document.hidden)return;
+  if(curBgm===kind&&!BGM[kind].paused)return;
+  Object.entries(BGM).forEach(([k,a])=>{if(k!==kind)a.pause()});
+  curBgm=kind;BGM[kind].play().catch(()=>{});
+}
+function stopBgm(){Object.values(BGM).forEach(a=>a.pause());curBgm=null}
+function playJingle(){if(!musicOn())return sfx('catch');if(!unlocked)return;const k=curBgm;stopBgm();JINGLE.currentTime=0;JINGLE.play().catch(()=>{});setTimeout(()=>playBgm(k||wantBgm),5600)}
+function syncMusBtn(){$('#musBtn').classList.toggle('off',!musicOn());$('#musBtn').setAttribute('aria-label',musicOn()?'背景音樂：開':'背景音樂：關')}
+document.addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;playBgm(wantBgm)},{once:false,capture:true});
+$('#musBtn').onclick=e=>{S.music=!musicOn();save();setSession();syncMusBtn();if(musicOn()){unlocked=true;curBgm=null;playBgm(wantBgm)}else stopBgm()};
+
+// ───────── 音效 ─────────
+// 音效：先合成成 WAV，用 <audio> 播（跟配樂同一個聲道；iPhone 靜音模式下 Web Audio 會被消音）
+const SFX_DEF={click:[[880,.06]],tap:[[660,.04]],hook:[[392,.09],[523,.12]],fail:[[220,.1],[185,.16]],catch:[[523,.09],[659,.09],[784,.09],[1047,.18]]};
+const SFX={};
+function wav(notes){
+  const sr=22050,len=notes.reduce((a,[,d])=>a+d,0)+.05,n=Math.floor(sr*len),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  let t0=0,i=0;for(const[hz,d]of notes){const m=Math.floor(sr*d);for(let k=0;k<m&&i<n;k++,i++){const env=Math.min(1,k/80)*Math.pow(1-k/m,1.5);v.setInt16(44+i*2,((k*hz/sr)%1<.5?1:-1)*env*5200,true)}t0+=d}
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+function sfx(kind){
+  if(S?.sound===false||!SFX_DEF[kind])return;
+  try{if(!SFX[kind]){SFX[kind]=new Audio(wav(SFX_DEF[kind]));SFX[kind].volume=.7}const a=SFX[kind];a.currentTime=0;a.play().catch(()=>{})}catch(e){}
+}
+
+// ───────── 圖鑑 ─────────
+const HAB={stream:'<svg class="hab" viewBox="0 0 6 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8E9BB0" d="M1 3h3v2H1zM4 2h2v2H4z"/><path fill="#B9C4D6" d="M1 3h1v1H1z"/></svg>',sea:'<svg class="hab" viewBox="0 0 6 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="#4AA3DF" d="M0 3h2v1H0zM2 2h2v1H2zM4 3h2v1H4zM0 5h6v1H0z"/></svg>'};
+function renderDex(open){
+  const dex=store.get('dex')||{}, keys=Object.keys(dex), caught=allCaught().length, rod=rodOf(caught);
+  const has=id=>keys.some(k=>k.startsWith(id+'|')), nSp=SPECIES.filter(s=>has(s.id)).length;
+  const fit=(f,w)=>{const g=fishGrid(f);return Math.max(2,Math.min(4,Math.floor(w/g[0].length),Math.floor(48/g.length)))};
+  let h=`<section class="hero"><div class="label">圖鑑</div><div class="big" style="font-size:24px">${nSp} / ${SPECIES.length} 種</div>
+  <div class="sub">格子 ${keys.length} / ${TOTAL_FORMS} · 一共釣起 ${caught} 條 · 釣竿：${rod.name}（Lv.${rod.lv+1}）${rod.next?` · 再 ${rod.next-caught} 條升級`:''}</div><div class="dim" style="margin-top:4px">全部是真實的台灣魚。釣竿越好稀有魚越多，但時限永遠不會放寬</div></section>`;
+  if(open){
+    const s=sp(open), fs=formsOf(s);
+    h+=`<button class="btn ghost" id="dexBack" style="margin-top:14px">‹ 回到全部魚種</button><h2>${commonName(s)}　${fs.filter(m=>dex[open+'|'+m]).length} / ${fs.length}</h2>
+    <p class="sci" style="margin:0">${s.alias?s.name+' · ':''}<i>${s.sci}</i></p><p class="sub">${s.desc}</p><p class="dim">點一格看介紹${s.months?` · 只在 ${monthsText(s.months)}出現`:''}</p><div class="dexgrid">`+
+      fs.map(m=>{const k=open+'|'+m,f={sp:open,form:m},got=dex[k];
+        const hint=m==='b'&&s.breed?.months?monthsText(s.breed.months):m==='j'?s.juv+' cm 以下':'';
+        return got?`<button class="v" data-key="${k}"><span data-fish='${JSON.stringify(f)}' data-cell="${fit(f,90)}"></span>${FORM_NAME[m]}<span class="dim">×${got.n}</span></button>`
+          :`<div class="v unknown"><span data-fish='${JSON.stringify(f)}' data-cell="${fit(f,90)}"></span>${FORM_NAME[m]}<span class="dim">${hint||'？'}</span></div>`}).join('')+`</div>`;
+  }else{
+    h+=`<h2>魚種</h2><div style="display:flex;flex-direction:column;gap:8px">`+SPECIES.map(s=>{
+      const fs=formsOf(s), got=fs.filter(m=>dex[s.id+'|'+m]), f={sp:s.id,form:got[0]||fs[0]};
+      return `<button class="dexsp" data-sp="${s.id}"><div class="pic ${got.length?'':'unknown'}"><span data-fish='${JSON.stringify(f)}' data-cell="${fit(f,80)}"></span></div><div class="info"><b>${got.length?commonName(s):'？？？'}</b><span class="dim">${s.pool.map(p=>HAB[p]).join('')}${'★'.repeat(s.stars)} · ${POOL_WORD(s)}${s.months?' · '+monthsText(s.months):''} · ${got.length}/${fs.length}</span><div class="bar"><i style="width:${Math.round(got.length/fs.length*100)}%"></i></div></div></button>`}).join('')+`</div>`;
+  }
+  const v=$('#viewDex');v.innerHTML=h;
+  v.querySelectorAll('[data-fish]').forEach(el=>el.appendChild(fishCanvas(JSON.parse(el.dataset.fish),+el.dataset.cell)));
+  v.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const s=sp(b.dataset.sp);if(!has(s.id))return toast(s.months?`還沒釣到過，牠 ${monthsText(s.months)}才會出現`:'還沒釣到過');renderDex(s.id)});
+  $('#dexBack')?.addEventListener('click',()=>renderDex());
+  v.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{sfx('tap');showFish(b.dataset.key,dex[b.dataset.key])});
+}
+// 圖鑑裡點一格：跟釣起時一樣的介紹＋紀錄
+function showFish(k,info){
+  const[a,m]=k.split('|'),f={sp:a,form:m},s=sp(a),stars=fishStars(f);
+  const mine=allCaught().filter(x=>fishKey(x)===k), maxCm=mine.length?Math.max(...mine.map(x=>x.cm||0)):0, legacy=mine.some(x=>x.legacy);
+  const md=info.first?info.first.slice(5).replace('-','/'):'—';
+  const rows=[['魚種',s.name],['型態',FORM_NAME[m]],['棲地',POOL_WORD(s)],['最大',maxCm?maxCm+' cm':'—'],['第一次',md],['釣到',info.n+' 次']];
+  showOv(`<div class="ovhead"><b>${fishName(f)}${legacy?'<span class="legacy">初代</span>':''}</b><button class="x" id="fdX" aria-label="關閉">×</button></div>
+  <div class="catch" style="flex:none;justify-content:flex-start;margin-top:8px"><div class="fishbox" id="fdBox"></div>
+  <div class="sub">${'★'.repeat(stars)} ${STAR_WORD[stars]}</div><div class="sci">${s.alias?s.name+' · ':''}<i>${s.sci}</i></div>
+  <p style="line-height:1.7;margin:10px 0 14px">${fishDesc(f)}</p>
+  <div class="fdgrid">${rows.map(([k,v])=>`<div><span class="dim">${k}</span><b>${v}</b></div>`).join('')}</div>
+  ${s.protect?'<p class="dim" style="margin-top:12px">現實中是保育類，禁止捕撈；在晨釣裡只是相遇一下。</p>':''}
+  <p class="dim" style="margin-top:6px">資料：臺灣魚類資料庫（中研院）</p></div>`);
+  $('#fdBox').appendChild(fishCanvas(f,Math.min(9,Math.floor(300/fishGrid(f)[0].length))));$('#fdX').onclick=hideOv;
+}
+
+// ───────── 設定 ─────────
+function renderSet(){
+  const now=new Date(),d=ymd(now),thisWk=weekKey(now),nextWk=weekKey(addDays(mondayOf(now),7));
+  const nextVal=S.targets[nextWk]||targetFor(ymd(addDays(mondayOf(now),7)));
+  const spots=Object.entries(S.spots);
+  const sp0=spotObj();
+  const daily=S.mode!=='weekly', dow=now.getDay(), todayLocked=Date.now()>=atTime(d,targetFor(d))-HOOK_EARLY*MIN;
+  const dayRows=[1,2,3,4,5,6,0].map(w=>{const lock=w===dow&&todayLocked,t=S.days?.[w]||weeklyTarget(d);return `<label class="dchip ${w===dow?'today':''} ${lock?'lock':''}"><span>${WD[w]}</span><b>${t}</b><input type="time" data-dow="${w}" value="${t}" step="300" ${lock?'disabled':''} aria-label="星期${WD[w]}起床時間"></label>`}).join('');
+  let h=`<h2>起床目標</h2><div class="row"><button class="btn ${daily?'primary':''}" id="modeDaily">每天自己設</button><button class="btn ${daily?'':'primary'}" id="modeWeekly">每週一個時間</button></div>
+  ${daily?`<div class="dchips">${dayRows}</div>
+  <p class="dim">點時間就能改。${todayLocked?'今天的魚訊已開始，今天鎖住了。':'目標前 90 分鐘起，當天就鎖住。'}</p>`:
+  `<div class="card" style="margin-top:12px"><div class="sub">本週（${md(thisWk)} 起）</div><div class="px" style="font-size:22px;margin:6px 0">${weeklyTarget(d)}</div><div class="lock">本週已鎖定，不能在心軟的晚上改</div></div>
+  <label class="f" style="margin-top:10px">下週目標（${md(nextWk)} 起生效）<input type="time" id="nextT" value="${nextVal}" step="300"></label>`}
+  <p class="dim">建議每天同一時間；想提早，一次往前 10–15 分鐘。</p>
+  <h2>夜間收拾</h2><div class="dim" style="margin-bottom:6px">每件事配一個工具，名稱可以改成你自己的說法。</div><div style="display:flex;flex-direction:column;gap:6px">${NT_TOOLS.map(t=>`<label class="tplrow"><span class="t" style="flex:none;width:4.5em">${t.name}</span><input data-nt="${t.id}" value="${esc(ntTask(t))}" maxlength="10" style="flex:1;min-width:0;min-height:40px;background:var(--panel2);border:2px solid var(--line2);color:var(--text);font-size:15px;padding:4px 8px"></label>`).join('')}</div>
+  <h2>釣點</h2><div style="display:flex;flex-direction:column;gap:8px">${spots.map(([id,s])=>`<button class="btn ${id===S.spot?'primary':''}" data-spot="${id}">${esc(s.name)}（${WATER_NAME[s.water||'stream']}）${id===S.spot?' · 使用中':''}</button>`).join('')}
+  <div class="dim" style="margin-top:4px">「${esc(sp0.name)}」的水域：</div><div class="row">${['stream','sea','all'].map(w=>`<button class="btn ${(sp0.water||'stream')===w?'primary':''}" data-water="${w}">${WATER_NAME[w]}</button>`).join('')}</div>
+  <button class="btn ghost" id="addSpot">＋新增釣點（例如飯店，前一晚登記）</button></div>
+  <h2>「${esc(sp0.name)}」的範本</h2>`+
+  TPL_GROUPS.map(([g,gn,list])=>`<div class="sub" style="margin:12px 0 6px">${g}<span class="dim">　${gn}</span></div><div style="display:flex;flex-direction:column;gap:8px">`+
+  list.map(([k,l,hint])=>{const t=sp0.tpl?.[k];return `<div class="tplrow">${t?`<img src="${t.thumb}" style="width:44px;height:44px;image-rendering:pixelated" alt="">`:'<div class="ph"></div>'}<div class="t">${l}<div class="dim">${hint}</div></div>${t?`<button data-trytpl="${k}">試拍</button>`:''}${t&&g!=='洗澡'?`<button data-untpl="${k}">刪除</button>`:''}<button data-tpl="${k}">${t?'重拍':'登記'}</button></div>`}).join('')+`</div>`).join('')+`
+  <p class="dim">範本只存成一組顏色數字和一張 16×16 的小縮圖，看不出照片內容。</p>
+  <h2>其他</h2><div style="display:flex;flex-direction:column;gap:8px">
+  <div class="card sub">壞夜卡：本月剩 ${Math.max(0,BAD_PER_MONTH-monthBadCount(d))} 張・手動算過：本週剩 ${Math.max(0,MANUAL_PER_WEEK-weekManualCount(d))} 次</div>
+  <div class="row"><button class="btn" id="musicBtn2">配樂：${musicOn()?'開':'關'}</button><button class="btn" id="soundBtn">音效：${S.sound===false?'關':'開'}</button></div>
+  <p class="dim">配樂：〈Gone Fishin'〉Memoraphile @ You're Perfect Studio（CC0）</p>
+  <div class="row"><button class="btn" id="exportBtn">匯出備份</button><button class="btn" id="importBtn">匯入備份</button></div>
+  <p class="dim">資料只存在這支手機的瀏覽器裡。換手機或清除 Safari 資料前記得匯出。${S.lastBackup?'上次備份：'+md(S.lastBackup):'還沒備份過'}</p>
+  <p class="dim">版本 ${APP_VERSION}</p></div>`;
+  const v=$('#viewSet');v.innerHTML=h;
+  $('#nextT')?.addEventListener('change',e=>{S.targets[nextWk]=e.target.value;save();toast(`下週起改成 ${e.target.value}`)});
+  $('#modeDaily').onclick=()=>{S.mode='daily';save();syncTodayTarget();renderSet()};
+  $('#modeWeekly').onclick=()=>{S.mode='weekly';save();syncTodayTarget();renderSet()};
+  v.querySelectorAll('[data-dow]').forEach(inp=>inp.onchange=()=>{if(!inp.value)return;S.days=S.days||{};S.days[inp.dataset.dow]=inp.value;save();syncTodayTarget();toast(`星期${WD[inp.dataset.dow]}改成 ${inp.value}`);renderSet()});
+  v.querySelectorAll('[data-water]').forEach(b=>b.onclick=()=>{spotObj().water=b.dataset.water;save();renderSet();toast('明天起釣：'+WATER_NAME[b.dataset.water]+'的魚')});
+  v.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{S.spot=b.dataset.spot;save();renderSet();toast('釣點換成：'+spotObj().name)});
+  $('#addSpot').onclick=addSpot;
+  v.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>registerTpl(b.dataset.tpl));
+  v.querySelectorAll('[data-trytpl]').forEach(b=>b.onclick=()=>tryTpl(b.dataset.trytpl));
+  v.querySelectorAll('[data-untpl]').forEach(b=>b.onclick=()=>{delete spotObj().tpl[b.dataset.untpl];save();renderSet();toast('刪掉了，之後就不比對杯子')});
+  $('#soundBtn').onclick=()=>{S.sound=S.sound===false;save();renderSet()};
+  $('#musicBtn2').onclick=()=>{$('#musBtn').click();renderSet()};
+  $('#exportBtn').onclick=exportData;$('#importBtn').onclick=()=>$('#importFile').click();
+}
+// 今天還沒開始的話，跟著新的目標時間走
+function syncTodayTarget(){const d=ymd(new Date()),r=getDay(d);if(r&&!r.hookAt&&!r.final&&Date.now()<atTime(d,r.target)-HOOK_EARLY*MIN){r.target=targetFor(d);putDay(d,r)}}
+// 試拍：隨時測比對，不影響遊戲
+function tryTpl(k){
+  const [_,l,hint]=TPL_STEPS.find(t=>t[0]===k), tpl=spotObj().tpl[k];
+  cameraFlow({title:'試拍：'+l,hint:'拍拍看，這裡不算分',tpl,register:sig=>{
+    const sim=similarity(sig,tpl), need=k==='floor'?.4:OPT_TPL.some(o=>o[0]===k)?.5:.55;
+    let msg=sig.lum<18?'太暗了，開燈再拍':sim>=need?`✓ 會過（相似度 ${Math.round(sim*100)}，要 ${Math.round(need*100)} 以上）`:`✗ 不會過（相似度 ${Math.round(sim*100)}，要 ${Math.round(need*100)} 以上）`;
+    $('#camMsg').textContent=msg;sfx(sim>=need?'hook':'fail');
+  }});
+}
+function registerTpl(k,after){
+  const [_,l,hint]=TPL_STEPS.find(t=>t[0]===k);
+  cameraFlow({title:'登記範本：'+l,hint,register:sig=>{const sp=spotObj();sp.tpl=sp.tpl||{};sp.tpl[k]=sig;save();closeCamera();$('#ov').hidden=true;toast('範本存好了：'+l);if(after)after();else{renderSet()}}});
+}
+function addSpot(){
+  showOv(`<div class="ovhead"><b>新增釣點</b><button class="x" id="spX" aria-label="關閉">×</button></div>
+  <label class="f">名字<input id="spName" placeholder="例如：台南飯店" maxlength="12"></label>
+  <label class="f" style="margin-top:12px">水域（決定釣得到哪些魚）<select id="spWater"><option value="all">溪流＋海邊</option><option value="sea">海邊／水庫</option><option value="stream">溪流</option></select></label>
+  <p class="dim">建好之後到「設定」登記這裡的浴室範本；沒有咖啡就用「水」路線。</p>
+  <button class="btn primary" id="spOk" style="margin-top:12px">建立並切換過去</button>`);
+  $('#spX').onclick=hideOv;
+  $('#spOk').onclick=()=>{const n=$('#spName').value.trim();if(!n)return toast('取個名字');const id='s'+Date.now();S.spots[id]={name:n,water:$('#spWater').value,tpl:{}};S.spot=id;save();hideOv();showTab('Set')};
+}
+function exportData(){
+  const all={app:'morning-fishing',v:1,at:new Date().toISOString(),data:{}};
+  for(let i=0;i<__ls.length;i++){const k=__ls.key(i);all.data[k]=store.get(k)}
+  const name=`晨釣備份-${ymd(new Date())}.json`, blob=new Blob([JSON.stringify(all)],{type:'application/json'});
+  const done=()=>{S.lastBackup=ymd(new Date());save();toast('備份好了');if(!$('#viewSet').hidden)renderSet();else renderToday()};
+  const file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare?.({files:[file]})){navigator.share({files:[file]}).then(done).catch(e=>{if(e.name!=='AbortError')toast('備份失敗，再試一次')});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();done();
+}
+$('#importFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='morning-fishing')throw 0;
+    Object.entries(j.data).forEach(([k,v])=>store.set(k,v));S=store.get('settings');toast('匯入完成');showTab('Today')}
+  catch(err){toast('這不是晨釣的備份檔')}
+  e.target.value='';
+};
+
+// ───────── 第一次使用 ─────────
+function onboarding(step=0){
+  const steps=[
+   ()=>`<div class="catch" style="text-align:left;align-items:stretch"><div class="logo" style="font-size:18px">晨釣</div>
+    <div style="font-size:22px;font-weight:700;line-height:1.5">每天在固定時間起床，<br>就能釣到一條魚。</div>
+    <div class="card" style="line-height:1.8;font-size:14px">① 鬧鐘響後 <b>3 分鐘內</b>拍下第一張照片＝魚上鉤<br>② 照順序拍完路線（洗澡、咖啡、水）＝把魚釣起來<br>③ 越早上鉤，魚越稀有；兩條路線都完成，多一條魚<br>④ 沒起來也不扣分，只是今天的魚跑了；還是可以照路線拍完，蓋「晚起但有做完」</div>
+    <button class="btn primary" id="obNext">開始設定</button></div>`,
+   ()=>`<div class="catch" style="text-align:left;align-items:stretch"><div style="font-size:20px;font-weight:700">平常幾點起床？</div>
+    <label class="f">本週目標<input type="time" id="obT" value="08:30" step="300"></label>
+    <p class="dim">訂在你現在做得到的時間，不要直接訂理想的時間。之後可以在「設定」把星期一到日各自調整。</p>
+    <div class="card sub" style="line-height:1.7">iPhone 鬧鐘設這個時間、<b>只設一顆、關掉貪睡</b>，手機放在離床最遠的地方充電。</div>
+    <button class="btn primary" id="obNext">下一步</button></div>`,
+   ()=>`<div class="catch" style="text-align:left;align-items:stretch"><div style="font-size:20px;font-weight:700">登記家裡的浴室範本</div>
+    <p class="sub">洗澡路線要拿這三張來比對。現在就可以拍；也可以之後再到設定登記。</p>
+    <div style="display:flex;flex-direction:column;gap:8px">${SHOWER_TPL.map(([k,l,hint])=>`<div class="tplrow"><div class="t">${l}<div class="dim">${hint}</div></div><button data-obtpl="${k}">${S.spots.home.tpl?.[k]?'已登記 ✓':'登記'}</button></div>`).join('')}</div>
+    <button class="btn primary" id="obNext">完成</button></div>`
+  ];
+  showOv(steps[step]());
+  $('#ovBody').querySelectorAll('[data-obtpl]').forEach(b=>b.onclick=()=>registerTpl(b.dataset.obtpl,()=>onboarding(2)));
+  $('#obNext').onclick=()=>{
+    if(step===1){S.targets[weekKey(new Date())]=$('#obT').value||'08:30';save()}
+    if(step<2)return onboarding(step+1);
+    if(!hasShowerTpl())S.bait=['coffee'];save();
+    hideOv();
+  };
+}
+
+// ───────── 分頁、更新 ─────────
+function setPhase(){const h=new Date().getHours();document.body.dataset.phase=h>=5&&h<9?'dawn':h>=9&&h<16?'day':h>=16&&h<19?'dusk':'night'}
+// ───────── 夜間：收拾釣具 ─────────
+// 睡前的每件事配一個工具；做完就把工具拖進箱子，全部收好＝收工（入睡＝收工＋20 分鐘看書）。
+// 01:00 前收工＝金竿：隔天早上釣到魚時，再多送一條圖鑑還沒有的魚。資料存在「隔天早上」那天的紀錄 r.night。
+const NT_PAL={k:'#2f3640',p:'#d6557a',P:'#f2b7c2',m:'#b23a62',s:'#ee8c74',y:'#eec65b',Y:'#f7e39a',o:'#9db36a',O:'#6f8a44',g:'#a9b1b8',G:'#7c858e',w:'#f7f3ec',r:'#d9473f'};
+const NT_SPR={
+rod:['..k..','..g..','..g..','..g..','..g..','..g..','..s..','..s..','..s..','..s..','..s..','.kgk.','.kGk.','kmmmk','kpppk','kpppk','kpppk','kmmmk','.kkk.'],
+reel:['............','...kkkkk....','..kgggggk...','.kgGGGGGgk..','.kgGkkkGgk..','.kgGkwkGgkkk','.kgGkkkGgkpk','.kgGGGGGgkkk','..kgggggk...','...kkkkk....','....kk......','...kkkk.....'],
+lure:['...kkkkkkk....','..kpPPpppppk..','.kwkpPPpppppkk','.kkppPPppppppk','..kmmmmmmmmmk.','...kkkkkkkkk..','......k.k.....','......kkk.....'],
+float:['..kk..','..kk..','.kkkk.','kkkkkk','krrrrk','krwrrk','krrrrk','kkkkkk','kwwwwk','.kwwk.','..kk..','..kk..'],
+sinker:['..kk...','.k..k..','..kk...','.kggk..','kgwggk.','kgwgggk','kgggggk','kGggggk','.kGGgk.','..kkk..'],
+hook:['....kk','....kG','....kG','....kG','....kG','k...kG','Gk..kG','GGk.kG','.GGkGk','..GGG.'],
+lamp:['..kkkkkk..','.kooooook.','ko......ok','ko......ok','kOOOOOOOOk','k.kYYYYk.k','..kYYwYk..','..kYYYYk..','...kkkk...'],
+spool:['kkkkkkkkkk','.kwwwwwwk.','.kpwpwpwk.','.kwpwpwpk.','.kpwpwpwk.','.kwwwwwwk.','kkkkkkkkkk'],
+worm:['..ss......','.s..s.....','s....s..ss','......ss..'],
+ylure:['..kkkkkk....','.kyyyYYyk...','kwkyyYYyyk.k','kkyyyyyyykkk','.kOOOOOOk..k','..kkkkkk....'],
+spin:['.kkkkk......','kooOOook..kk','kwoooooookGk','.kkkkkkk..kk'],
+beetle:['..kk..','.kppk.','kpkkpk','kppppk','kpkkpk','kppppk','kpkkpk','.kppk.','..kk..'],
+bob:['.kk.','kppk','kpwk','kkkk','kwwk','kwwk','.kk.','.k..']};
+// col＝箱子裡哪一欄；band＝收之前散在箱子上方或下方；sc＝箱內大小；ls＝散落時大小
+const NT_TOOLS=[
+  {id:'rod',name:'釣竿',task:'洗澡',col:'C',sc:8,ls:4,band:'up',rot:-6},
+  {id:'lure',name:'假餌',task:'保養',col:'L',sc:5,ls:4,band:'up',rot:8},
+  {id:'reel',name:'捲線器',task:'按摩',col:'L',sc:5,ls:4,band:'up',rot:-4},
+  {id:'float',name:'浮標',task:'刷牙＋牙線',col:'R',sc:5,ls:4,band:'up',rot:10},
+  {id:'sinker',name:'鉛錘',task:'吃維他命',col:'L',sc:5,ls:4,band:'down',rot:-8},
+  {id:'hook',name:'魚鉤',task:'明天衣服＋背包',col:'R',sc:5,ls:5,band:'down',rot:6},
+  {id:'spool',name:'線軸',task:'桌面衣服歸位',col:'C',sc:5,ls:4,band:'down',rot:-10},
+  {id:'lamp',name:'頭燈',task:'手機放充電處',col:'R',sc:5,ls:4,band:'down',rot:-5}];
+const NT_COLS={L:['reel','lure','sinker'],C:['rod','spool'],R:['float','hook','lamp']};
+const NT_DECO=[['up',1,'worm',4,12],['down',0,'beetle',4,-18],['down',3,'ylure',4,10],['foot',0,'bob',4,20],['foot',1,'spin',3,-8],['foot',2,'worm',4,-20],['foot',3,'ylure',3,-6],['foot',4,'beetle',3,30]];
+const NT_TIERS=[['基本箱',0,'#2f3640'],['鐵箱',7,'#7c858e'],['黃銅箱',30,'#c9a24a'],['金箱',100,'#eec65b']];
+const NT_READ=20;
+const ntTool=id=>NT_TOOLS.find(t=>t.id===id);
+const ntTask=t=>S.nightTasks?.[t.id]||t.task;
+const ntGold=ts=>{const x=new Date(ts),h=x.getHours();return h>=12||h<1||(h===1&&x.getMinutes()===0)};
+const ntTierOf=n=>NT_TIERS.reduce((a,t,i)=>n>=t[1]?i:a,0);
+function ntSprite(id,scale,mode){const g=NT_SPR[id],w=g[0].length,h=g.length,c=document.createElement('canvas');c.width=w;c.height=h;
+  c.style.width=w*scale+'px';c.style.height=h*scale+'px';const x=c.getContext('2d');
+  g.forEach((row,yy)=>[...row].forEach((ch,xx)=>{if(ch==='.')return;x.fillStyle=mode==='hole'?'#d9d2c4':mode==='sil'?'rgba(47,54,64,.13)':NT_PAL[ch];x.fillRect(xx,yy,1,1)}));return c}
+function ntNights(){const out=[];for(let i=0;i<__ls.length;i++){const k=__ls.key(i);if(k&&k.startsWith('day:')){const r=store.get(k);if(r?.night?.doneAt)out.push({d:k.slice(4),...r.night})}}return out.sort((a,b)=>a.d<b.d?1:-1)}
+let ntOpen=false,ntSel=null,ntDrag=null,ntAc=null;
+function ntTone(seq){if(S?.sound===false)return;try{ntAc=ntAc||new (window.AudioContext||window.webkitAudioContext)();if(ntAc.state==='suspended')ntAc.resume();let t=ntAc.currentTime;
+  seq.forEach(([f,d,v=.07])=>{const o=ntAc.createOscillator(),g=ntAc.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ntAc.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+const ntS={pick:()=>ntTone([[440,.04,.04]]),snap:()=>ntTone([[660,.06],[990,.09]]),nope:()=>ntTone([[170,.12,.05]]),open:()=>ntTone([[330,.08],[392,.08],[494,.12]]),lock:()=>ntTone([[523,.1],[659,.1],[784,.1],[1047,.3]]),up:()=>ntTone([[523,.12],[659,.12],[784,.12],[1047,.12],[1319,.4]])};
+function ntState(){const d=sleepDay(Date.now()),r=getDay(d);return {d,r,s:new Set(r?.night?.s||[]),done:r?.night?.doneAt||null,gold:!!r?.night?.gold}}
+function renderNight(anim){
+  const v=$('#viewNight'),{d,s,done,gold}=ntState(),nights=ntNights(),n=nights.length,cur=ntTierOf(n),nx=NT_TIERS[cur+1];
+  const open=ntOpen&&!done, closed=!!done;
+  const last=[...Array(7)].map((_,i)=>{const day=ymd(addDays(parseYmd(d),i-6));return nights.find(x=>x.d===day)?{day,...nights.find(x=>x.d===day)}:{day}});
+  v.innerHTML=`<div class="nt">
+  <div class="nthead"><div><b>收拾釣具</b><div class="ntplan">做完一件就把工具收進箱子・01:00 前收工＝明天金竿</div></div><div class="ntclock">${hm(Date.now())}</div></div>
+  <div class="ntband" id="ntup"></div>
+  <div class="ntstage ${open?'opened':''} ${closed?'closed':''} ${anim||''}" id="ntStage"><div class="ntbox" id="ntBox" style="background:${NT_TIERS[cur][2]}"><div class="ntcol L" id="ntL"></div><div class="ntcol C" id="ntC"></div><div class="ntcol R" id="ntR"></div></div>
+    ${!open&&!closed?'<div class="nthint">點箱子打開</div>':''}
+    ${closed?`<div class="ntdone"><b>收工 ${hm(done)} ✓</b><span>推估 ${hm(done+NT_READ*MIN)} 入睡・明天${gold?'金竿':'銀竿'}</span></div>`:''}</div>
+  <div class="ntband" id="ntdown"></div>
+  <div class="ntband foot" id="ntfoot" aria-hidden="true"></div>
+  <p class="nttip" id="ntTip">${closed?'收好了，手機放下，去看書吧。晚安。':open?`做完一件，就把工具拖進箱子。還剩 <b>${NT_TOOLS.length-s.size}</b> 件。`:'先點<b>工具箱</b>打開它。白天先做完的事，也可以先收進去。'}</p>
+  <details class="ntd"><summary><span class="k">工具箱</span><span class="v">${NT_TIERS[cur][0]}・收工 ${n} 晚${nx?`・再 ${nx[1]-n} 晚升${nx[0]}`:''}</span></summary>
+    <div class="ntin"><div class="nttiers">${NT_TIERS.map((t,i)=>`<div class="${i===cur?'now':''}"><i style="background:${t[2]}"></i><b>${t[0]}</b>${t[1]?t[1]+' 晚':'起點'}</div>`).join('')}</div><div class="ntbar"><i style="width:${nx?((n-NT_TIERS[cur][1])/(nx[1]-NT_TIERS[cur][1])*100):100}%"></i></div></div></details>
+  <details class="ntd"><summary><span class="k">最近 7 晚</span><span class="v"><span class="ntdots">${last.map(x=>`<i class="${!x.doneAt?'':x.gold?'g':'s'}"></i>`).join('')}</span></span></summary>
+    <div class="ntin">${[...last].reverse().map(x=>`<div class="ntrow"><span class="dd">${x.day.slice(5).replace('-','/')}</span>${x.doneAt?`<span>收工 ${hm(x.doneAt)}</span><span class="dd">入睡 ~${hm(x.doneAt+NT_READ*MIN)}</span><span class="rod ${x.gold?'g':'s'}">${x.gold?'金竿':'銀竿'}</span>`:'<span class="dd">沒收工</span><span></span><span></span>'}</div>`).join('')}
+    <p class="ntnote">金竿＝01:00 前收工，隔天早上釣到魚時多送一條圖鑑還沒有的魚；銀竿＝有收工但晚了。事項名稱可以在「設定」改。</p></div></details>
+  </div>`;
+  NT_TOOLS.forEach(t=>{const el=document.createElement('div'),got=s.has(t.id)||closed;
+    el.className='ntloose'+(got?' gone':'')+(ntSel===t.id?' sel':'');el.style.transform=`rotate(${t.rot}deg)`;
+    el.tabIndex=got?-1:0;el.setAttribute('role','button');el.setAttribute('aria-label',`${ntTask(t)}（${t.name}）`);
+    el.appendChild(ntSprite(t.id,t.ls));const tg=document.createElement('span');tg.className='tag';tg.textContent=ntTask(t);el.appendChild(tg);
+    if(!got){ntBind(el,t.id);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ntOpen?ntStow(t.id):ntNudge()}})}
+    $('#nt'+t.band).appendChild(el)});
+  NT_DECO.forEach(([b,i,id,sc,r])=>{const el=document.createElement('div');el.className='ntdeco';el.setAttribute('aria-hidden','true');el.style.transform=`rotate(${r}deg)`;el.appendChild(ntSprite(id,sc));const box=$('#nt'+b);box.insertBefore(el,box.children[i]||null)});
+  for(const c of ['L','C','R']){const col=$('#nt'+c);
+    NT_COLS[c].forEach(id=>{const t=ntTool(id),got=s.has(id)||closed,cell=document.createElement('div');cell.className='ntcell'+(got?' full':'')+(id==='rod'?' tall':'');cell.dataset.id=id;
+      cell.appendChild(ntSprite(id,t.sc,got?null:(c==='R'?'hole':'sil')));cell.setAttribute('aria-label',t.name+(got?'（已收好）':'的位置'));
+      cell.addEventListener('click',e=>{e.stopPropagation();ntCellTap(id)});col.appendChild(cell)});
+    if(c==='C'){const l=document.createElement('div');l.className='ntlid';l.innerHTML='<i></i>';col.appendChild(l)}}
+  $('#ntBox').onclick=()=>{if(!closed&&!ntOpen){ntOpen=true;ntS.open();renderNight()}};
+}
+function ntBind(el,id){
+  const start=(x,y)=>{if(!ntOpen){ntNudge();return}ntDrag={id,x0:x,y0:y,moved:false,g:null,hot:null,el}};
+  el.addEventListener('touchstart',e=>{const t=e.changedTouches[0];start(t.clientX,t.clientY);if(ntDrag)e.preventDefault()},{passive:false});
+  el.addEventListener('mousedown',e=>start(e.clientX,e.clientY));
+}
+function ntMove(x,y){const D=ntDrag;if(!D)return;
+  if(!D.moved&&Math.hypot(x-D.x0,y-D.y0)>6){D.moved=true;ntS.pick();ntSel=null;const g=document.createElement('div');g.className='ntghost';g.appendChild(ntSprite(D.id,ntTool(D.id).sc));document.body.appendChild(g);D.g=g;D.el.classList.add('lift')}
+  if(!D.moved)return;D.g.style.left=x+'px';D.g.style.top=y+'px';
+  const el=document.elementFromPoint(x,y),c=el&&el.closest('.ntcell');if(D.hot&&D.hot!==c)D.hot.classList.remove('hot');
+  if(c&&c.dataset.id===D.id){c.classList.add('hot');D.hot=c}else D.hot=null}
+function ntEnd(x,y){const D=ntDrag;if(!D)return;ntDrag=null;
+  if(!D.moved){ntSel=ntSel===D.id?null:D.id;ntS.pick();renderNight();if(ntSel)$('#ntTip').innerHTML=`再點箱子裡<b>${ntTool(ntSel).name}</b>的位置。`;return}
+  D.g.remove();const el=document.elementFromPoint(x,y),c=el&&el.closest('.ntcell');
+  if(c&&c.dataset.id===D.id)ntStow(D.id);else{if(c){ntS.nope();c.classList.add('nope')}renderNight()}}
+document.addEventListener('touchmove',e=>{if(!ntDrag)return;e.preventDefault();const t=e.changedTouches[0];ntMove(t.clientX,t.clientY)},{passive:false});
+document.addEventListener('touchend',e=>{if(!ntDrag)return;const t=e.changedTouches[0];ntEnd(t.clientX,t.clientY)});
+document.addEventListener('touchcancel',()=>{if(ntDrag?.g)ntDrag.g.remove();ntDrag=null;renderNight()});
+document.addEventListener('mousemove',e=>{if(ntDrag)ntMove(e.clientX,e.clientY)});
+document.addEventListener('mouseup',e=>{if(ntDrag)ntEnd(e.clientX,e.clientY)});
+// 設定頁改事項名稱（用事件委派，不動 renderSet 本體）
+document.addEventListener('change',e=>{const i=e.target;if(!i.matches?.('[data-nt]'))return;S.nightTasks=S.nightTasks||{};const t=ntTool(i.dataset.nt),x=i.value.trim();if(!x||x===t.task)delete S.nightTasks[t.id];else S.nightTasks[t.id]=x;save();toast('改好了')});
+function ntNudge(){$('#ntTip').innerHTML='先點中間的<b>工具箱</b>打開它。';const b=$('#ntBox');b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),320)}
+function ntCellTap(id){const st=ntState();if(st.done)return;if(!ntOpen){ntOpen=true;ntS.open();renderNight();return}
+  if(st.s.has(id)){const r=st.r;r.night.s=r.night.s.filter(x=>x!==id);putDay(st.d,r);renderNight();return}
+  if(!ntSel)return;if(ntSel===id)ntStow(id);else{ntS.nope();document.querySelector(`.ntcell[data-id="${id}"]`)?.classList.add('nope')}}
+function ntStow(id){const {d}=ntState();let r=getDay(d);if(!r)r=Object.assign(newDay(d),{date:d});
+  r.night=r.night||{s:[]};if(r.night.doneAt||r.night.s.includes(id))return;r.night.s.push(id);putDay(d,r);ntSel=null;ntS.snap();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  renderNight();document.querySelector(`.ntcell[data-id="${id}"]`)?.classList.add('snap');
+  if(r.night.s.length>=NT_TOOLS.length)setTimeout(ntClose,550)}
+function ntClose(){const {d,r}=ntState();if(!r?.night||r.night.doneAt)return;const before=ntTierOf(ntNights().length),now=Date.now();
+  r.night.doneAt=now;r.night.gold=ntGold(now);r.sleepAt=now+NT_READ*MIN;putDay(d,r);ntOpen=false;
+  renderNight('anim');setTimeout(ntS.lock,450);
+  const t=ntTierOf(ntNights().length);if(t>before)setTimeout(()=>{ntS.up();toast(`升級！${NT_TIERS[t][0]}（收工滿 ${NT_TIERS[t][1]} 晚）`,4000)},1200)}
+// 金竿加碼：從圖鑑還沒有的魚（這個釣點、這個月釣得到的）抽一條
+function catchNightBonus(rec){
+  if(!rec.night?.gold||rec.nightBonus)return null;
+  const month=parseYmd(rec.date).getMonth()+1,water=(S.spots[rec.spot]||S.spots.home).water||'stream',dex=store.get('dex')||{},opts=[];
+  SPECIES.forEach(s=>{if(!(water==='all'||s.pool.includes(water))||(s.months&&!s.months.includes(month)))return;
+    formsOf(s).forEach(fm=>{if(fm==='b'&&s.breed?.months&&!s.breed.months.includes(month))return;if(!dex[`${s.id}|${fm}`])opts.push([s,fm])})});
+  rec.nightBonus=true;if(!opts.length)return null;
+  const r=rng(rec.date+'night'),[s,form]=opts[Math.floor(r()*opts.length)],[lo,hi]=s.len;
+  const cm=form==='j'?Math.max(1,Math.min(s.juv-1,Math.round(lo+(s.juv-lo)*r()))):Math.max(s.juv,Math.round(lo+(hi-lo)*r()));
+  const f={sp:s.id,form,cm,ch:'night',big:false,gold:true,at:Date.now()};rec.fish.push(f);
+  const k=fishKey(f);dex[k]={n:1,first:rec.date};store.set('dex',dex);
+  return {f,isNew:true};
+}
+function showTab(t){setPhase();
+  ['Today','Night','Dex','Set'].forEach(x=>{$('#view'+x).hidden=x!==t});
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  if(t==='Today')renderToday();if(t==='Night'){ntOpen=false;ntSel=null;renderNight()}if(t==='Dex')renderDex();if(t==='Set')renderSet();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('#spotChip').onclick=()=>showTab('Set');
+$('#helpBtn').onclick=()=>{showOv(`<div class="ovhead"><b>玩法</b><button class="x" id="hpX" aria-label="關閉">×</button></div>
+  <div class="card" style="line-height:1.9;font-size:14px">① 鬧鐘響後 <b>3 分鐘內</b>拍下第一張照片＝魚上鉤（這就是你的起床時間）<br>② 照順序拍完路線＝把魚釣起來；每一步有時限，超時魚會脫鉤<br>③ 越早上鉤魚越稀有；兩條路線都完成（雙餌）多一條魚<br>④ 沒起來不扣分，今天的魚跑了而已；還是可以照路線拍完，蓋「晚起但有做完」（不給魚）。不要連續兩天就好</div>
+  <h2>名詞</h2><div class="card" style="line-height:1.9;font-size:14px"><b>魚餌</b>＝早上要拍的路線（洗澡／咖啡／水）<br><b>釣點</b>＝你在哪裡（家、飯店），決定用哪組範本和魚種<br><b>範本</b>＝先拍一次的參考照，之後拿來比對<br><b>壞夜卡</b>＝睡不好時用，一樣要準時起，但收線時限放寬<br><b>手動算過</b>＝明明拍對卻不過時用，一週 2 次</div>
+  <h2>路線</h2><div class="card" style="line-height:1.9;font-size:14px">${Object.values(CHAINS).map(c=>`<b>${c.name}</b>：${c.steps.map(x=>x.label).join(' → ')}`).join('<br>')}</div>`);$('#hpX').onclick=hideOv};
+let latest=null;
+async function checkUpdate(){
+  if(APP_VERSION==='dev')return;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(j.version&&j.version!==APP_VERSION){latest=j.version;$('#updateText').textContent=j.notes?`有新版本：${j.notes}`:'有新版本';$('#updateBar').hidden=false}}catch(e){}
+}
+$('#updateBtn').onclick=()=>{location.href=location.pathname+'?v='+(latest||Date.now())};
+document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('paused',document.hidden);if(document.visibilityState==='visible'){setPhase();checkUpdate();if(!$('#viewToday').hidden&&$('#ov').hidden)renderToday();else playBgm(wantBgm)}else{closeCamera();stopBgm()}});
+
+try{migrateFish()}catch(e){console.error(e)}
+// 11/19：起床時間一次改成每天 10:30（切到「每天自己設」；今天還沒上鉤就連今天一起改）
+try{if(S&&!S.wake1030V){S.mode='daily';S.days={};for(let w=0;w<7;w++)S.days[w]='10:30';S.wake930V=S.wake1030V=1;save();const d=ymd(new Date()),r=getDay(d);if(r&&!r.hookAt&&!r.final){r.target='10:30';putDay(d,r)}}}catch(e){console.error(e)}
+// 11/02：家裡的釣點改成溪流＋海邊都釣得到（真魚圖鑑上線時）
+try{if(S&&S.spots?.home&&!S.homeAllV){if((S.spots.home.water||'stream')==='stream')S.spots.home.water='all';S.homeAllV=1;save()}}catch(e){}
+if(!S){S={mode:'daily',targets:{},bait:['shower','coffee'],spot:'home',spots:{home:{name:'家',water:'all',tpl:{}}},sound:true,created:ymd(new Date())};S.targets[weekKey(new Date())]='08:30';save();showTab('Today');onboarding()}
+else showTab('Today');
+syncMusBtn();setSession();
+checkUpdate();
+try{navigator.storage?.persist?.()}catch(e){}
+</script>
+<a href="../" aria-label="回莊園" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;width:30px;height:64px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:rgba(20,35,28,.78);color:#fff;font:13px/1 -apple-system,'PingFang TC',sans-serif;text-decoration:none;border-radius:0 10px 10px 0">莊園</a></body>
+</html>

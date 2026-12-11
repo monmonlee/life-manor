@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script>window.__ls=(function(P){var s;try{s=window.localStorage}catch(e){return null}function ks(){var a=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}return{getItem:function(k){return s.getItem(P+k)},setItem:function(k,v){s.setItem(P+k,v)},removeItem:function(k){s.removeItem(P+k)},key:function(i){var a=ks();return i<a.length?a[i]:null},get length(){return ks().length},clear:function(){ks().forEach(function(k){s.removeItem(P+k)})}}})('fruit:');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>水果籃運動週卡</title>
+<meta name="description" content="每週重訓加有氧的打卡卡片，每打卡一次就在籃子裡多放一顆水果。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="水果籃">
+<meta property="og:title" content="水果籃運動週卡">
+<meta property="og:description" content="每週重訓加有氧的打卡卡片，練完一次，籃子就多一顆水果。">
+<meta property="og:url" content="https://monmonlee.github.io/fruit-basket/">
+<meta property="og:image" content="https://monmonlee.github.io/fruit-basket/icons/og-image.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="水果籃">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="tcLight" content="#F2F7F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" id="tcDark" content="#132019" media="(prefers-color-scheme: dark)">
+<script>try{const t=JSON.parse(__ls.getItem('theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* Layout: one narrow phone column. The basket is the start button: unpicked fruit float above it as ghosts; every session opens the same bottom sheet. */
+:root{
+  /* 晨間果園: one primary green for actions; season/status colours only on outlines and labels */
+  --bg:#F2F7F1; --card:#FFFFFF; --ink:#1E2B22; --muted:#5C6E62; --line:#D6E4D6;
+  --primary:#2F7D5B; --primary-soft:#E0EFE5; --on-primary:#FFFFFF;
+  --warn:#C24E2E;
+  --winter:#3D74C4; --spring:#2E8A4E; --summer:#A9701A; --autumn:#B9552D; --peach:#C8613F; --winter-soft:#E2ECF8;
+  --basket:#E3B27A; --basket-line:#A8743A; --basket-in:#C99256;
+  --font:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --num:"Fredoka","Huninn","PingFang TC",sans-serif;
+  --r:20px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#132019; --card:#1B2A21; --ink:#E7F0E9; --muted:#9DB2A4; --line:#2B3D31;
+  --primary:#6CCB9A; --primary-soft:#21392B; --on-primary:#0F2418;
+  --warn:#F08A68;
+  --winter:#8DB4F0; --spring:#7FD39A; --summer:#E9B85A; --autumn:#F0976E; --peach:#F2A07F; --winter-soft:#1E2C3E;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#132019; --card:#1B2A21; --ink:#E7F0E9; --muted:#9DB2A4; --line:#2B3D31;
+  --primary:#6CCB9A; --primary-soft:#21392B; --on-primary:#0F2418;
+  --warn:#F08A68;
+  --winter:#8DB4F0; --spring:#7FD39A; --summer:#E9B85A; --autumn:#F0976E; --peach:#F2A07F; --winter-soft:#1E2C3E;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
+[hidden]{display:none!important}
+html,body{margin:0;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px}
+.app{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:10px}
+
+/* week nav */
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.weeknav button{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-family:var(--num);font-size:20px;line-height:1}
+.weeknav .mid{text-align:center}
+.weeknav .range{font-family:var(--num);font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
+.weeknav .tag{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.weeknav .tag.now{color:var(--primary)}
+
+/* hero */
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 4px}
+.hero svg{width:100%;max-width:300px;height:auto;display:block}
+.score{font-family:var(--num);font-weight:700;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.score small{font-size:20px;color:var(--muted);font-weight:500}
+.bubble{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:6px 14px;font-size:15px;text-align:center;text-wrap:balance}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:3px}
+.legend svg{width:18px;height:18px}
+.wiggle{animation:wig .6s ease}
+@keyframes wig{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}60%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.wiggle{animation:none}}
+
+/* sections */
+h2{font-size:18px;font-weight:400;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h2 span{font-size:12px;color:var(--muted)}
+.sec{display:flex;flex-direction:column;gap:10px}
+.tip{font-size:13px;color:var(--muted);margin:0}
+
+/* basket as the start button */
+.hero-head{align-self:stretch;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hero-head b{font-weight:400;font-size:18px}
+.hero-head span{font-size:12px;color:var(--muted)}
+.orchard{position:relative;width:100%;max-width:400px;aspect-ratio:1/.95;margin:0 auto}
+.orchard #gecko{position:absolute;left:8%;bottom:0;width:84%;max-width:none}
+#gecko [data-act]{cursor:pointer}
+.seed{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:68px;padding:0}
+.seed .gb{width:56px;height:56px;border-radius:50%;border:2px dashed var(--muted);background:var(--card);display:grid;place-items:center;animation:bob 3.2s ease-in-out infinite}
+.seed:nth-child(2n) .gb{animation-delay:-1.6s}
+.seed svg{width:38px;height:38px;opacity:.7;transition:opacity .15s}
+.seed small{font-size:12px;color:var(--muted);white-space:nowrap;line-height:1.3;margin-top:2px}
+.seed:hover svg,.seed:focus-visible svg{opacity:.9}
+.seed.going .gb{border:2px solid var(--primary);animation:pulse 1.6s ease-in-out infinite}
+.seed.going svg{opacity:.95}
+.seed.going small{color:var(--primary)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,139,110,.55)}50%{box-shadow:0 0 0 9px rgba(240,139,110,0)}}
+@media (prefers-reduced-motion:reduce){.seed .gb{animation:none}}
+
+/* bottom sheet: the one place every session is logged */
+.sheet-wrap{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end}
+.backdrop{position:absolute;inset:0;background:rgba(20,16,40,.45);border:0;width:100%}
+.sheet{position:relative;background:var(--bg);border-radius:24px 24px 0 0;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.2);animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;flex:none}
+.sheet header{display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));flex:none}
+.sheet header svg{width:38px;height:38px;flex:none}
+.sheet header h3{margin:0;font-size:18px;font-weight:400;flex:1;min-width:0}
+.sheet header h3 small{display:block;font-size:12px;color:var(--muted)}
+.xbtn{width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:15px;flex:none}
+.sheet-body{overflow-y:auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.stage h4{margin:0;font-size:14px;font-weight:400;display:flex;align-items:center;gap:8px}
+.stage h4 i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-family:var(--num);font-weight:600;font-size:13px}
+.stage.cur{border-color:var(--primary)}
+.stage.cur h4 i{background:var(--primary);color:var(--on-primary)}
+.timeline{margin:0;font-size:13px;color:var(--muted)}
+.timeline b{color:var(--ink);font-weight:400}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go-btn{padding:12px;border-radius:14px;background:var(--primary);color:var(--on-primary);font-size:16px}
+.ghost{padding:10px;border-radius:12px;background:var(--bg);font-size:14px}
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;flex-direction:column;gap:8px;padding:8px 10px;border-radius:12px;background:var(--bg)}
+.item.ok{background:var(--primary-soft)}
+.irow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.irow .nm{text-align:left;padding:0}
+.ed{font-size:12px;color:var(--primary);white-space:nowrap}
+.item.wc .nm span{color:var(--muted)}
+.iedit{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:4px;border-top:1px dashed var(--line)}
+.iedit .full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:12px;color:var(--muted)}
+.fld input{width:100%;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 9px;font-size:14px}
+.fld .row{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.fld .row button{width:30px;height:30px;border-radius:8px;background:var(--bg);font-family:var(--num);font-size:17px;line-height:1}
+.fld .row output{font-family:var(--num);font-weight:600;font-size:17px}
+.idel{grid-column:1/-1;justify-self:start;font-size:13px;color:var(--warn);padding:4px 0}
+.addone{padding:9px;border-radius:12px;border:1.5px dashed var(--line);color:var(--muted);font-size:14px}
+.check{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--on-primary);font-size:15px}
+.item.ok .check{background:var(--primary);border-color:var(--primary)}
+.item .nm{min-width:0}
+.item .nm b{font-weight:400;display:block;overflow-wrap:anywhere}
+.item .nm span{font-size:12px;color:var(--muted)}
+.kg{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;font-family:var(--num);font-size:14px;text-align:center}
+.empty{font-size:13px;color:var(--muted);background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.pain{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.step{background:var(--bg);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.step label{font-size:12px;color:var(--muted)}
+.step .row{display:flex;align-items:center;gap:10px}
+.step button.pm{width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-family:var(--num);font-size:18px;line-height:1}
+.step output{font-family:var(--num);font-weight:600;font-size:20px;min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
+.stamp-btn{width:100%;padding:12px;border-radius:14px;background:var(--primary);color:var(--on-primary);font-size:16px}
+.stamp-btn.quiet{background:var(--primary-soft);color:var(--primary)}
+.stamp-btn.undo{background:var(--bg);color:var(--muted)}
+
+/* menu editor */
+details.menu{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0}
+details.menu summary{padding:10px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.menu summary::-webkit-details-marker{display:none}
+details.menu summary span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:8px;border-radius:12px;background:var(--bg);color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--primary-soft);color:var(--primary)}
+.mrows{display:flex;flex-direction:column;gap:6px}
+.mrow{display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:6px;padding:8px;border-radius:12px;background:var(--bg)}
+.mrow .mname{grid-column:1/4}
+.mrow input{width:100%;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 9px;font-size:14px}
+.mrow button{border-radius:10px;background:var(--card);color:var(--warn);font-size:16px}
+.mrow small{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.mactions{display:flex;gap:8px;padding:10px 0 12px}
+.mactions button{flex:1;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.mactions .save{background:var(--primary);color:var(--on-primary)}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.stat{padding:4px 0}
+.stat span{font-size:12px;color:var(--muted);display:block}
+.stat b{font-family:var(--num);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted);text-align:center}
+.app .app{max-width:none;margin:0;width:100%}
+
+/* weekly goal setup */
+.goalrow{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.goalrow:last-child{border-bottom:0}
+.goalrow svg{width:34px;height:34px}
+.goalrow input{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 9px;font-size:15px}
+.goalrow b{font-weight:400;display:block}
+.goalrow small{font-size:12px;color:var(--muted);display:block}
+.sw{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.sw[aria-checked="true"]{background:var(--primary)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+.cnt{display:flex;align-items:center;gap:8px}
+.cnt button{width:32px;height:32px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-family:var(--num);font-size:18px;line-height:1}
+.cnt output{font-family:var(--num);font-weight:600;font-size:18px;min-width:20px;text-align:center}
+.goalsum{text-align:center;font-size:15px;padding:4px 0}
+.goalsum b{font-family:var(--num);font-size:26px;color:var(--primary)}
+.intro{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.intro li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}
+.intro svg{width:42px;height:42px}
+.pickone{display:flex;flex-direction:column;gap:8px}
+.pickone button{text-align:left;padding:12px;border-radius:14px;background:var(--card);border:1.5px solid var(--line)}
+.pickone button[aria-checked="true"]{border-color:var(--primary);background:var(--primary-soft)}
+.pickone small{display:block;color:var(--muted);font-size:13px}
+.steps{display:flex;justify-content:center;gap:6px}
+.steps i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.steps i.on{background:var(--primary);width:20px;border-radius:4px}
+/* living basket: sleepy / running ghosts, weight, time of day */
+.seed .gb{position:relative}
+.seed.run .gb{animation:hop .45s ease-in-out infinite}
+.seed.run .gb::after{content:"";position:absolute;bottom:-7px;left:50%;width:30px;height:6px;margin-left:-15px;border-radius:50%;background:var(--muted);opacity:.25;animation:dust .45s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-6px) rotate(-6deg)}}
+@keyframes dust{50%{transform:scaleX(.6);opacity:.12}}
+.seed.sleepy .gb{animation:nod 2.6s ease-in-out infinite}
+.seed.snore .gb{animation:snore 1.8s ease-in-out infinite}
+@keyframes nod{0%,100%{transform:rotate(0)}50%{transform:rotate(12deg) translateY(2px)}}
+@keyframes snore{0%,100%{transform:scale(1) rotate(10deg)}50%{transform:scale(1.08) rotate(14deg)}}
+.zz2{position:absolute;right:-2px;top:-10px;font-family:var(--num);font-weight:700;color:var(--winter);font-size:13px;pointer-events:none;animation:zzz 2s ease-in-out infinite}
+.seed.snore .zz2{font-size:15px}
+@keyframes zzz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(8px,-12px)}}
+#gecko{transition:translate .5s cubic-bezier(.3,1.5,.5,1)}
+.orchard::before{content:"";position:absolute;inset:8% -4% 0;border-radius:50%;background:radial-gradient(closest-side,var(--glow,transparent),transparent);opacity:.7;pointer-events:none}
+.orchard[data-time="morning"]{--glow:#FFF1C9}.orchard[data-time="day"]{--glow:#FFF8DC}.orchard[data-time="dusk"]{--glow:#FFD9C2}.orchard[data-time="night"]{--glow:#D9E2F7}
+:root[data-theme="dark"] .orchard[data-time]{--glow:#22324A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .orchard[data-time]{--glow:#22324A}}
+.skyicon{position:absolute;right:2%;top:-2%;font-size:30px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;pointer-events:none;animation:floaty 6s ease-in-out infinite}
+.star{position:absolute;font-size:12px;pointer-events:none;animation:twinkle 2.4s ease-in-out infinite;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+@keyframes floaty{50%{transform:translateY(-5px)}}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.8)}}
+.linkish{color:var(--primary);font-size:12px;text-decoration:underline;padding:0}
+/* jam: rising fill and bubbles in this month's jar */
+.jamfill{animation:jamfill 1.1s cubic-bezier(.3,1,.4,1) both}
+@keyframes jamfill{from{transform:translateY(var(--h))}}
+.bub{animation:bub var(--t,2.4s) ease-in infinite;animation-delay:var(--d,0s);opacity:0}
+@keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:.75}100%{transform:translateY(var(--rise));opacity:0}}
+@media (prefers-reduced-motion:reduce){.seed .gb,.seed .gb::after,.zz2,.skyicon,.star,.jamfill,.bub{animation:none}.bub{opacity:0}}
+/* cardio fruit ladder */
+.ladder{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:6px 0}
+.rung{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;flex:1;opacity:.45;transition:opacity .2s,transform .2s}
+.rung svg{width:34px;height:34px}
+.rung small{font-size:12px;line-height:1.25}
+.rung .th{font-size:11px;color:var(--muted);white-space:nowrap}
+.rung.past{opacity:.7}
+.rung.on{opacity:1;transform:scale(1.15)}
+.rung.on small:first-of-type{color:var(--primary)}
+.step-arrow{color:var(--muted);font-size:14px}
+/* jam shelf: one jar per month */
+.shelf{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 0;scroll-snap-type:x proximity}
+.shelf::after{content:"";flex:0 0 1px}
+.jar{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;scroll-snap-align:end}
+.jar svg{width:70px;height:92px;overflow:visible}
+.jar small{font-size:12px;color:var(--muted);text-align:center;line-height:1.3}
+.jar.cur small{color:var(--primary)}
+.board{height:8px;border-radius:4px;background:var(--basket);margin-top:-2px;box-shadow:0 3px 0 var(--basket-line)}
+.jarcard{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
+.jarcard svg{width:52px;height:68px}
+/* effects */
+.spark{position:fixed;width:24px;height:24px;margin:-12px 0 0 -12px;pointer-events:none;z-index:60;animation:spark var(--t,.9s) cubic-bezier(.2,.7,.3,1) forwards}
+.spark.dot{width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--c)}
+.spark svg{width:100%;height:100%}
+@keyframes spark{0%{transform:translate(0,0) scale(.4);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:0}}
+.dropin{animation:dropin .55s cubic-bezier(.3,1.4,.5,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes dropin{0%{transform:translateY(-70px) scale(.7);opacity:0}60%{opacity:1}100%{transform:none}}
+.fr.pop svg{animation:popf .35s ease}
+@keyframes popf{50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.spark,.dropin,.fr.pop svg{animation:none}.spark{display:none}}
+/* "I really don't want to work out" decision cards */
+.meh{font-size:14px;color:var(--muted);padding:6px 14px;border-radius:99px;border:1px dashed var(--muted)}
+.deck{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.deck-top{width:100%;max-width:440px;display:flex;justify-content:space-between;align-items:center;min-height:40px}
+.deck-top .back{font-size:14px;color:var(--muted);padding:8px 4px}
+.dcard{width:100%;max-width:440px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;animation:dslide .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes dslide{from{transform:translateX(40px);opacity:0}}
+.dcard.backward{animation-name:dslideb}
+@keyframes dslideb{from{transform:translateX(-40px);opacity:0}}
+.dcard .face{width:150px;height:150px}
+.dcard h3{margin:0;font-size:24px;font-weight:400;text-wrap:balance}
+.dcard p{margin:0;color:var(--muted);font-size:15px;max-width:30ch;text-wrap:balance}
+.dcard .qno{font-family:var(--num);font-size:13px;color:var(--primary);letter-spacing:.1em}
+.answers{width:100%;display:grid;gap:10px;margin-top:6px}
+.answers button{padding:14px;border-radius:16px;font-size:16px;background:var(--card);border:1.5px solid var(--line)}
+.answers button.pri{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.emo{font-size:96px;line-height:1.1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.answers button small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.evi{font-size:13px;line-height:1.5;padding:8px 12px;border-radius:12px;text-align:left;max-width:34ch;margin:0}
+.evi.r{background:var(--primary-soft);color:var(--ink)}
+.evi.t{background:var(--card);border:1px dashed var(--line);color:var(--muted)}
+.drum{font-size:34px;letter-spacing:.1em;min-height:1.4em}
+.drum span{display:inline-block;animation:dum .35s ease both}
+@keyframes dum{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:none}}
+.verdict{font-size:34px;color:var(--primary);animation:reveal .6s cubic-bezier(.2,1.6,.4,1) both}
+.verdict.rest{color:var(--winter)}
+@keyframes reveal{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.zz{position:fixed;font-family:var(--num);font-size:26px;color:var(--winter);pointer-events:none;z-index:60;animation:zz 2.4s ease-out forwards}
+@keyframes zz{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),-240px) scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dcard,.drum span,.verdict,.zz{animation:none}}
+/* appearance */
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px}
+.seg button{flex:1;padding:8px;border-radius:99px;color:var(--muted);font-size:14px}
+.seg button[aria-checked="true"]{background:var(--primary-soft);color:var(--primary)}
+/* view tabs */
+.views{display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px}
+.views button{flex:1;padding:8px;border-radius:99px;color:var(--muted)}
+.views button[aria-selected="true"]{background:var(--primary-soft);color:var(--primary)}
+
+/* month calendar */
+.mstats{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}
+.mstats .stat{grid-column:span 3}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 10px}
+.dow,.wrow{display:grid;grid-template-columns:repeat(7,1fr) 30px;gap:4px}
+.dow{font-size:12px;color:var(--muted);text-align:center;margin-bottom:6px}
+.dow::after{content:""}
+.grid{display:flex;flex-direction:column;gap:4px}
+.day{position:relative;aspect-ratio:1;max-width:100%;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:3px;gap:1px;min-width:0;overflow:hidden}
+.day.out{opacity:.35}
+.day.today{outline:2px solid var(--primary);outline-offset:-2px}
+.day .dn{font-family:var(--num);font-size:12px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
+.day .ev{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.day .ev{gap:0;flex-wrap:nowrap;align-items:center;max-width:100%}
+.day .ev svg{width:14px;height:14px;flex:none}
+.day .ev svg+svg{margin-left:-6px}
+.day .ev .more{font-family:var(--num);font-size:11px;font-weight:600;color:var(--muted);margin-left:1px}
+.wsum{display:grid;place-items:center;font-family:var(--num);font-weight:600;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wsum.full{color:var(--primary)}
+.update{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;
+  display:flex;align-items:center;gap:10px;background:var(--primary);color:var(--on-primary);border-radius:99px;padding:8px 8px 8px 16px;
+  box-shadow:0 6px 20px rgba(60,40,140,.25);max-width:calc(100% - 32px);font-size:14px}
+.update span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.update button{background:var(--on-primary);color:var(--primary);border-radius:99px;padding:6px 14px;font-size:14px;white-space:nowrap}
+/* fruit tree: one branch per exercise, one fruit per set */
+.wcrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wcbtn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--bg);font-size:14px;text-align:left}
+.wcbtn .check{width:22px;height:22px;font-size:13px;flex:none}
+.wcbtn.ok{background:var(--primary-soft)}
+.wcbtn.ok .check{background:var(--primary);border-color:var(--primary)}
+.tree{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px 0 18px}
+.tree::before{content:"";position:absolute;left:81px;top:16px;bottom:10px;width:7px;border-radius:4px;background:var(--basket-line)}
+.tree::after{content:"";position:absolute;left:62px;top:0;width:46px;height:28px;border-radius:50%;background:#6CC66F;box-shadow:-14px 6px 0 -4px #5DBB63,14px 6px 0 -4px #5DBB63}
+.soil{position:absolute;left:52px;bottom:0;width:66px;height:12px;border-radius:50%;background:var(--basket-in);opacity:.8}
+.branch{display:grid;grid-template-columns:72px 1fr;align-items:start;gap:18px;position:relative}
+.bname{text-align:right;font-size:13px;line-height:1.25;overflow-wrap:anywhere;padding:6px 0 0}
+.bname small{display:block;font-size:12px;color:var(--muted)}
+.bname.sel{color:var(--primary)}
+.twig{position:relative;display:flex;flex-wrap:wrap;gap:2px 4px;align-items:flex-start;min-width:0}
+.twig::before{content:"";position:absolute;left:-12px;right:6px;top:15px;height:3px;border-radius:2px;background:var(--basket-line);opacity:.75}
+.fr{position:relative;display:flex;flex-direction:column;align-items:center;width:48px;padding:0;border-radius:12px}
+.fr svg{width:32px;height:32px}
+.fr small{font-family:var(--num);font-size:12px;color:var(--muted);line-height:1.15;white-space:nowrap;background:var(--card);border-radius:4px;padding:0 2px}
+.fr.ripe small{color:var(--ink)}
+.fr.sel{background:var(--primary-soft);outline:2px solid var(--primary)}
+.fr.plus svg{opacity:.55}
+.tree.g-back::before{left:0;top:8px;width:6px}
+.tree.g-back::after{left:-4px;right:6px;top:2px;width:auto;height:8px;border-radius:4px;background:var(--basket-line);box-shadow:none}
+.tree.g-back .twig::before{background:#6FB45A;opacity:1;height:3px}
+.tree.g-back .branch{grid-template-columns:72px 1fr}
+.tree.g-chest::before,.tree.g-chest::after,.tree.g-legs::before,.tree.g-legs::after,.tree.g-chest .soil,.tree.g-legs .soil,.tree.g-back .soil{display:none}
+.tree.g-chest,.tree.g-legs{padding-top:4px}
+.tree.g-chest .twig::before{left:-6px;right:0;top:22px;height:16px;border-radius:8px;background:var(--basket-in);opacity:.55}
+.tree.g-legs .twig::before{left:-10px;right:4px;top:14px;height:4px;opacity:1;background:repeating-linear-gradient(90deg,#6FB45A 0 12px,#8CCB7A 12px 15px,#6FB45A 15px 22px)}
+.tree.g-legs .twig::after{content:"";position:absolute;left:-6px;right:0;top:26px;height:10px;border-radius:6px;background:var(--basket-in);opacity:.45;z-index:-1}
+.tree.g-legs .twig,.tree.g-chest .twig{isolation:isolate}
+.tree.g-period::after{background:#F4A9BC;box-shadow:-14px 6px 0 -4px #6CC66F,14px 6px 0 -4px #6CC66F}
+.harvest{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.harvest b{font-family:var(--num);color:var(--ink);font-weight:600}
+.setedit{background:var(--bg);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.setedit h5{margin:0;font-size:14px;font-weight:400;display:flex;justify-content:space-between;align-items:center}
+.setedit .two{grid-template-columns:1fr 1fr}
+.setedit .acts{display:flex;flex-wrap:wrap;gap:6px}
+.setedit .acts button{padding:7px 10px;border-radius:10px;background:var(--card);font-size:13px}
+.setedit .acts .danger{color:var(--warn)}
+.ripe-btn{padding:11px;border-radius:12px;background:var(--primary-soft);color:var(--primary);border:1.5px solid var(--primary);font-size:15px}
+.ripe-btn.undo{background:var(--card);color:var(--muted)}
+/* which day a session counts for */
+.dpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dpick > span{font-size:13px;color:var(--muted);margin-right:2px}
+.dpick button{padding:6px 12px;border-radius:99px;background:var(--bg);font-size:14px}
+.dpick button[aria-pressed="true"]{background:var(--primary-soft);color:var(--primary)}
+.dpick input{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 10px;font-size:14px;min-width:0}
+.dpick input.on{border-color:var(--primary);background:var(--primary-soft)}
+/* backup nudge */
+.nudge{background:var(--card);border:1.5px solid var(--warn);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.nudge p{margin:0;font-size:14px}
+.nudge .btnrow button{padding:9px;border-radius:12px;font-size:14px;background:var(--bg)}
+.nudge .btnrow .main{background:var(--primary);color:var(--on-primary)}
+/* extras */
+.xlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.xitem{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:8px 10px}
+.xitem svg{width:30px;height:30px}
+.xitem b{font-weight:400;display:block}
+.xitem span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.xitem button{color:var(--warn);font-size:15px;padding:4px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:6px 12px;border-radius:99px;background:var(--bg);font-size:14px}
+.chips button[aria-pressed="true"]{background:var(--primary-soft);color:var(--primary)}
+.two{display:grid;grid-template-columns:110px 1fr;gap:8px}
+/* cycle */
+.cycle{border-top:1px solid var(--line);padding:16px 0 0;display:flex;flex-direction:column;gap:8px}
+.cycle-top{display:flex;align-items:center;gap:10px}
+.season{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:99px;font-size:14px;color:var(--muted);border:1.5px solid currentColor;white-space:nowrap}
+.season.s-winter{color:var(--winter)}.season.s-spring{color:var(--spring)}.season.s-summer{color:var(--summer)}.season.s-autumn{color:var(--autumn)}
+.cycle-sub{font-size:12px;color:var(--muted);min-width:0}
+.cycle p{margin:0;font-size:14px}
+.cycle .cbtn{padding:9px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.cycle .cbtn.main{background:var(--card);color:var(--peach);border:1.5px solid var(--peach)}
+.cycle details summary{font-size:13px;color:var(--muted);cursor:pointer;padding:2px 0}
+.prow{display:grid;grid-template-columns:1fr 1fr 34px;gap:6px;align-items:end;margin-top:6px}
+.prow label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px;min-width:0}
+.prow input{width:100%;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 6px;font-size:13px}
+.prow button{height:34px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--warn)}
+.day.s-winter{background:var(--winter-soft)}
+/* season bar sits on the bottom edge so it never pushes the fruit down on narrow phones */
+.day .sbar{position:absolute;left:20%;right:20%;bottom:3px;height:3px;border-radius:2px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="views" role="tablist" aria-label="切換檢視">
+    <button role="tab" id="tabWeek" aria-selected="true" data-view="week">週卡</button>
+    <button role="tab" id="tabMonth" aria-selected="false" data-view="month">月曆</button>
+    <button role="tab" id="tabSet" aria-selected="false" data-view="settings">設定</button>
+  </div>
+
+  <div id="monthView" class="app" hidden>
+    <nav class="weeknav" aria-label="切換月份">
+      <button id="mprev" aria-label="上個月">‹</button>
+      <div class="mid"><div class="range" id="mrange">—</div><div class="tag" id="mtag">本月</div></div>
+      <button id="mnext" aria-label="下個月">›</button>
+    </nav>
+    <div class="mstats" id="mstats"></div>
+    <section class="sec">
+      <h2>果醬櫃 <span>每個月熬一罐，顏色是那個月練最多的</span></h2>
+      <div class="shelf" id="shelf"></div><div class="board" aria-hidden="true"></div>
+    </section>
+    <div class="cal">
+      <div class="dow" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="legend" id="mlegend" style="justify-content:center;flex-wrap:wrap"></div>
+    <p class="tip" style="text-align:center">每列右側的數字是那一週的完成數。</p>
+    <p class="tip" style="text-align:center">點任何一天，會跳到那一週的週卡。</p>
+  </div>
+
+  <div id="weekView" class="app">
+  <nav class="weeknav" aria-label="切換週次">
+    <button id="prev" aria-label="上一週">‹</button>
+    <div class="mid"><div class="range" id="range">—</div><div class="tag" id="tag">本週</div></div>
+    <button id="next" aria-label="下一週">›</button>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-head"><b id="todayTitle">今天要去摘哪一個？</b><span id="todaySub">點半透明的水果開始</span></div>
+    <div class="orchard" id="orchard">
+    <div id="sky" aria-hidden="true"></div>
+    <div id="ghosts"></div>
+    <svg id="gecko" viewBox="0 22 240 124" role="img" aria-label="水果籃，每打卡一次就多一顆水果">
+      <defs><clipPath id="inBasket"><path d="M0 0 H240 V78 H220 A100 40 0 0 1 20 78 H0 Z"/></clipPath></defs>
+      <!-- handles -->
+      <g fill="none" stroke="var(--basket-line)" stroke-width="7" stroke-linecap="round">
+        <path d="M30 66 C6 54 0 88 24 92"/><path d="M210 66 C234 54 240 88 216 92"/>
+      </g>
+      <!-- outside wall, seen below the front rim -->
+      <path d="M20 78 Q26 132 120 136 Q214 132 220 78 Z" fill="var(--basket)" stroke="var(--basket-line)" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="none" stroke="var(--basket-line)" stroke-width="1.8" opacity=".5">
+        <path d="M24 94 Q120 136 216 94"/><path d="M32 108 Q120 144 208 108"/><path d="M48 121 Q120 148 192 121"/>
+      </g>
+      <!-- inside of the basket -->
+      <ellipse cx="120" cy="78" rx="100" ry="40" fill="var(--basket-in)"/>
+      <g fill="none" stroke="var(--basket-line)" stroke-width="1.6" opacity=".45">
+        <ellipse cx="120" cy="84" rx="78" ry="28"/><ellipse cx="120" cy="88" rx="56" ry="19"/><ellipse cx="120" cy="91" rx="32" ry="10"/>
+      </g>
+      <ellipse cx="120" cy="78" rx="100" ry="40" fill="none" stroke="var(--basket)" stroke-width="9"/>
+      <g id="spots" clip-path="url(#inBasket)"></g>
+      <!-- front rim drawn over the fruit so it sits inside -->
+      <path d="M220 78 A100 40 0 0 1 20 78" fill="none" stroke="var(--basket)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M220 78 A100 40 0 0 1 20 78" fill="none" stroke="var(--basket-line)" stroke-width="2" stroke-dasharray="6 4" opacity=".6"/>
+    </svg>
+    </div>
+    <div class="score" id="score" aria-live="polite">0<small> / 6</small></div>
+    <div class="bubble" id="bubble">新的一週，去玩吧</div>
+    <button class="meh" data-act="deck">今天真的很不想運動…</button>
+  </section>
+
+  <div id="nudge" style="display:flex;flex-direction:column;gap:12px"></div>
+
+  <section class="cycle" id="cycle" aria-label="月經週期"></section>
+
+  <section class="sec">
+    <h2 id="statsTitle">預估 vs 實際 <span>這週的平均</span></h2>
+    <p class="tip" id="statsWhy"></p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  </div>
+
+  <div id="setView" class="app" hidden>
+  <section class="sec">
+    <h2>每週目標 <span id="goalLine"></span></h2>
+    <button class="addone" data-act="opensettings">調整每週目標（部位、有氧次數、週期功能）</button>
+  </section>
+
+  <details class="menu" id="menu">
+    <summary>編輯菜單 <span id="menuParts"></span></summary>
+    <div class="tabs" role="tablist" id="mtabs"></div>
+    <div class="mrows" id="mrows"></div>
+    <div class="mactions"><button id="madd">＋ 加一個動作</button><button class="save" id="msave">儲存菜單</button></div>
+  </details>
+
+  <section class="sec">
+    <h2>備份 <span>換手機或清除 Safari 資料前記得匯出</span></h2>
+    <div class="mactions" style="padding:0">
+      <button id="exportBtn">匯出備份</button>
+      <button id="importBtn">匯入備份</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>外觀 <span>只影響這個 app</span></h2>
+    <div class="seg" role="radiogroup" aria-label="外觀" id="themeSeg">
+      <button role="radio" data-theme-opt="auto">跟隨手機</button>
+      <button role="radio" data-theme-opt="light">淺色</button>
+      <button role="radio" data-theme-opt="dark">深色</button>
+    </div>
+    <div class="goalrow" style="border:0;padding-top:4px"><span></span><div><b>音效</b><small>採收、打卡和裝滿時的小聲音</small></div>
+      <button class="sw" role="switch" id="soundSw" aria-label="音效"></button></div>
+    <div class="goalrow" style="border:0;padding-top:4px"><span></span><div><b>配樂</b><small>開了會暫停 Spotify 等音樂・〈Banana Track〉skrjablin</small></div>
+      <button class="sw" role="switch" id="musicSw" aria-label="配樂"></button></div>
+    <div class="goalrow" style="border:0;padding-top:4px"><span></span><div><b>重量用磅（lb）</b><small>關掉＝公斤（kg）；紀錄會自動換算，切來切去不會亂</small></div>
+      <button class="sw" role="switch" id="unitSw" aria-label="重量用磅"></button></div>
+  </section>
+
+  <p class="note" id="note">讀取中…</p>
+  <p class="note">水果圖示來自 Google Noto Emoji（Apache 2.0／SIL OFL 1.1 授權）。<br>本 app 的建議僅供參考，不能取代醫療專業意見。</p>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="sheet" hidden>
+  <button class="backdrop" data-act="close" aria-label="關閉" tabindex="-1"></button>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <header><span id="sheetIcon"></span><h3 id="sheetTitle"></h3><button class="xbtn" id="sheetClose" data-act="close" aria-label="關閉">✕</button></header>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="deck" id="deck" hidden role="dialog" aria-modal="true" aria-label="今天真的很不想運動"></div>
+
+<div class="update" id="updateBar" role="status" hidden>
+  <span id="updateText">有新版本</span>
+  <button id="updateBtn">點我更新</button>
+</div>
+
+<script>
+/* bumped by scripts/release.sh; must match version.json on release */
+const APP_VERSION='2026.11.23-1405';
+/* every person sets their own week: which lift days, how many cardio sessions, cycle on/off */
+const LIFT_SLOTS=[{k:'back',def:'背',fruit:'grape'},{k:'chest',def:'胸',fruit:'berry'},{k:'legs',def:'腿',fruit:'melon'}];
+const DEFAULT_SET={parts:{back:{on:true,name:'背'},chest:{on:true,name:'胸'},legs:{on:true,name:'腿'}},cardio:3,cardioName:'有氧',cycle:true,pain:true};
+/* cardio fruit grows with effort: by distance when given, otherwise by minutes */
+const TIERS=[{f:'blueberry',n:'藍莓',km:0,min:0},{f:'apple',n:'蘋果',km:3,min:20},{f:'pineapple',n:'鳳梨',km:5,min:35},{f:'honeydew',n:'哈密瓜',km:10,min:60}];
+const num=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
+function cardioTier(c){const km=num(c.km),mn=num(c.min);if(!km&&!mn)return -1;let t=0;TIERS.forEach((x,i)=>{if(km?km>=x.km:mn>=x.min)t=i});return t}
+const cardioFruit=c=>{const t=cardioTier(c);return t<0?'banana':TIERS[t].f};
+const CN=()=>SET.cardioName||'有氧';
+/* why the pain scores exist, shown wherever they appear */
+const PAIN_WHY='大腦常高估運動有多累（Ruby 等人，2011），出門前先猜、練完再打分，就知道腦袋多想了幾分。';
+let SET=JSON.parse(JSON.stringify(DEFAULT_SET)), PARTS=[], LIFT_GOAL=3, GOAL=6;
+function applySettings(){
+  PARTS=LIFT_SLOTS.filter(x=>SET.parts[x.k]?.on).map(x=>({k:x.k,n:(SET.parts[x.k].name||x.def).trim()||x.def,sub:'每組留 2–3 下就收',fruit:x.fruit}));
+  LIFT_GOAL=PARTS.length;
+  if(SET.cycle)PARTS.push({k:'period',n:'經期',sub:'輕重量，想練哪裡就練哪裡',fruit:'peach'});
+  GOAL=Math.max(1,LIFT_GOAL+SET.cardio);
+}
+applySettings();
+/* fruits drawn in a 40×40 box centred on 0,0 */
+/* ripe fruit are Noto Emoji images; unripe ones are the same fruit, faded (still growing) */
+const NOTO={grape:'grapes',berry:'strawberry',melon:'watermelon',peach:'peach',banana:'banana',cherry:'cherries',
+  blueberry:'blueberries',apple:'apple',pineapple:'pineapple',honeydew:'melon',
+  'grape-g':'grapes','berry-w':'strawberry','melon-g':'watermelon','peach-g':'peach'};
+function fruit(t){
+  if(NOTO[t]) return `<image href="icons/fruit/${NOTO[t]}.png" x="-18" y="-18" width="36" height="36"${/-[gw]$/.test(t)?' opacity=".38"':''}/>`;
+  if(t==='grape-g') return `<path d="M0 -13 Q1 -18 4 -20" stroke="#7A5230" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="7" cy="-16" rx="6" ry="3" fill="#5DBB63" transform="rotate(-20 7 -16)"/>
+    <g fill="#C3E59A" stroke="#86B85E" stroke-width="1.2">${[[-8,-7],[0,-8],[8,-7],[-4,1],[4,1],[0,9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.6"/>`).join('')}</g>`;
+  if(t==='berry-w') return `<path d="M0 17 C-15 7 -17 -7 -9 -10 C-4 -12 4 -12 9 -10 C17 -7 15 7 0 17Z" fill="#E6F3D2" stroke="#A9CF8A" stroke-width="1.2"/>
+    <g fill="#C9B86A">${[[-7,-3],[0,-4],[7,-3],[-4,4],[4,4],[0,10]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1" ry="1.5"/>`).join('')}</g>
+    <path d="M-9 -11 L-3 -10 L0 -16 L3 -10 L9 -11 L4 -7 L0 -9 L-4 -7Z" fill="#4CAF50" stroke="#388E3C" stroke-width="1" stroke-linejoin="round"/>`;
+  if(t==='melon-g') return `<ellipse cx="0" cy="3" rx="12" ry="10" fill="#A8D97A" stroke="#5E9E3E" stroke-width="1.4"/>
+    <g stroke="#5E9E3E" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M-6 -6 Q-9 3 -6 12"/><path d="M0 -7 Q-1 3 0 13"/><path d="M6 -6 Q9 3 6 12"/></g><path d="M0 -7 Q2 -11 5 -12" stroke="#7A5230" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  if(t==='peach-g') return `<path d="M0 -11 Q1 -16 3 -18" stroke="#7A5230" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="8" cy="-15" rx="6.5" ry="3" fill="#5DBB63" transform="rotate(-25 8 -15)"/>
+    <path d="M0 -11 C-15 -15 -19 3 -10 12 C-5 17 5 17 10 12 C19 3 15 -15 0 -11Z" fill="#D3EAA8" stroke="#96C26B" stroke-width="1.3"/><path d="M0 -10 Q-5 2 0 15" stroke="#96C26B" stroke-width="1.3" fill="none" opacity=".7"/>`;
+  if(t==='bud') return `<path d="M0 -7 Q1 -12 3 -13" stroke="#7A5230" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="6" cy="-11" rx="5" ry="2.4" fill="#8CCB7A" transform="rotate(-20 6 -11)"/>
+    <circle cx="0" cy="2" r="8" fill="#C9E8B4" stroke="#86BF72" stroke-width="1.4"/><circle cx="-3" cy="-1" r="2" fill="#fff" opacity=".6"/>`;
+  if(t==='plus') return `<circle r="11" fill="none" stroke="#A39DC0" stroke-width="2" stroke-dasharray="4 3"/><path d="M-5 0 H5 M0 -5 V5" stroke="#A39DC0" stroke-width="2.4" stroke-linecap="round"/>`;
+  if(t==='cherry') return `<path d="M-6 4 Q-3 -8 3 -15 M6 2 Q4 -8 3 -15" stroke="#4E8A3A" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="9" cy="-14" rx="6" ry="3" fill="#6CC66F" transform="rotate(-20 9 -14)"/>
+    <circle cx="-6" cy="7" r="7" fill="#E8304A" stroke="#B51F36" stroke-width="1.3"/><circle cx="7" cy="5" r="7" fill="#E8304A" stroke="#B51F36" stroke-width="1.3"/>
+    <circle cx="-8.5" cy="4.5" r="2" fill="#fff" opacity=".6"/><circle cx="4.5" cy="2.5" r="2" fill="#fff" opacity=".6"/>`;
+  if(t==='peach') return `<path d="M0 -11 Q1 -16 3 -18" stroke="#7A5230" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="8" cy="-15" rx="6.5" ry="3" fill="#5DBB63" transform="rotate(-25 8 -15)"/>
+    <path d="M0 -11 C-15 -15 -19 3 -10 12 C-5 17 5 17 10 12 C19 3 15 -15 0 -11Z" fill="#FFB08A" stroke="#E58460" stroke-width="1.3"/>
+    <path d="M0 -10 Q-5 2 0 15" stroke="#E58460" stroke-width="1.3" fill="none" opacity=".7"/><ellipse cx="-7" cy="1" rx="5" ry="7" fill="#FF7F96" opacity=".35"/>`;
+  if(t==='grape') return `<path d="M0 -13 Q1 -18 4 -20" stroke="#7A5230" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="7" cy="-16" rx="6" ry="3" fill="#5DBB63" transform="rotate(-20 7 -16)"/>
+    <g fill="#9461E0" stroke="#6C3FB8" stroke-width="1.2">${[[-8,-7],[0,-8],[8,-7],[-4,1],[4,1],[0,9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.6"/>`).join('')}</g>
+    <g fill="#fff" opacity=".55">${[[-9,-9],[-1,-10],[7,-9],[-5,-1],[3,-1],[-1,7]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4"/>`).join('')}</g>`;
+  if(t==='berry') return `<path d="M0 17 C-15 7 -17 -7 -9 -10 C-4 -12 4 -12 9 -10 C17 -7 15 7 0 17Z" fill="#EF4E5B" stroke="#C7323F" stroke-width="1.2"/>
+    <g fill="#FFE08A">${[[-7,-3],[0,-4],[7,-3],[-4,4],[4,4],[0,10]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.1" ry="1.6"/>`).join('')}</g>
+    <path d="M-9 -11 L-3 -10 L0 -16 L3 -10 L9 -11 L4 -7 L0 -9 L-4 -7Z" fill="#4CAF50" stroke="#388E3C" stroke-width="1" stroke-linejoin="round"/>`;
+  if(t==='melon') return `<path d="M-17 -6 A17 17 0 0 0 17 -6Z" fill="#3DAA5C"/><path d="M-14 -6 A14 14 0 0 0 14 -6Z" fill="#F4F8E8"/><path d="M-12 -6 A12 12 0 0 0 12 -6Z" fill="#F0505F"/>
+    <g fill="#2A2540">${[[-6,-1],[0,3],[6,-1]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.2" ry="1.9"/>`).join('')}</g>`;
+  return `<path d="M-16 -8 C-11 10 11 13 17 -5 C11 4 -6 4 -16 -8Z" fill="#F7D046" stroke="#D9A520" stroke-width="1.4" stroke-linejoin="round"/><path d="M-16 -8 l-2 -3" stroke="#7A5230" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="-5" r="1.4" fill="#7A5230"/>`;
+}
+const icon=(t,label)=>`<svg viewBox="-20 -20 40 40" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${fruit(t)}</svg>`;
+const $=s=>document.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x}
+const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+const todayMD=()=>md(new Date());
+const parseKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+
+let menus=null, wk=keyOf(monday(new Date())), week=null, mtab='back', mdraft=null, lastCount=-1;
+
+/* storage: this device's browser */
+const local={get(k){try{return JSON.parse(__ls.getItem(k))}catch(e){return null}},set(k,v){try{__ls.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* weights are always stored in kg (the `kg` field); lb is only a display/input unit */
+let unit=local.get('unit')==='lb'?'lb':'kg';
+const LB=2.20462;
+const toU=v=>{const n=parseFloat(v);if(!Number.isFinite(n))return String(v??'');return unit==='lb'?String(Math.round(n*LB*10)/10):/\.\d{3,}/.test(String(v))?String(Math.round(n*10)/10):String(v)};
+const fromU=v=>{const n=parseFloat(v);return unit==='lb'&&Number.isFinite(n)?String(Math.round(n/LB*1000)/1000):v};
+
+/* planAt／departAt are ISO times: when she decided to go, and when she actually left */
+function blankLift(p){return{done:false,date:'',pre:null,post:null,planAt:null,departAt:null,warm:false,cool:false,items:[]}}
+const blankClimb=()=>({done:false,date:'',pre:null,post:null,planAt:null,departAt:null,warm:false,main:false,cool:false,km:'',min:''});
+function blankWeek(){const lifts={};PARTS.forEach(p=>lifts[p.k]=blankLift());return{lifts,climbs:Array.from({length:SET.cardio},blankClimb),extras:[]}}
+/* menu rows are uniform {name,sets:n,reps,kg} (older ones kept sets as text like "4組" in `detail`) */
+function normItem(m){const sets=Number.isFinite(m.sets)?m.sets:(parseInt(m.detail)||3);return{name:m.name||'',sets,reps:m.reps??'',kg:m.kg??''}}
+/* a session's exercise holds one row per set: {name, sets:[{reps,kg,ok}]} */
+function expand(m,ok=false){const d=normItem(m);return{name:d.name,sets:Array.from({length:d.sets},()=>({reps:String(d.reps),kg:String(d.kg),ok}))}}
+function normExercise(it){if(Array.isArray(it.sets))return{name:it.name||'',sets:it.sets.map(x=>({reps:String(x.reps??''),kg:String(x.kg??''),ok:!!x.ok}))};return expand(it,!!it.ok)}
+/* the most recent earlier week where she did this exercise (same day first, then any day) */
+function lastSets(part,name){
+  if(!name) return null;
+  const keys=Object.keys(allWeeks).filter(k=>k<wk).sort().reverse();
+  for(const k of keys){const L=allWeeks[k]?.lifts||{};
+    for(const pk of [part,...Object.keys(L).filter(x=>x!==part)]){
+      const it=(L[pk]?.items||[]).find(e=>e&&e.name===name);
+      if(it){const sets=normExercise(it).sets;if(sets.some(x=>x.reps||x.kg))return sets.map(x=>({reps:x.reps,kg:x.kg,ok:false}))}}}
+  return null;
+}
+function itemsFromMenu(p,old){const prev={};(old||[]).forEach(i=>prev[i.name]=i);
+  return (menus?.[p]||[]).map(m=>{if(prev[m.name])return prev[m.name];const e=expand(m),ls=lastSets(p,e.name);if(ls)e.sets=ls;return e})}
+const exDone=it=>it.sets.length>0&&it.sets.every(x=>x.ok);
+/* where each fruit actually grows */
+const GARDEN={back:{n:'葡萄架',bud:'grape-g'},chest:{n:'草莓田',bud:'berry-w'},legs:{n:'西瓜田',bud:'melon-g'},period:{n:'桃樹',bud:'peach-g'}};
+function normalize(w){
+  const b=blankWeek(); w=w?clone(w):b;
+  w.lifts=w.lifts||b.lifts; PARTS.forEach(p=>{const l=Object.assign(blankLift(),w.lifts[p.k]||{});l.items=l.items.map(normExercise);w.lifts[p.k]=l});
+  w.extras=Array.isArray(w.extras)?w.extras:[];
+  /* fit the cardio slots to the goal, but never drop a session she already logged */
+  let c=(Array.isArray(w.climbs)?w.climbs:[]).map(x=>Object.assign(blankClimb(),x));
+  while(c.length<SET.cardio)c.push(blankClimb());
+  while(c.length>SET.cardio&&!c[c.length-1].done&&!c[c.length-1].planAt)c.pop();
+  w.climbs=c; return w;
+}
+function fillEmptyLifts(){PARTS.forEach(p=>{const l=week.lifts[p.k];if(!l.done&&l.items.length===0)l.items=itemsFromMenu(p.k)})}
+
+/* save queue: one write at a time, coalesced */
+let saving=false, dirty=false, timer=null;
+function queueSave(){dirty=true;clearTimeout(timer);timer=setTimeout(flush,500)}
+async function flush(){
+  clearTimeout(timer); if(saving||!dirty) return;
+  saving=true; dirty=false; const key=wk, data=clone(week);
+  local.set('week:'+key,data); allWeeks[key]=data;
+  saving=false; if(dirty) flush();
+}
+
+function loadWeek(){
+  week=normalize(local.get('week:'+wk)); fillEmptyLifts(); render();
+}
+
+let pendingRender=false;
+let sel=null;   // {i,j}: the picked fruit (j=-1 means the branch itself)
+const WC={warm:['暖身','5–10 分鐘動態伸展＋輕重量'],cool:['收操','伸展 5–10 分鐘，放鬆練到的部位']};
+document.addEventListener('focusout',()=>{if(pendingRender){pendingRender=false;setTimeout(render,0)}});
+
+/* ---------- cycle (四季分法) ---------- */
+let cycle={periods:[]};
+const SEASONS={
+  winter:{n:'冬',e:'❄️',ph:'月經期',tip:'降低重量、不排高強度。今天可以選🍑經期日，練輕的就好；想休息就休息，多喝溫水。'},
+  spring:{n:'春',e:'🌱',ph:'濾泡期',tip:'精力回升，適合試新動作或稍微加一點重量。'},
+  summer:{n:'夏',e:'☀️',ph:'排卵期',tip:'精力最高峰。狀態好、想挑戰重量，就是這幾天。'},
+  autumn:{n:'秋',e:'🍂',ph:'黃體期',tip:'精力開始下降，維持重量就好。情緒起伏是荷爾蒙的關係，不是你的問題。'}};
+const DAY=864e5, dayDiff=(a,b)=>Math.round((parseKey(keyOf(a))-parseKey(keyOf(b)))/DAY);
+function cycleStats(){
+  const ps=cycle.periods.filter(x=>x.start).sort((a,b)=>a.start<b.start?-1:1);
+  const gaps=[];for(let i=1;i<ps.length;i++)gaps.push(dayDiff(parseKey(ps[i].start),parseKey(ps[i-1].start)));
+  const g=gaps.slice(-3).filter(x=>x>=21&&x<=40);
+  const lens=ps.filter(x=>x.end).map(x=>dayDiff(parseKey(x.end),parseKey(x.start))+1).filter(x=>x>=2&&x<=10).slice(-3);
+  return{ps,len:g.length?Math.round(g.reduce((a,b)=>a+b)/g.length):28,plen:lens.length?Math.round(lens.reduce((a,b)=>a+b)/lens.length):5};
+}
+function phaseOn(d){
+  if(!SET.cycle) return null;
+  const {ps,len,plen}=cycleStats(); const k=keyOf(d);
+  const cur=[...ps].reverse().find(x=>x.start<=k); if(!cur) return null;
+  const day=dayDiff(d,parseKey(cur.start))+1;
+  if(day>len+20) return null;
+  /* no end date yet: treat it as ongoing for a few days past the usual length, then assume the usual length */
+  const open=!cur.end&&dayDiff(new Date(),parseKey(cur.start))+1<=plen+3;
+  const inPeriod=cur.end?k<=cur.end:(open?k<=keyOf(new Date()):day<=plen);
+  const ov=len-14; let season;
+  if(inPeriod) season='winter'; else if(day<ov-1) season='spring'; else if(day<=ov+1) season='summer'; else season='autumn';
+  return{season,day,len,open:open&&inPeriod,late:season==='autumn'&&day>len,next:(()=>{const n=parseKey(cur.start);n.setDate(n.getDate()+len);return n})()};
+}
+function saveCycle(){cycle.periods.sort((a,b)=>a.start<b.start?-1:1);local.set('cycle',cycle)}
+function renderCycle(){
+  $('#cycle').hidden=!SET.cycle; if(!SET.cycle) return;
+  const today=new Date(), ph=phaseOn(today), S=ph&&SEASONS[ph.season];
+  const head=S?`<div class="cycle-top"><span class="season s-${ph.season}">${S.e} ${S.n}・${S.ph}</span>
+      <span class="cycle-sub">${ph.season==='winter'?`經期第 ${ph.day} 天`:`週期第 ${ph.day} 天 · 預計下次 ${md(ph.next)}`}</span></div>
+      <p>${ph.late?'比預計晚了幾天，月經來了的話記得按下面的按鈕。':S.tip}</p>`
+    :`<div class="cycle-top"><span class="season">週期</span><span class="cycle-sub">還沒有紀錄</span></div>
+      <p>月經來的那天按下面的按鈕，app 會幫你推算現在是春、夏、秋還是冬。</p>`;
+  const btn=ph&&ph.open?`<button class="cbtn" data-act="pend">月經今天結束了</button>`:`<button class="cbtn main" data-act="pstart">月經今天來了</button>`;
+  const rows=[...cycle.periods].map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="prow">
+      <label>開始<input type="date" id="ps-${i}" data-pi="${i}" data-pf="start" value="${x.start||''}"></label>
+      <label>結束<input type="date" id="pe-${i}" data-pi="${i}" data-pf="end" value="${x.end||''}"></label>
+      <button data-act="pdel" data-i="${i}" aria-label="刪除這筆月經紀錄">✕</button></div>`).join('');
+  $('#cycle').innerHTML=`${head}${btn}<details id="pdet"${pdetOpen?' open':''}><summary>編輯月經紀錄（${cycle.periods.length} 筆）</summary>${rows}
+    <button class="cbtn" style="width:100%;margin-top:8px" data-act="padd">＋ 補一筆過去的紀錄</button></details>`;
+}
+let pdetOpen=false;
+document.addEventListener('toggle',e=>{if(e.target.id==='pdet')pdetOpen=e.target.open},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.pi==null)return;const x=cycle.periods[+t.dataset.pi];if(!x)return;
+  x[t.dataset.pf]=t.value||(t.dataset.pf==='end'?null:x.start);saveCycle();render()});
+
+/* ---------- render ---------- */
+/* a week holds 3 lift fruits; a 經期 session can stand in for any of them */
+const liftsDone=w=>PARTS.filter(p=>w.lifts[p.k].done);
+/* each extra session stands in for one missing session */
+const weekTotal=w=>Math.min(GOAL,Math.min(LIFT_GOAL,liftsDone(w).length)+w.climbs.filter(c=>c.done).length+(w.extras||[]).length);
+function count(){if(!week)return 0;return weekTotal(week)}
+const WINTER_MSG=['冬天來了，好好休息也是訓練的一部分','冬天還有去，這顆很珍貴','有去就很棒，記得多喝溫水','練輕一點也算數，累了就回家','身體在辛苦的時候你還在動，很了不起','差一點點，但休息比裝滿籃子重要','冬天也裝滿了，記得好好犒賞自己'];
+function message(n){
+  const ph=wk===keyOf(monday(new Date()))?phaseOn(new Date()):null;
+  /* seven stages from empty to full, scaled to her own goal */
+  const i=n<=0?0:n>=GOAL?6:Math.min(5,1+Math.floor((n-1)*5/Math.max(1,GOAL-1)));
+  if(ph&&ph.season==='winter') return WINTER_MSG[i];
+  return ['新的一週，籃子空空的，去摘水果吧','第一顆水果！有去就贏一半','籃子開始有重量了','照這個節奏就好','今天也可以只是去動一動','只差一點點就裝滿了','整籃裝滿，豐收的一週！'][i];
+}
+function renderHero(){
+  const s=week?week:blankWeek();
+  /* lay the week's goal out as two rows inside the basket */
+  const nb=Math.ceil(GOAL/2), nf=GOAL-nb, row=(m,y,x0,x1)=>Array.from({length:m},(_,i)=>({x:m===1?(x0+x1)/2:x0+(x1-x0)*i/(m-1),y:y+(m>1?Math.abs(i-(m-1)/2)*2:0)}));
+  const slots=[...row(nb,60,GOAL>6?58:72,GOAL>6?182:168),...row(nf,88,GOAL>6?72:86,GOAL>6?168:158)], sc=GOAL>6?1:1.2;
+  const placed=[...liftsDone(s).slice(0,LIFT_GOAL).map(p=>({t:p.fruit,s:'lift:'+p.k,n:p.n+'日'})),
+    ...s.climbs.map((c,i)=>c.done?{t:cardioFruit(c),s:'climb:'+i,n:`第 ${i+1} 次${CN()}`}:null).filter(Boolean),
+    ...(s.extras||[]).map(x=>({t:'cherry',s:'extra',n:x.type}))].slice(0,GOAL).map((f,i)=>({...f,...slots[i]}));
+  /* hold the celebration while a sheet covers the basket; it plays once the sheet closes */
+  const grew=!sheet&&lastCount>=0&&count()>lastCount;
+  $('#spots').innerHTML=placed.map((f,i)=>`<g transform="translate(${f.x} ${f.y}) scale(${sc})" data-act="tile" data-s="${f.s}" role="button" tabindex="0" aria-label="${f.n}，點一下修改"><g class="${grew&&i===placed.length-1?'dropin':''}"><circle r="17" fill="transparent"/>${fruit(f.t)}</g></g>`).join('');
+  /* unpicked fruit float above the basket; tap one to start it */
+  const SLOTS=[[12,18],[37,12],[63,12],[88,18],[25,41],[75,41]];
+  const gh=[];
+  liftOrder().forEach(p=>{const l=s.lifts[p.k];if(!l.done){const [c,t]=status(l);gh.push({s:'lift:'+p.k,f:p.fruit,n:p.n,c,t,src:l})}});
+  const cd=s.climbs.filter(c=>c.done).length, going=s.climbs.find(c=>!c.done&&(c.planAt||c.departAt));
+  if(cd<SET.cardio) gh.push({s:'climb',f:'banana',n:CN(),c:going?'going':'',t:going?status(going)[1]:`${cd}/${SET.cardio}`,src:going});
+  gh.push({s:'extra',f:'cherry',n:'額外',c:'',t:''});
+  /* planned but not left yet: the fruit gets drowsier the longer she waits; left: it runs */
+  gh.forEach(g=>{const x=g.src;if(!x||x.done)return;
+    if(x.departAt){g.c+=' run';return}
+    if(x.planAt){const m=mins(x.planAt,new Date().toISOString());if(m>=60){g.c+=' snore';g.z='Zz';g.t=`拖 ${Math.floor(m/60)} 小時`}else if(m>=30){g.c+=' sleepy';g.z='z';g.t=`拖 ${m} 分`}}});
+  $('#ghosts').innerHTML=gh.slice(0,6).map((g,i)=>`<button class="seed ${g.c}" style="left:${SLOTS[i][0]}%;top:${SLOTS[i][1]}%" data-act="tile" data-s="${g.s}" aria-label="開始${g.n}${g.t?'，'+g.t:''}">
+    <span class="gb">${icon(g.f)}${g.z?`<span class="zz2">${g.z}</span>`:''}</span><small>${g.n}${g.t?' · '+g.t:''}</small></button>`).join('');
+  renderSky();
+  $('#todayTitle').textContent=isThisWeek()?'今天要去摘哪一個？':'這週的籃子';
+  $('#todaySub').textContent=placed.length?'籃子裡的點了可以修改':'點半透明的水果開始';
+  const n=count(); $('#score').innerHTML=`${n}<small> / ${GOAL}</small>`; $('#bubble').textContent=message(n);
+  /* the fuller the basket, the lower it sits */
+  $('#gecko').style.translate=`0 ${(Math.min(1,n/GOAL)*8).toFixed(1)}px`;
+  const hr=new Date().getHours();
+  if(isThisWeek()&&(hr>=23||hr<5)&&n<GOAL)$('#todaySub').innerHTML='<button class="linkish" data-act="deck">這麼晚了還想運動？先問問小卡</button>';
+  if(grew){const g=$('#gecko'), kind=placed[placed.length-1]?.t||'grape', full=n>=GOAL&&lastCount<GOAL;
+    /* bring the basket into view first if she had scrolled away */
+    const r=g.getBoundingClientRect(), off=r.bottom<0||r.top>innerHeight-80, wait=off?450:0;
+    if(off)g.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'center'});
+    setTimeout(()=>{g.classList.remove('wiggle');void g.offsetWidth;g.classList.add('wiggle');
+      g.querySelectorAll('.dropin').forEach(x=>{x.classList.remove('dropin');void x.getBBox();x.classList.add('dropin')});
+      if(full)setTimeout(()=>{rain(['grape','berry','melon','peach','banana','cherry'],30);play('full');toast('整籃裝滿了！這週辛苦了')},350);
+      else setTimeout(()=>{const [cx,cy]=centerOf(g);burst(cx,cy-20,[kind,'#FFD54A','#7FD39A'],10,120);play('stamp');
+        if(comboNext){comboNext=false;setTimeout(()=>{burst(cx,cy-40,[kind,'grape','banana','#FFD54A'],16,170);toast('Combo！今天雙倍收成');if(soundOn)[784,988,1175].forEach((f,i)=>tone(f,i*.07,.2,'square',.05))},380)}},300)},wait)}
+  if(!sheet)lastCount=n;
+}
+/* morning sun, daytime sun, sunset, or moon and stars, depending on the clock */
+function renderSky(){
+  const h=new Date().getHours(), t=h>=5&&h<10?'morning':h<16&&h>=10?'day':h>=16&&h<19?'dusk':'night';
+  $('#orchard').dataset.time=t;
+  $('#sky').innerHTML=`<span class="skyicon">${{morning:'🌤️',day:'☀️',dusk:'🌇',night:'🌙'}[t]}</span>`+(t==='night'?
+    [[8,4,0],[20,14,.8],[70,6,1.5],[84,22,.4]].map(([x,y,d])=>`<span class="star" style="left:${x}%;top:${y}%;animation-delay:${d}s">✨</span>`).join(''):'');
+}
+let comboNext=false;
+/* a second session on the same day earns a combo */
+function sameDayCount(m){const w=week;if(!w||!m)return 0;
+  return PARTS.filter(p=>w.lifts[p.k]?.done&&w.lifts[p.k].date===m).length+w.climbs.filter(c=>c.done&&c.date===m).length+(w.extras||[]).filter(x=>x.date===m).length}
+setInterval(()=>{if(view==='week'&&!sheet&&document.visibilityState==='visible'&&week)renderHero()},60000);
+function renderNav(){
+  const m=parseKey(wk), e=new Date(m); e.setDate(m.getDate()+6);
+  $('#range').textContent=`${md(m)} – ${md(e)}`;
+  const cur=keyOf(monday(new Date())), t=$('#tag');
+  t.textContent= wk===cur?'本週':(wk<cur?'過去的週':'未來的週'); t.className='tag'+(wk===cur?' now':'');
+}
+function stepper(f,label,val){
+  return `<div class="step"><label>${label}</label><div class="row">
+    <button class="pm" data-act="pain" data-f="${f}" data-d="-1" aria-label="${label}減一">−</button>
+    <output>${val==null?'–':val}</output>
+    <button class="pm" data-act="pain" data-f="${f}" data-d="1" aria-label="${label}加一">＋</button></div></div>`;
+}
+const hm=iso=>{const d=new Date(iso);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const mins=(a,b)=>Math.max(0,Math.round((new Date(b)-new Date(a))/60000));
+const dur=m=>m>=60?`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分`:''}`:`${m} 分鐘`;
+const isThisWeek=()=>wk===keyOf(monday(new Date()));
+/* a session's day must fall inside the week on screen and not in the future */
+const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+function dayBounds(){const lo=wk,hi=[addDays(wk,6),keyOf(new Date())].sort()[0];return{lo,hi:hi<lo?lo:hi}}
+function defaultDay(){const {lo,hi}=dayBounds(),t=keyOf(new Date());return t>=lo&&t<=hi?t:hi}
+function keyOfMD(m){for(let i=0;i<7;i++){const k=addDays(wk,i);if(md(parseKey(k))===m)return k}return null}
+let pickDay=null;
+function datePicker(cur){
+  const {lo,hi}=dayBounds(), t=keyOf(new Date()), y=addDays(t,-1), inW=k=>k>=lo&&k<=hi;
+  const chip=(k,n)=>inW(k)?`<button data-act="dchip" data-k="${k}" aria-pressed="${cur===k}">${n}</button>`:'';
+  return `<div class="dpick"><span>算在哪天</span>${chip(t,'今天')}${chip(y,'昨天')}
+    <input type="date" id="dpick" aria-label="選日期" min="${lo}" max="${hi}" value="${cur}" class="${cur!==t&&cur!==y?'on':''}"></div>`;
+}
+function setDay(k){const {lo,hi}=dayBounds();if(!k||k<lo||k>hi){toast('只能選這一週、而且不晚於今天的日期');renderSheet();return}
+  const s=cur();if(s&&s.done){s.date=md(parseKey(k));render();queueSave()}else{pickDay=k;renderSheet()}}
+document.addEventListener('change',e=>{if(e.target.id==='dpick')setDay(e.target.value)});
+
+function liftOrder(){const ph=isThisWeek()?phaseOn(new Date()):null;return ph&&ph.season==='winter'?[...PARTS.filter(p=>p.k==='period'),...PARTS.filter(p=>p.k!=='period')]:PARTS}
+function status(s){return s.done?['done','✓ '+s.date]:s.departAt?['going','出門中']:s.planAt?['going','打算去']:['','']}
+
+/* ---------- weekly goal: first-run setup and later edits ---------- */
+const TEMPLATE_MENUS={back:[{name:'滑輪下拉',sets:3,reps:'10',kg:''},{name:'坐姿划船',sets:3,reps:'10',kg:''},{name:'面拉',sets:3,reps:'12',kg:''}],
+  chest:[{name:'胸推',sets:3,reps:'10',kg:''},{name:'上斜啞鈴臥推',sets:3,reps:'10',kg:''},{name:'蝴蝶機夾胸',sets:3,reps:'12',kg:''}],
+  legs:[{name:'深蹲',sets:3,reps:'8',kg:''},{name:'羅馬尼亞硬舉',sets:3,reps:'10',kg:''},{name:'腿推',sets:3,reps:'10',kg:''}],
+  period:[{name:'腿推（輕重量）',sets:2,reps:'12',kg:''},{name:'滑輪下拉（輕重量）',sets:2,reps:'12',kg:''},{name:'伸展／瑜珈',sets:1,reps:'',kg:''}]};
+let sdraft=null;
+function goalBody(){
+  const d=sdraft, lifts=LIFT_SLOTS.filter(x=>d.parts[x.k].on).length, total=lifts+d.cardio;
+  return `<section class="stage"><h4>重訓部位<span class="tip" style="margin-left:auto">可以改名，例如「上半身」</span></h4>
+    ${LIFT_SLOTS.map(x=>`<div class="goalrow">${icon(x.fruit)}<input id="sn-${x.k}" data-sname="${x.k}" value="${esc(d.parts[x.k].name)}" aria-label="${x.def}的名稱" placeholder="${x.def}">
+      <button class="sw" role="switch" aria-checked="${d.parts[x.k].on}" data-act="stog" data-k="${x.k}" aria-label="每週練${esc(d.parts[x.k].name||x.def)}"></button></div>`).join('')}</section>
+    <section class="stage"><h4>有氧<span class="tip" style="margin-left:auto">可以改名，例如「跑步」</span></h4><div class="goalrow">${icon('banana')}<input id="cn" data-cname value="${esc(d.cardioName||'有氧')}" aria-label="有氧的名稱" placeholder="有氧"><span></span></div>
+      <div class="goalrow"><span></span><div><b>每週幾次</b><small>跑步、爬坡、飛輪、快走都算</small></div>
+      <div class="cnt"><button data-act="scardio" data-d="-1" aria-label="少一次">−</button><output>${d.cardio}</output><button data-act="scardio" data-d="1" aria-label="多一次">＋</button></div></div></section>
+    <section class="stage"><h4>其他</h4><div class="goalrow">${icon('peach')}<div><b>月經週期</b><small>記錄月經，自動推算四季；經期可以選🍑練輕的</small></div>
+      <button class="sw" role="switch" aria-checked="${d.cycle}" data-act="stog" data-k="cycle" aria-label="月經週期功能"></button></div>
+      <div class="goalrow">${icon('berry')}<div><b>出門前後痛苦紀錄</b><small>${PAIN_WHY}</small></div>
+      <button class="sw" role="switch" aria-checked="${d.pain}" data-act="stog" data-k="pain" aria-label="出門前後痛苦紀錄"></button></div></section>
+    <p class="goalsum">每週目標 <b>${total}</b> 次<br><small class="tip">重訓 ${lifts} 次＋有氧 ${d.cardio} 次；額外運動也能抵</small></p>`;
+}
+function renderSetup(){
+  const step=sheet.step, dots=`<div class="steps" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
+  let body;
+  if(step===1) body=`${dots}<section class="stage"><h4>歡迎來到水果籃</h4><ul class="intro">
+      <li>${icon('grape')}<span>每週練幾次，籃子就有幾個位置。<b>練完一次，就摘一顆水果放進去。</b></span></li>
+      <li>${icon('berry')}<span>點籃子上方半透明的水果，就開始記錄那次運動。</span></li>
+      <li>${icon('banana')}<span>出門前先按「今天打算去」，app 會算出你拖了多久，也可以記下預估和實際有多累。</span></li>
+      <li>${icon('cherry')}<span>臨時去爬山、游泳也能記，放一顆櫻桃。</span></li></ul></section>
+    <button class="stamp-btn" data-act="snext">下一步：訂每週目標</button>`;
+  else if(step===2) body=`${dots}${goalBody()}<button class="stamp-btn" data-act="snext">下一步</button>`;
+  else body=`${dots}<section class="stage"><h4>菜單要從哪裡開始？</h4><div class="pickone" role="radiogroup">
+      <button role="radio" aria-checked="${sdraft.menu==='template'}" data-act="smenu" data-v="template">用範本菜單<small>每個部位先放 3 個常見動作，之後再改成自己的</small></button>
+      <button role="radio" aria-checked="${sdraft.menu==='blank'}" data-act="smenu" data-v="blank">從空白開始<small>練的時候再一個一個加</small></button></div></section>
+    <p class="tip" style="text-align:center">之後都可以在「每週目標」和「編輯菜單」修改。</p>
+    <button class="stamp-btn" data-act="sdone">開始使用</button>`;
+  return body;
+}
+function saveGoal(firstRun){
+  const d=sdraft; LIFT_SLOTS.forEach(x=>{d.parts[x.k].name=(d.parts[x.k].name||'').trim()||x.def});
+  SET={parts:d.parts,cardio:d.cardio,cardioName:(d.cardioName||'').trim()||'有氧',cycle:d.cycle,pain:d.pain}; local.set('settings',SET); applySettings();
+  if(firstRun){menus=d.menu==='blank'?{back:[],chest:[],legs:[],period:[]}:JSON.parse(JSON.stringify(TEMPLATE_MENUS));local.set('menus',menus);mdraft=null;
+    week=normalize(null);fillEmptyLifts()}
+  else{week=normalize(week);fillEmptyLifts()}
+  closeSheet();lastCount=-1;render();queueSave();
+}
+
+/* ---------- the session sheet ---------- */
+let sheet=null;   // {t:'lift',k} | {t:'climb',i} | {t:'extra'}
+const CLIMB_STEPS=[['warm','暖身','慢走或輕鬆動 5 分鐘'],['cool','收操','慢走＋伸展練到的部位']];
+function cur(){if(!week||!sheet)return null;return sheet.t==='lift'?week.lifts[sheet.k]:sheet.t==='climb'?week.climbs[sheet.i]:null}
+function openSheet(s){sheet=s;delete sheet.diff;sel=null;pickDay=defaultDay();xdraft=s.t==='extra'?{type:'爬山',min:'',note:''}:null;
+  $('#sheet').hidden=false;document.documentElement.style.overflow='hidden';renderSheet();$('#sheetBody').scrollTop=0;setTimeout(()=>$('#sheetClose')?.focus(),60)}
+function closeSheet(){if(sheet&&sheet.t==='setup'&&!sheet.leaving)return;sheet=null;xdraft=null;$('#sheet').hidden=true;document.documentElement.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#deck').hidden){closeDeck();return}if(e.key==='Escape'&&sheet)closeSheet();
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('#gecko [role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+const chk=(on,attrs,title,sub)=>`<li class="item wc${on?' ok':''}"><div class="irow"><button class="check" ${attrs} aria-pressed="${on}" aria-label="完成${title}">${on?'✓':''}</button>
+  <div class="nm"><b>${title}</b><span>${sub}</span></div><span></span></div></li>`;
+const painPre=(s,label,why)=>SET.pain?stepper('pre',label,s.pre)+(why?`<p class="tip">${PAIN_WHY}</p>`:''):'';
+function stageGo(s){
+  let inner;
+  if(s.done){
+    const t=[];if(s.planAt)t.push(`${hm(s.planAt)} 打算去`);if(s.departAt)t.push(`${hm(s.departAt)} 出門`);
+    inner=`<p class="timeline">${t.length?t.join(' → '):'這次沒有記出門時間'}${s.planAt&&s.departAt?` · 拖了 <b>${dur(mins(s.planAt,s.departAt))}</b>`:''}</p>${painPre(s,'出門前預估痛苦')}`;
+  }else if(s.departAt){
+    inner=`<p class="timeline"><b>${hm(s.departAt)} 出門了</b>${s.planAt?` · 從打算到出門 ${dur(mins(s.planAt,s.departAt))}`:''}</p>${painPre(s,'出門前預估痛苦')}
+      <button class="ghost" data-act="undepart">按錯了，還沒出門</button>`;
+  }else if(s.planAt){
+    inner=`<p class="timeline"><b>${hm(s.planAt)} 打算去</b> · 到現在 ${dur(mins(s.planAt,new Date().toISOString()))}</p>${painPre(s,'想到要去，覺得會多痛苦？',true)}
+      <button class="go-btn" data-act="depart">出門了！</button><button class="ghost" data-act="unplan">今天先不去了</button>`;
+  }else{
+    inner=`<p class="timeline">決定要去的時候先按「今天打算去」，出門時再按一次，app 會算出拖了多久。</p>${painPre(s,'想到要去，覺得會多痛苦？',true)}
+      <div class="btnrow"><button class="ghost" data-act="plan">今天打算去</button><button class="go-btn" style="padding:10px;font-size:15px" data-act="depart">已經出門了</button></div>
+      <p class="tip">很抗拒的話：熱身完做第一個動作，就可以打卡。</p>`;
+  }
+  return `<section class="stage${!s.done&&!s.departAt?' cur':''}"><h4><i>1</i>出門前</h4>${inner}</section>`;
+}
+function stageDo(s){
+  let list;
+  if(sheet.t==='lift'){
+    const P=PARTS.find(p=>p.k===sheet.k);
+    const wc=(f)=>`<button class="wcbtn${s[f]?' ok':''}" data-act="wc" data-f="${f}" aria-pressed="${s[f]}"><span class="check">${s[f]?'✓':''}</span><span>${WC[f][0]}<br><small class="tip">${f==='warm'?'5–10 分鐘':'伸展放鬆'}</small></span></button>`;
+    const lbl=x=>x.reps||x.kg?`${x.reps||'?'}×${x.kg?toU(x.kg):'–'}`:'未填';
+    const branches=s.items.map((it,i)=>`<div class="branch">
+        <button class="bname${sel&&sel.i===i&&sel.j<0?' sel':''}" data-act="pick" data-i="${i}" data-j="-1">${esc(it.name)||'新動作'}<small>${it.sets.filter(x=>x.ok).length}/${it.sets.length} 組</small></button>
+        <div class="twig">${it.sets.map((x,j)=>`<button class="fr${x.ok?' ripe':''}${sel&&sel.i===i&&sel.j===j?' sel':''}" data-act="pick" data-i="${i}" data-j="${j}" aria-label="${esc(it.name)} 第 ${j+1} 組，${lbl(x)}${x.ok?'，完成':''}">${icon(x.ok?P.fruit:GARDEN[sheet.k].bud)}<small>${lbl(x)}</small></button>`).join('')}
+          <button class="fr plus" data-act="addset" data-i="${i}" aria-label="${esc(it.name)} 加一組">${icon('plus')}<small>加一組</small></button></div>
+      </div>`).join('');
+    let ed='';
+    if(sel&&s.items[sel.i]){
+      const it=s.items[sel.i];
+      if(sel.j>=0&&it.sets[sel.j]){const x=it.sets[sel.j],id=`${sel.i}-${sel.j}`;
+        ed=`<div class="setedit"><h5>${esc(it.name)||'新動作'} · 第 ${sel.j+1} 組<button class="xbtn" style="width:28px;height:28px;font-size:12px" data-act="unpick" aria-label="收起">✕</button></h5>
+          <div class="two"><div class="fld"><label for="sr-${id}">次數</label><input id="sr-${id}" data-set="reps" value="${esc(x.reps)}" inputmode="numeric" placeholder="10"></div>
+          <div class="fld"><label for="sk-${id}">重量 (${unit})</label><input id="sk-${id}" data-set="kg" value="${esc(x.kg?toU(x.kg):'')}" inputmode="decimal" placeholder="${unit==='lb'?'90':'40'}"></div></div>
+          <button class="ripe-btn${x.ok?' undo':''}" data-act="ripe">${x.ok?'改回還沒做':'這組完成，採下來！'}</button>
+          <div class="acts"><button data-act="copyset">⧉ 複製成下一組</button><button class="danger" data-act="delset">刪掉這組</button></div></div>`;
+      }else{const id=`${sel.i}`;
+        ed=`<div class="setedit"><h5>這個動作<button class="xbtn" style="width:28px;height:28px;font-size:12px" data-act="unpick" aria-label="收起">✕</button></h5>
+          <div class="fld"><label for="en-${id}">動作名稱</label><input id="en-${id}" data-ex="name" value="${esc(it.name)}" placeholder="例：硬舉"></div>
+          <div class="acts"><button data-act="ripeall">全部組數一起採收</button><button class="danger" data-act="idel">這次不做這個動作</button></div></div>`;}
+    }
+    const all=s.items.flatMap(it=>it.sets), done=all.filter(x=>x.ok);
+    const vol=done.reduce((a,x)=>a+(parseFloat(x.reps)||0)*(parseFloat(x.kg)||0),0);
+    list=`<div class="wcrow">${wc('warm')}${wc('cool')}</div>
+      ${s.items.length?`<div class="tree g-${sheet.k}">${branches}<span class="soil"></span></div>`:`<p class="empty">還沒有${P.n}日菜單，可以在下面種一株新的</p>`}
+      ${ed}
+      <div class="harvest"><span>採收 <b>${done.length}/${all.length}</b> 顆</span><span>總重量 <b>${Math.round(unit==='lb'?vol*LB:vol).toLocaleString()}</b> ${unit}</span></div>
+      <button class="addone" data-act="iadd">＋ 種一株新的（新動作）</button>`;
+  }else{
+    const km=num(s.km), mn=num(s.min), t=cardioTier(s), nx=TIERS[t+1];
+    const pace=km&&mn?(()=>{const p=mn/km,m=Math.floor(p),sec=Math.round((p-m)*60);return `${m}'${String(sec).padStart(2,'0')}" /公里`})():'';
+    const need=!nx?'已經是最大顆的哈密瓜了！':km?`再 ${(nx.km-km).toFixed(1)} 公里，就升級成${nx.n}！`:mn?`再 ${Math.ceil(nx.min-mn)} 分鐘，就升級成${nx.n}！`:'填距離或時間，看看今天能摘到哪一種';
+    const wc=f=>`<button class="wcbtn${s[f]?' ok':''}" data-act="wc" data-f="${f}" aria-pressed="${s[f]}"><span class="check">${s[f]?'✓':''}</span><span>${f==='warm'?'暖身':'收操'}<br><small class="tip">${f==='warm'?'慢走 5 分鐘':'慢走＋伸展'}</small></span></button>`;
+    list=`<div class="wcrow">${wc('warm')}${wc('cool')}</div>
+      <div class="two"><div class="fld"><label for="ckm">距離（公里）</label><input id="ckm" data-cardio="km" value="${esc(s.km)}" inputmode="decimal" placeholder="例：5"></div>
+      <div class="fld"><label for="cmin">時間（分鐘）</label><input id="cmin" data-cardio="min" value="${esc(s.min)}" inputmode="numeric" placeholder="例：30"></div></div>
+      <div class="ladder" id="ladder">${ladderHTML(s)}</div>
+      <p class="harvest" style="justify-content:center"><span id="ladderMsg">${need}</span>${pace?`<span id="pace">配速 <b>${pace}</b></span>`:'<span id="pace"></span>'}</p>`;
+  }
+  return `<section class="stage${s.departAt&&!s.done?' cur':''}"><h4><i>2</i>${sheet.t==='lift'?`今天的${GARDEN[sheet.k].n}<span class="tip" style="margin-left:auto">點果實改那一組</span>`:`今天的果實<span class="tip" style="margin-left:auto">越努力，水果越大</span>`}</h4>${list}</section>`;
+}
+function ladderHTML(s){const t=cardioTier(s);
+  return TIERS.map((x,i)=>`<div class="rung${i===t?' on':''}${i<t?' past':''}">${icon(x.f)}<small>${x.n}</small><small class="th">${i?`${x.km} 公里｜${x.min} 分`:'起步'}</small></div>`).join('<span class="step-arrow">›</span>')}
+function stageEnd(s){
+  const day=s.done?(keyOfMD(s.date)||pickDay):pickDay;
+  return `<section class="stage"><h4><i>3</i>練完</h4>${SET.pain?stepper('post','實際有多痛苦？',s.post):''}${datePicker(day)}
+    <button class="stamp-btn${s.done?' undo':(!s.departAt&&sheet.t!=='extra'?' quiet':'')}" data-act="done">${s.done?'取消打卡':'打卡！'}</button></section>`;
+}
+function renderSheet(){
+  if(!sheet||!week) return;
+  let ic,title,sub,body;
+  $('#sheetClose').hidden=sheet.t==='setup';
+  if(sheet.t==='setup'||sheet.t==='goal'){
+    $('#sheetIcon').innerHTML=icon('grape');$('#sheetTitle').innerHTML=sheet.t==='setup'?'開始之前<small>30 秒訂好你的每週目標</small>':'每週目標<small>改了之後，這週起就照新目標算</small>';
+    $('#sheetBody').innerHTML=sheet.t==='setup'?renderSetup():goalBody()+'<button class="stamp-btn" data-act="ssave">儲存</button>';return}
+  if(sheet.t==='extra'){
+    ic='cherry';title='額外運動';sub='每一筆抵一次，放一顆櫻桃';
+    const xs=week.extras, other=!XTYPES.slice(0,-1).includes(xdraft.type);
+    body=`${xs.length?`<section class="stage"><h4>這週記過的</h4><ul class="xlist">${xs.map((x,i)=>`<li class="xitem">${icon('cherry')}<div><b>${esc(x.type)}${x.min?` · ${esc(x.min)} 分鐘`:''}</b><span>${esc(x.date)}${x.note?' · '+esc(x.note):''}</span></div>
+        <button data-act="xdel" data-i="${i}" aria-label="刪除這筆額外運動">✕</button></li>`).join('')}</ul></section>`:''}
+      <section class="stage cur"><h4>記一筆</h4>
+      <div class="chips">${XTYPES.map(t=>`<button data-act="xtype" data-t="${t}" aria-pressed="${t==='其他'?other:xdraft.type===t}">${t}</button>`).join('')}</div>
+      ${other?`<div class="fld"><label for="xcustom">運動名稱</label><input id="xcustom" data-x="type" value="${esc(xdraft.type==='其他'?'':xdraft.type)}" placeholder="例：騎腳踏車"></div>`:''}
+      <div class="two"><div class="fld"><label for="xmin">分鐘</label><input id="xmin" data-x="min" value="${esc(xdraft.min)}" inputmode="numeric" placeholder="60"></div>
+      <div class="fld"><label for="xnote">一句話備註</label><input id="xnote" data-x="note" value="${esc(xdraft.note)}" placeholder="例：和朋友爬七星山"></div></div>
+      ${datePicker(pickDay)}
+      <button class="stamp-btn" data-act="xsave">記下來</button></section>`;
+  }else{
+    const s=cur();
+    if(sheet.t==='lift'){const P=PARTS.find(p=>p.k===sheet.k);ic=P.fruit;title=P.n+'日';sub=P.sub}
+    else{ic=cardioFruit(cur()||{});title=CN();sub='跑步、爬坡、飛輪、快走都可以'}
+    if(sheet.diff){const d=sheet.diff, row=(n,kind)=>`<li class="item wc${d.pick[n]?' ok':''}"><div class="irow"><button class="check" data-act="dpick" data-n="${esc(n)}" aria-pressed="${!!d.pick[n]}" aria-label="${kind}${esc(n)}">${d.pick[n]?'✓':''}</button>
+        <div class="nm"><b>${esc(n)}</b><span>${kind==='加進'?'這次新增的，加進固定菜單':'這次沒做，從固定菜單拿掉'}</span></div><span></span></div></li>`;
+      $('#sheetIcon').innerHTML=icon(ic);$('#sheetTitle').innerHTML=`${title}打卡了！<small>這次和固定菜單不太一樣</small>`;
+      $('#sheetBody').innerHTML=`<section class="stage cur"><h4>要更新固定菜單嗎？</h4><p class="timeline">勾起來的會存進「編輯菜單」，下次${esc(title)}就會照這樣。</p>
+        <ul class="items">${d.added.map(n=>row(n,'加進')).join('')}${d.removed.map(n=>row(n,'拿掉')).join('')}</ul>
+        <div class="btnrow"><button class="ghost" data-act="dskip">這次就好</button><button class="stamp-btn" style="padding:10px" data-act="dapply">更新菜單</button></div></section>`;
+      return}
+    const tabs=sheet.t==='climb'?`<div class="tabs" role="tablist">${week.climbs.map((c,i)=>`<button role="tab" aria-selected="${sheet.i===i}" data-act="ctab" data-i="${i}">第 ${i+1} 次${c.done?' ✓':''}</button>`).join('')}</div>`:'';
+    body=tabs+stageGo(s)+stageDo(s)+stageEnd(s);
+  }
+  $('#sheetIcon').innerHTML=icon(ic);
+  $('#sheetTitle').innerHTML=`${title}<small>${sub}</small>`;
+  $('#sheetBody').innerHTML=body;
+}
+function collect(w,pre,post,lag){
+  [...PARTS.map(p=>w.lifts[p.k]),...w.climbs].forEach(s=>{if(s.pre!=null)pre.push(s.pre);if(s.post!=null)post.push(s.post);if(s.planAt&&s.departAt)lag.push(mins(s.planAt,s.departAt))});
+}
+const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'–';
+const gap=(pre,post)=>pre.length&&post.length?(()=>{const d=(avg(pre)-avg(post)).toFixed(1);return (d>0?'+':'')+d})():'–';
+const lagTxt=a=>a.length?dur(Math.round(a.reduce((x,y)=>x+y,0)/a.length)):'–';
+function renderStats(){
+  const pre=[],post=[],lag=[]; collect(week||blankWeek(),pre,post,lag);
+  $('#statsTitle').innerHTML=SET.pain?'預估 vs 實際 <span>這週的平均</span>':'出門紀錄 <span>這週的平均</span>';
+  $('#statsWhy').textContent=SET.pain?PAIN_WHY:'';$('#statsWhy').hidden=!SET.pain;
+  $('#stats').innerHTML=(SET.pain?`<div class="stat"><span>出門前預估</span><b>${avg(pre)}</b></div><div class="stat"><span>練完實際</span><b>${avg(post)}</b></div>
+    <div class="stat"><span>腦袋多想了</span><b>${gap(pre,post)}</b></div>`:'')+`<div class="stat"><span>平均拖了</span><b style="font-size:18px">${lagTxt(lag)}</b></div>`;
+}
+function renderMenu(){
+  if(!mdraft){mdraft={};PARTS.forEach(p=>mdraft[p.k]=(menus?.[p.k]||[]).map(normItem))}
+  $('#mtabs').innerHTML=PARTS.map(p=>`<button role="tab" aria-selected="${mtab===p.k}" data-act="mtab" data-p="${p.k}">${p.n}</button>`).join('');
+  const rows=mdraft[mtab]||[];
+  $('#mrows').innerHTML=rows.length?rows.map((r,i)=>`<div class="mrow">
+      <input class="mname" id="mn-${mtab}-${i}" data-m="name" data-i="${i}" value="${esc(r.name)}" placeholder="動作名稱" aria-label="動作名稱">
+      <button data-act="mdel" data-i="${i}" aria-label="刪除這個動作">✕</button>
+      <label><small>組數</small><input id="ms-${mtab}-${i}" data-m="sets" data-i="${i}" value="${esc(r.sets)}" inputmode="numeric"></label>
+      <label><small>每組次數</small><input id="mr-${mtab}-${i}" data-m="reps" data-i="${i}" value="${esc(r.reps)}" placeholder="10" inputmode="numeric"></label>
+      <label><small>重量 ${unit}</small><input id="mk-${mtab}-${i}" data-m="kg" data-i="${i}" value="${esc(r.kg?toU(r.kg):'')}" placeholder="${unit==='lb'?'90':'40'}" inputmode="decimal"></label></div>`).join('')
+    :`<div class="empty">這一天還沒有動作</div>`;
+}
+const XTYPES=['爬山','游泳','跑步','瑜珈','球類','其他'];
+let xdraft=null;
+/* nudge after 14 days without a backup (3 days of use if never backed up) */
+function renderNudge(){
+  const now=Date.now(), D=864e5, last=local.get('lastBackup'), first=local.get('firstUse')||now, snooze=local.get('backupSnooze')||0;
+  const hasData=Object.values(allWeeks).some(w=>w&&(Object.values(w.lifts||{}).some(l=>l&&l.done)||(w.climbs||[]).some(c=>c&&c.done)||(w.extras||[]).length));
+  const days=last?Math.floor((now-last)/D):null;
+  const show=hasData&&now>snooze&&(last?days>=14:now-first>=3*D);
+  const jr=jarReady();
+  $('#nudge').innerHTML=(jr?`<div class="nudge" style="border-color:var(--primary)"><div class="jarcard">${jarSVG(jr.t,'ready',jr.m+'月')}<p><b>${jr.m} 月的果醬熬好了！</b><br>那個月你完成了 ${jr.t.total} 次，去果醬櫃看看。</p></div>
+    <div class="btnrow"><button data-act="jarlater">之後再看</button><button class="main" data-act="jargo" data-y="${jr.y}" data-m="${jr.mo}">去看看</button></div></div>`:'')+(show?`<div class="nudge"><p>${last?`上次備份是 <b>${days} 天前</b>。`:'還沒有備份過。'}紀錄只存在這支手機裡，備份一下比較安心。</p>
+    <div class="btnrow"><button data-act="snooze">之後再說</button><button class="main" data-act="backupNow">現在備份</button></div></div>`:'');
+}
+function render(){
+  $('#goalLine').textContent=`每週 ${GOAL} 次：${[...PARTS.filter(p=>p.k!=='period').map(p=>p.n),SET.cardio?`有氧×${SET.cardio}`:''].filter(Boolean).join('、')}`;
+  $('#menuParts').textContent=PARTS.map(p=>p.n).join('／');
+  if(!PARTS.some(p=>p.k===mtab))mtab=PARTS[0]?.k||'back';
+  renderNav();renderNudge();renderCycle();renderHero();renderStats();renderMenu();renderSheet();
+  $('#note').textContent='資料存在這支手機的瀏覽器裡，從主畫面圖示打開才會是同一份。'}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  /* iOS only lets audio start inside a tap, and the stamp sound plays a moment later */
+  if(soundOn)ac();
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const act=b.dataset.act, i=+b.dataset.i;
+  if(act==='close'){closeSheet();return}
+  if(act==='deck'){openDeck();return}
+  if(act==='jarmonth'||act==='jargo'){mcur=new Date(+b.dataset.y,+b.dataset.m,1);if(act==='jargo'){const n=new Date(),p=new Date(n.getFullYear(),n.getMonth()-1,1);local.set('jarSeen',`${p.getFullYear()}-${p.getMonth()+1}`);play('jam')}setView('month');renderNudge();window.scrollTo(0,0);return}
+  if(act==='jarlater'){const n=new Date(),p=new Date(n.getFullYear(),n.getMonth()-1,1);local.set('jarSeen',`${p.getFullYear()}-${p.getMonth()+1}`);renderNudge();return}
+  if(act==='opensettings'){sdraft=JSON.parse(JSON.stringify(SET));openSheet({t:'goal'});return}
+  if(act==='stog'){const k=b.dataset.k;if(k==='cycle')sdraft.cycle=!sdraft.cycle;else if(k==='pain')sdraft.pain=!sdraft.pain;else sdraft.parts[k].on=!sdraft.parts[k].on;renderSheet();return}
+  if(act==='scardio'){sdraft.cardio=Math.max(0,Math.min(7,sdraft.cardio+(+b.dataset.d)));renderSheet();return}
+  if(act==='smenu'){sdraft.menu=b.dataset.v;renderSheet();return}
+  if(act==='snext'){if(sheet.step===2&&!LIFT_SLOTS.some(x=>sdraft.parts[x.k].on)&&!sdraft.cardio){toast('至少選一個部位或一次有氧');return}sheet.step++;renderSheet();$('#sheetBody').scrollTop=0;return}
+  if(act==='sdone'){sheet.leaving=true;saveGoal(true);toast('準備好了，去摘第一顆水果吧！');return}
+  if(act==='ssave'){if(!LIFT_SLOTS.some(x=>sdraft.parts[x.k].on)&&!sdraft.cardio){toast('至少選一個部位或一次有氧');return}saveGoal(false);toast('每週目標更新了');return}
+  if(act==='backupNow'){$('#exportBtn').click();return}
+  if(act==='snooze'){local.set('backupSnooze',Date.now()+3*864e5);renderNudge();return}
+  if(act==='mtab'){mtab=b.dataset.p;renderMenu();return}
+  if(act==='mdel'){mdraft[mtab].splice(i,1);renderMenu();return}
+  if(act==='pstart'){const k=keyOf(new Date());if(!cycle.periods.some(x=>x.start===k))cycle.periods.push({start:k,end:null});saveCycle();toast('記下了，這幾天對自己好一點');render();return}
+  if(act==='pend'){const k=keyOf(new Date()),o=[...cycle.periods].sort((a,b)=>a.start<b.start?-1:1).reverse().find(x=>!x.end);if(o){o.end=k;saveCycle()}toast('辛苦了，春天要來了');render();return}
+  if(act==='padd'){const d=new Date();d.setDate(d.getDate()-28);cycle.periods.push({start:keyOf(d),end:null});saveCycle();pdetOpen=true;render();return}
+  if(act==='pdel'){cycle.periods.splice(i,1);saveCycle();render();return}
+  if(!week) return;
+  if(act==='tile'){const v=b.dataset.s;
+    if(v.startsWith('lift:'))openSheet({t:'lift',k:v.slice(5)});
+    else if(v.startsWith('climb:'))openSheet({t:'climb',i:+v.slice(6)});
+    else if(v==='climb'){const c=week.climbs;let n=c.findIndex(x=>!x.done&&(x.planAt||x.departAt));if(n<0)n=c.findIndex(x=>!x.done);openSheet({t:'climb',i:n<0?0:n})}
+    else openSheet({t:'extra'});
+    return}
+  if(act==='dchip'){setDay(b.dataset.k);return}
+  if(act==='ctab'){sheet.i=i;sel=null;pickDay=defaultDay();renderSheet();$('#sheetBody').scrollTop=0;return}
+  if(act==='pick'){const j=+b.dataset.j;sel=sel&&sel.i===i&&sel.j===j?null:{i,j};renderSheet();return}
+  if(act==='unpick'){sel=null;renderSheet();return}
+  if(act==='xtype'){xdraft.type=b.dataset.t;renderSheet();if(b.dataset.t==='其他')$('#xcustom')?.focus();return}
+  const s=cur(), now=new Date().toISOString();
+  if(act==='plan'){s.planAt=now;toast('記下了，出門時再按「出門了！」')}
+  if(act==='depart'){if(!s.planAt)s.planAt=now;s.departAt=now;closeSheet();toast('出門了！回來記得打卡')}
+  if(act==='unplan'){s.planAt=null;s.departAt=null}
+  /* pressed 出門 by mistake: a direct departure set both times at once, so clear both; otherwise keep the plan */
+  if(act==='undepart'){if(s.planAt===s.departAt)s.planAt=null;s.departAt=null;toast('改回還沒出門了')}
+  if(act==='pain'){const f=b.dataset.f;s[f]=s[f]==null?5:Math.min(10,Math.max(1,s[f]+(+b.dataset.d)))}
+  if(act==='wc'){const f=b.dataset.f;s[f]=!s[f]}
+  if(act==='ripe'){const x=s.items[sel.i].sets[sel.j];x.ok=!x.ok;
+    if(x.ok){const f=document.querySelector(`.fr[data-i="${sel.i}"][data-j="${sel.j}"]`),P=PARTS.find(p=>p.k===sheet.k);if(f){const [cx,cy]=centerOf(f);burst(cx,cy,['#FFD54A','#7FD39A',JAM[P.fruit]],9,46)}play('pop');
+      const k=`${sel.i}:${sel.j}`;setTimeout(()=>{const g=document.querySelector(`.fr[data-i="${k.split(':')[0]}"][data-j="${k.split(':')[1]}"]`);g?.classList.add('pop')},0)}
+    /* jumping to the next empty set of the same exercise carries this set's reps/kg over, so no trip back to 複製成下一組 */
+    if(x.ok){const it=s.items[sel.i],nx=it.sets.findIndex(y=>!y.ok);if(nx>=0&&!it.sets[nx].reps&&!it.sets[nx].kg){it.sets[nx].reps=x.reps;it.sets[nx].kg=x.kg}sel=nx>=0?{i:sel.i,j:nx}:(()=>{const ni=s.items.findIndex(e=>!exDone(e));return ni>=0?{i:ni,j:s.items[ni].sets.findIndex(y=>!y.ok)}:null})()}}
+  if(act==='ripeall'){s.items[sel.i].sets.forEach(x=>x.ok=true);sel=null}
+  if(act==='addset'){const it=s.items[i],last=it.sets[it.sets.length-1]||{reps:'',kg:''};it.sets.push({reps:last.reps,kg:last.kg,ok:false});sel={i,j:it.sets.length-1}}
+  if(act==='copyset'){const it=s.items[sel.i],x=it.sets[sel.j];it.sets.splice(sel.j+1,0,{reps:x.reps,kg:x.kg,ok:false});sel={i:sel.i,j:sel.j+1}}
+  if(act==='delset'){const it=s.items[sel.i];it.sets.splice(sel.j,1);sel=it.sets.length?{i:sel.i,j:Math.min(sel.j,it.sets.length-1)}:{i:sel.i,j:-1}}
+  if(act==='idel'){s.items.splice(sel.i,1);sel=null}
+  if(act==='iadd'){s.items.push({name:'',sets:[{reps:'',kg:'',ok:false}]});sel={i:s.items.length-1,j:-1};render();queueSave();document.getElementById(`en-${s.items.length-1}`)?.focus();return}
+  if(act==='done'&&!s.done&&sheet.t==='lift'){
+    const menuNames=(menus?.[sheet.k]||[]).map(m=>m.name), here=s.items.filter(e=>e.name.trim());
+    const added=here.filter(e=>!menuNames.includes(e.name)).map(e=>e.name), removed=menuNames.filter(n=>!here.some(e=>e.name===n));
+    if(added.length||removed.length){
+      s.done=true;s.date=md(parseKey(pickDay));if(sameDayCount(s.date)>1)comboNext=true;
+      sheet.diff={added,removed,pick:Object.fromEntries([...added,...removed].map(n=>[n,true]))};
+      render();queueSave();$('#sheetBody').scrollTop=0;return}
+  }
+  if(act==='dpick'){const n=b.dataset.n;sheet.diff.pick[n]=!sheet.diff.pick[n];renderSheet();return}
+  if(act==='dapply'||act==='dskip'){
+    if(act==='dapply'){const d=sheet.diff,k=sheet.k,cur0=(menus[k]||[]).filter(m=>!(d.removed.includes(m.name)&&d.pick[m.name]));
+      s.items.filter(e=>d.added.includes(e.name)&&d.pick[e.name]).forEach(e=>cur0.push({name:e.name,sets:e.sets.length||1,reps:e.sets[0]?.reps||'',kg:e.sets[0]?.kg||''}));
+      menus[k]=cur0;local.set('menus',menus);mdraft=null;toast('固定菜單更新了，下次就會照這樣')}
+    else toast(`${PARTS.find(x=>x.k===sheet.k).n}日打卡！`);
+    closeSheet();render();return}
+  if(act==='done'){s.done=!s.done;s.date=s.done?md(parseKey(pickDay)):'';if(s.done&&sameDayCount(s.date)>1)comboNext=true;
+    if(s.done){toast(`${sheet.t==='lift'?PARTS.find(x=>x.k===sheet.k).n+'日':CN()}打卡！${sheet.t==='climb'&&cardioTier(s)>=0?'摘到'+TIERS[cardioTier(s)].n+'！':''}${pickDay!==keyOf(new Date())?'（算在 '+md(parseKey(pickDay))+'）':''}`);closeSheet()}}
+  if(act==='xsave'){const t=String(xdraft.type).trim();if(!t||t==='其他'){toast('先寫下是什麼運動');return}
+    week.extras.push({type:t,min:String(xdraft.min).trim(),note:String(xdraft.note).trim(),date:md(parseKey(pickDay))});if(sameDayCount(md(parseKey(pickDay)))>1)comboNext=true;closeSheet();toast('櫻桃 +1！')}
+  if(act==='xdel'){week.extras.splice(i,1)}
+  render(); queueSave();
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.set&&cur()&&sel){const x=cur().items[sel.i].sets[sel.j];x[t.dataset.set]=t.dataset.set==='kg'?fromU(t.value):t.value;
+    const f=document.querySelector(`.fr[data-i="${sel.i}"][data-j="${sel.j}"] small`);if(f)f.textContent=x.reps||x.kg?`${x.reps||'?'}×${x.kg?toU(x.kg):'–'}`:'未填';queueSave()}
+  if(t.dataset.ex&&cur()&&sel){const it=cur().items[sel.i];it.name=t.value;
+    const n=document.querySelector(`.bname[data-i="${sel.i}"]`);if(n)n.firstChild.textContent=t.value||'新動作';queueSave()}
+  if(t.dataset.m){mdraft[mtab][+t.dataset.i][t.dataset.m]=t.dataset.m==='kg'?fromU(t.value):t.value}
+  if(t.dataset.sname&&sdraft){sdraft.parts[t.dataset.sname].name=t.value}
+  if('cname' in t.dataset&&sdraft){sdraft.cardioName=t.value}
+  if(t.dataset.cardio&&cur()){const s=cur();s[t.dataset.cardio]=t.value;queueSave();
+    const km=num(s.km),mn=num(s.min),ti=cardioTier(s),nx=TIERS[ti+1];$('#ladder').innerHTML=ladderHTML(s);$('#sheetIcon').innerHTML=icon(cardioFruit(s));
+    $('#ladderMsg').textContent=!nx?'已經是最大顆的哈密瓜了！':km?`再 ${(nx.km-km).toFixed(1)} 公里，就升級成${nx.n}！`:mn?`再 ${Math.ceil(nx.min-mn)} 分鐘，就升級成${nx.n}！`:'填距離或時間，看看今天能摘到哪一種';
+    const p=km&&mn?mn/km:0;$('#pace').innerHTML=p?`配速 <b>${Math.floor(p)}'${String(Math.round((p-Math.floor(p))*60)).padStart(2,'0')}" /公里</b>`:''}
+  if(t.dataset.x&&xdraft){xdraft[t.dataset.x]=t.value}
+});
+$('#madd').addEventListener('click',()=>{mdraft[mtab].push({name:'',sets:3,reps:'',kg:''});renderMenu();const ins=document.querySelectorAll('#mrows input[data-m="name"]');ins[ins.length-1]?.focus()});
+$('#msave').addEventListener('click',async()=>{
+  const clean={};PARTS.forEach(p=>clean[p.k]=(mdraft[p.k]||[]).filter(r=>String(r.name).trim()).map(r=>({name:String(r.name).trim(),sets:Math.max(1,parseInt(r.sets)||3),reps:String(r.reps??'').trim(),kg:String(r.kg??'').trim()})));
+  /* keep menus of parts that are switched off right now */
+  menus=Object.assign({},menus,clean); mdraft=clone(clean);
+  local.set('menus',clean); toast('菜單存好了');
+  if(week){PARTS.forEach(p=>{const l=week.lifts[p.k];if(!l.done)l.items=itemsFromMenu(p.k,l.items)});render();queueSave()}
+});
+async function go(delta){await flush();const m=parseKey(wk);m.setDate(m.getDate()+7*delta);wk=keyOf(m);lastCount=-1;loadWeek()}
+$('#prev').addEventListener('click',()=>go(-1));
+$('#next').addEventListener('click',()=>go(1));
+
+let tt=null;function toast(msg){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1800)}
+
+/* ---------- month view ---------- */
+let view='week', allWeeks={}, mcur=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})();
+function weekWithLive(id){return id===wk&&week?week:allWeeks[id]}
+function eventsByDay(){
+  const ev={}, ids=new Set(Object.keys(allWeeks)); if(week) ids.add(wk);
+  ids.forEach(id=>{
+    const w=normalize(weekWithLive(id)), m=parseKey(id), days={};
+    for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);days[md(d)]=keyOf(d)}
+    const push=(date,e)=>{const k=days[date];if(k)(ev[k]=ev[k]||[]).push(e)};
+    PARTS.forEach(p=>{const l=w.lifts[p.k];if(l.done)push(l.date,{t:'l',n:p.n,f:p.fruit})});
+    w.climbs.forEach(c=>{if(c.done)push(c.date,{t:'c',f:cardioFruit(c)})});
+    w.extras.forEach(x=>push(x.date,{t:'x',n:x.type}));
+  });
+  return ev;
+}
+function weekCount(id){const w=weekWithLive(id);if(!w)return 0;return weekTotal(normalize(w))}
+function renderMonth(){
+  const y=mcur.getFullYear(), mo=mcur.getMonth(), now=new Date();
+  $('#mrange').textContent=`${y} 年 ${mo+1} 月`;
+  const isCur=y===now.getFullYear()&&mo===now.getMonth();
+  $('#mtag').textContent=isCur?'本月':' '; $('#mtag').className='tag'+(isCur?' now':'');
+  const ev=eventsByDay(), todayK=keyOf(now);
+  let start=monday(mcur), rows='', lifts=0, climbs=0, extras=0, full=0, pre=[], post=[], lag=[];
+  const last=new Date(y,mo+1,0);
+  while(start<=last){
+    const wid=keyOf(start); let cells='';
+    for(let i=0;i<7;i++){
+      const d=new Date(start);d.setDate(start.getDate()+i);const k=keyOf(d),inM=d.getMonth()===mo,e=ev[k]||[];
+      if(inM){lifts+=e.filter(x=>x.t==='l').length;climbs+=e.filter(x=>x.t==='c').length;extras+=e.filter(x=>x.t==='x').length}
+      const label=`${d.getMonth()+1}月${d.getDate()}日${e.length?'，'+e.map(x=>x.t==='l'?x.n+'日':x.t==='x'?x.n:CN()).join('、'):''}`;
+      const ph=phaseOn(d), sc=ph?ph.season:'';
+      cells+=`<button class="day${inM?'':' out'}${k===todayK?' today':''}${sc==='winter'?' s-winter':''}" data-goto="${wid}" aria-label="${label}${ph?'，'+SEASONS[sc].n+'季':''}">
+        <span class="dn">${d.getDate()}</span><span class="ev">${e.slice(0,2).map(x=>icon(x.t==='x'?'cherry':x.f)).join('')}${e.length>2?`<span class="more">+${e.length-2}</span>`:''}</span>${sc?`<span class="sbar" style="background:var(--${sc})"></span>`:''}</button>`;
+    }
+    const n=weekCount(wid);
+    if(start.getMonth()===mo){ if(n>=GOAL)full++; const w=weekWithLive(wid); if(w)collect(normalize(w),pre,post,lag); }
+    rows+=`<div class="wrow">${cells}<span class="wsum${n>=GOAL?' full':''}" aria-label="這週完成 ${n} 次，目標 ${GOAL} 次">${n}/${GOAL}</span></div>`;
+    start=new Date(start);start.setDate(start.getDate()+7);
+  }
+  $('#grid').innerHTML=rows;
+  renderShelf();
+  $('#mlegend').innerHTML=[...PARTS.map(p=>`<span>${icon(p.fruit)}${p.n}</span>`),SET.cardio?`<span>${icon('banana')}${esc(CN())}</span>`:'',`<span>${icon('cherry')}額外</span>`].join('')+(SET.cycle?Object.entries(SEASONS).map(([k,v])=>`<span><i style="display:inline-block;width:12px;height:3px;border-radius:2px;background:var(--${k})"></i>${v.n}</span>`).join(''):'');
+  $('#mstats').innerHTML=`<div class="stat"><span>重訓</span><b>${lifts}</b></div><div class="stat"><span>${esc(CN())}</span><b>${climbs}</b></div><div class="stat"><span>額外</span><b>${extras}</b></div><div class="stat"><span>全滿的週</span><b>${full}</b></div>
+    ${SET.pain?`<div class="stat"><span>預估痛苦</span><b>${avg(pre)}</b></div><div class="stat"><span>實際痛苦</span><b>${avg(post)}</b></div><div class="stat"><span>多想了</span><b>${gap(pre,post)}</b></div>`:''}<div class="stat"><span>平均拖了</span><b style="font-size:15px">${lagTxt(lag)}</b></div>`;
+}
+function setView(v){view=v;$('#weekView').hidden=v!=='week';$('#monthView').hidden=v!=='month';$('#setView').hidden=v!=='settings';
+  $('#tabWeek').setAttribute('aria-selected',v==='week');$('#tabMonth').setAttribute('aria-selected',v==='month');$('#tabSet').setAttribute('aria-selected',v==='settings');window.scrollTo(0,0);
+  if(v==='month')renderMonth()}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',async()=>{await flush();setView(b.dataset.view)}));
+$('#mprev').addEventListener('click',()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()-1,1);renderMonth()});
+$('#mnext').addEventListener('click',()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()+1,1);renderMonth()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;const id=b.dataset.goto;setView('week');if(id!==wk){wk=id;lastCount=-1;loadWeek()}});
+function loadAllLocal(){allWeeks={};try{for(let i=0;i<__ls.length;i++){const k=__ls.key(i);if(k.startsWith('week:'))allWeeks[k.slice(5)]=local.get(k)}}catch(e){}}
+
+/* ---------- backup ---------- */
+const STARTER_MENUS={"back": [{"kg": "", "name": "滑輪下拉", "reps": "", "sets": 4}, {"kg": "", "name": "單手下拉", "reps": "", "sets": 4}, {"kg": "", "name": "划船", "reps": "", "sets": 4}, {"kg": "", "name": "面拉", "reps": "", "sets": 4}, {"kg": "", "name": "引體向上（彈力帶）", "reps": "", "sets": 3}], "chest": [{"kg": "", "name": "胸推（範例）", "reps": "", "sets": 3}, {"kg": "", "name": "肩推（範例）", "reps": "", "sets": 3}, {"kg": "", "name": "三頭下壓（範例）", "reps": "", "sets": 3}], "legs": [{"kg": "", "name": "硬舉", "reps": "", "sets": 3}, {"kg": "", "name": "背槓深蹲", "reps": "", "sets": 3}, {"kg": "", "name": "腿推（雙腿＋單腿）", "reps": "", "sets": 3}, {"kg": "", "name": "分腿蹲", "reps": "", "sets": 3}, {"kg": "", "name": "腿後勾", "reps": "", "sets": 4}], "period": [{"kg": "", "name": "腿推（輕重量）", "reps": "", "sets": 2}, {"kg": "", "name": "滑輪下拉（輕重量）", "reps": "", "sets": 2}, {"kg": "", "name": "伸展／瑜珈", "reps": "", "sets": 1}]};
+function backupData(){loadAllLocal();if(week)allWeeks[wk]=week;return{app:'fruit-basket',version:1,exportedAt:new Date().toISOString(),menus,weeks:allWeeks,cycle}}
+$('#exportBtn').addEventListener('click',async()=>{
+  await flush();
+  local.set('lastBackup',Date.now());renderNudge();
+  const blob=new Blob([JSON.stringify(backupData(),null,1)],{type:'application/json'});
+  const name=`水果籃備份-${keyOf(new Date())}.json`;
+  const file=new File([blob],name,{type:'application/json'});
+  try{ if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return} }catch(e){ if(e.name==='AbortError')return }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+});
+$('#importBtn').addEventListener('click',()=>$('#importFile').click());
+$('#importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.app!=='fruit-basket'||!d.weeks)throw new Error('format');
+    if(d.menus){menus=d.menus;if(!menus.period)menus.period=STARTER_MENUS.period;local.set('menus',menus);mdraft=null}
+    if(d.cycle&&Array.isArray(d.cycle.periods)){cycle=d.cycle;saveCycle()}
+    const ks=Object.keys(d.weeks);ks.forEach(k=>local.set('week:'+k,d.weeks[k]));
+    loadAllLocal();loadWeek();toast(`匯入了 ${ks.length} 週的紀錄`);
+  }catch(err){toast('這個檔案不是水果籃的備份，請選匯出的 .json 檔')}
+});
+
+/* ---------- sound: tiny synthesized cues, no audio files ---------- */
+let actx=null, soundOn=local.get('sound')!==false;
+function ac(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
+function tone(f,at,dur,type='sine',vol=.12,f2){const a=ac();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const SFX={
+  pop(){tone(520,0,.12,'triangle',.14,980)},
+  stamp(){[523,659,784].forEach((f,i)=>tone(f,i*.09,.28,'triangle',.11))},
+  full(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.08,.4,'triangle',.1));tone(2093,.45,.5,'sine',.05)},
+  jam(){tone(180,0,.25,'sine',.16,90);tone(240,.18,.25,'sine',.12,120)}};
+function play(n){if(soundOn)SFX[n]?.()}
+/* ---------- music: one looping track; iOS only starts audio after a tap ---------- */
+const BGM=new Audio('audio/bgm-banana.m4a');BGM.loop=true;BGM.volume=.3;BGM.preload='none';
+/* 預設關：iPhone 播這首會把 Spotify 停掉；關著的時候把聲音設成「環境音」，音效才不會打斷別的 app */
+let musicOn=local.get('music')===true, tapped=false;
+const setSession=()=>{try{if(navigator.audioSession)navigator.audioSession.type=musicOn?'playback':'ambient'}catch(e){}};setSession();
+const playBgm=()=>{if(musicOn&&tapped&&!document.hidden)BGM.play().catch(()=>{})};
+document.addEventListener('pointerdown',()=>{if(!tapped){tapped=true;playBgm()}},{capture:true});
+document.addEventListener('visibilitychange',()=>{document.hidden?BGM.pause():playBgm()});
+$('#soundSw').setAttribute('aria-checked',soundOn);
+$('#musicSw').setAttribute('aria-checked',musicOn);
+$('#musicSw').addEventListener('click',()=>{musicOn=!musicOn;local.set('music',musicOn);setSession();$('#musicSw').setAttribute('aria-checked',musicOn);tapped=true;musicOn?playBgm():BGM.pause()});
+$('#unitSw').setAttribute('aria-checked',unit==='lb');
+$('#unitSw').addEventListener('click',()=>{unit=unit==='lb'?'kg':'lb';local.set('unit',unit);$('#unitSw').setAttribute('aria-checked',unit==='lb')});
+$('#soundSw').addEventListener('click',()=>{soundOn=!soundOn;local.set('sound',soundOn);$('#soundSw').setAttribute('aria-checked',soundOn);if(soundOn)play('pop')});
+
+/* ---------- effects ---------- */
+const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(x,y,kinds,n=10,spread=110){
+  if(reduceMotion())return;
+  for(let i=0;i<n;i++){const el=document.createElement('span'),k=kinds[i%kinds.length],a=Math.random()*Math.PI*2,d=spread*(.45+Math.random()*.55);
+    el.className='spark'+(k.startsWith('#')?' dot':'');if(k.startsWith('#'))el.style.setProperty('--c',k);else el.innerHTML=icon(k);
+    el.style.left=x+'px';el.style.top=y+'px';el.style.setProperty('--dx',Math.cos(a)*d+'px');el.style.setProperty('--dy',Math.sin(a)*d-30+'px');
+    el.style.setProperty('--r',(Math.random()*240-120)+'deg');el.style.setProperty('--t',(.7+Math.random()*.5)+'s');
+    document.body.appendChild(el);setTimeout(()=>el.remove(),1300)}
+}
+function rain(kinds,n=28){
+  if(reduceMotion())return;
+  const w=innerWidth;for(let i=0;i<n;i++){const el=document.createElement('span'),k=kinds[i%kinds.length];el.className='spark';el.innerHTML=icon(k);
+    el.style.left=Math.random()*w+'px';el.style.top='-30px';el.style.setProperty('--dx',(Math.random()*80-40)+'px');el.style.setProperty('--dy',(innerHeight*.6+Math.random()*innerHeight*.4)+'px');
+    el.style.setProperty('--r',(Math.random()*360-180)+'deg');el.style.setProperty('--t',(1.2+Math.random()*1.1)+'s');el.style.animationDelay=Math.random()*.5+'s';
+    document.body.appendChild(el);setTimeout(()=>el.remove(),3000)}
+}
+const centerOf=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+
+/* ---------- jam jars: one per month ---------- */
+const JAM={grape:'#7B4BC4',berry:'#D93A4A',melon:'#E8566A',peach:'#F2945F',banana:'#E2B23A',cherry:'#A8203A',blueberry:'#4B5FC4',apple:'#D23B3B',pineapple:'#E9B53A',honeydew:'#9CC96B'};
+function monthTally(y,mo){
+  const ev=eventsByDay(), last=new Date(y,mo+1,0), by={}; let total=0;
+  for(let d=1;d<=last.getDate();d++){(ev[keyOf(new Date(y,mo,d))]||[]).forEach(e=>{const f=e.t==='x'?'cherry':e.f;by[f]=(by[f]||0)+1;total++})}
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  return{total,fill:Math.min(1,total/(GOAL*last.getDate()/7)),color:top?JAM[top[0]]:null,top:top?.[0]};
+}
+function jarSVG(t,id,label,live){
+  const h=t.fill*46, y=78-h;
+  const bubs=live&&h>8?[14,24,34,44].map((x,i)=>`<circle class="bub" cx="${x}" cy="84" r="${1.4+i%2}" fill="#fff" style="--rise:${-(h-4)}px;--d:${i*.55}s;--t:${2+i%3*.5}s"/>`).join(''):'';
+  return `<svg viewBox="0 0 60 92" aria-hidden="true"><defs><clipPath id="jc-${id}"><path d="M10 26 Q8 26 8 32 V80 Q8 86 14 86 H46 Q52 86 52 80 V32 Q52 26 50 26 Z"/></clipPath></defs>
+    <path d="M10 26 Q8 26 8 32 V80 Q8 86 14 86 H46 Q52 86 52 80 V32 Q52 26 50 26 Z" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+    ${t.color?`<g clip-path="url(#jc-${id})"><g class="${live?'jamfill':''}" style="--h:${h}px"><rect x="0" y="${y}" width="60" height="${h+10}" fill="${t.color}"/><path d="M0 ${y} Q15 ${y-3} 30 ${y} T60 ${y}" fill="${t.color}"/><rect x="0" y="${y+2}" width="60" height="4" fill="#fff" opacity=".18"/></g>${bubs}</g>`:''}
+    <path d="M14 34 V70" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+    <rect x="12" y="18" width="36" height="9" rx="2" fill="var(--basket-line)"/>
+    <path d="M6 18 Q30 6 54 18 L50 24 Q30 16 10 24 Z" fill="${t.color||'var(--muted)'}" opacity=".9"/>
+    <g fill="#fff" opacity=".5"><rect x="16" y="14" width="5" height="4"/><rect x="27" y="11" width="5" height="4"/><rect x="38" y="14" width="5" height="4"/></g>
+    <rect x="16" y="46" width="28" height="16" rx="3" fill="#FFFDF6" stroke="var(--line)"/><text x="30" y="58" text-anchor="middle" font-size="10" font-family="var(--num)" fill="#3A2B20">${label}</text></svg>`;
+}
+function renderShelf(){
+  const now=new Date(), months=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(d)}
+  const cells=months.map((d,i)=>{const t=monthTally(d.getFullYear(),d.getMonth()),cur=i===months.length-1;
+    if(!t.total&&!cur)return '';
+    return `<button class="jar${cur?' cur':''}" data-act="jarmonth" data-y="${d.getFullYear()}" data-m="${d.getMonth()}" aria-label="${d.getMonth()+1} 月果醬，完成 ${t.total} 次">
+      ${jarSVG(t,`${d.getFullYear()}${d.getMonth()}`,`${d.getMonth()+1}月`,cur)}<small>${cur?'熬煮中':`${t.total} 次`}</small></button>`}).join('');
+  $('#shelf').innerHTML=cells;
+  const sh=$('#shelf');sh.scrollLeft=sh.scrollWidth;
+}
+/* last month's jar is ready: invite her to the shelf once */
+function jarReady(){const n=new Date(),p=new Date(n.getFullYear(),n.getMonth()-1,1),k=`${p.getFullYear()}-${p.getMonth()+1}`;
+  if(local.get('jarSeen')===k)return null;const t=monthTally(p.getFullYear(),p.getMonth());return t.total?{k,t,m:p.getMonth()+1,y:p.getFullYear(),mo:p.getMonth()}:null}
+
+/* ---------- "今天真的很不想運動" decision cards ----------
+   Every outcome says whether it rests on research (📚, with the source) or is a general tip (💡). */
+const R=t=>({k:'r',t}), T=t=>({k:'t',t});
+const SRC={
+  neck:'醫師常用的「脖子檢查」原則（Mayo Clinic）：症狀只在脖子以上通常可以輕度運動；發燒、胸口或全身不舒服就先別運動',
+  sleep:'回顧研究：睡不夠時，肌力、耐力和反應時間都會下降',
+  period:'Cochrane 回顧（12 篇研究、854 位女性）：運動可能減輕經痛，但證據品質偏低',
+  snack:'營養指南（Tufts）：運動前 30–60 分鐘吃點碳水小點心；只剩 15 分鐘才吃就太晚了',
+  night:'統合分析（Stutz 2019，23 篇研究）：晚上運動整體不會傷害睡眠，只有睡前 1 小時內的激烈運動可能影響入睡',
+  brain:'人們常低估運動有多愉快（Ruby 2011）；喬治亞大學整理的研究中，9 成的比較是運動後精神比坐著休息好',
+  mental:'Marcora 2009 與系統性回顧：用腦過度會讓運動「感覺」更累，但肌力和爆發力沒有變差',
+  mood:'統合分析（103 篇研究、4,671 人）：運動結束 30 分鐘內，心情、焦慮和憂鬱感通常都會改善',
+  anx:'統合分析：單次有氧運動能降低當下的焦慮，無氧運動比較沒有這個效果',
+  tired:'統合分析：輕到中強度、20 分鐘以上的運動，最能降低疲勞感'};
+const KIND={rest:['😴','今天准你休息！','rest'],go:['🏃','判決：去運動！','go'],easy:['🚶','去，但慢慢來！','go'],peach:['🍑','經期模式啟動！','go'],
+  swap:['🔀','換個地方練！','go'],morning:['🌅','約定成立！','rest'],stretch:['🧘','伸展一下就好！','rest'],choose:['🤝','你決定就好！','rest']};
+/* the lift day she has gone longest without this week */
+function leastRecent(){
+  const lifts=PARTS.filter(p=>p.k!=='period'); if(!lifts.length) return null;
+  const w=week||blankWeek(), notDone=lifts.filter(p=>!w.lifts[p.k]?.done), pool=notDone.length?notDone:lifts;
+  const lastDone=k=>Object.keys(allWeeks).filter(x=>x<wk&&allWeeks[x]?.lifts?.[k]?.done).sort().pop()||'';
+  return pool.slice().sort((a,b)=>lastDone(a.k)<lastDone(b.k)?-1:1)[0];
+}
+function deckNodes(){
+  const n=count(), lr=leastRecent(), part=lr?`${lr.n}日`:'有氧', first=lr&&menus?.[lr.k]?.length?`（${menus[lr.k].slice(0,2).map(m=>m.name).join('、')}）`:'';
+  const afterSleep=SET.cycle?'q5':'q6';
+  return{
+    start:{intro:true},
+    q1:{q:'你現在有發燒嗎？',o:[['有，額頭可以煎蛋了','體溫超過 37.5 度、一直發冷','r_fever'],['沒有','','q2']]},
+    q2:{q:'有感冒嗎？難受的地方在哪？',o:[['只有鼻子、喉嚨','鼻塞、狂打噴嚏、喉嚨癢癢的','r_cold_light'],['胸口或全身','咳嗽有痰、胸悶、全身痠痛、拉肚子、想吐','r_cold_rest'],['沒有感冒','','q3']]},
+    q3:{q:'身體有哪裡在痛嗎？',o:[['一個很明確的點在痛','例如膝蓋某一點、手腕、下背某處；一動就刺痛或腫起來','q3a'],['整塊肌肉痠痠的','前幾天練過的地方，按下去很痠','q3b'],['都沒有，我很好','','q4']]},
+    q3a:{q:'痛到連走路、拿東西都卡卡的嗎？',o:[['是，像生鏽的機器人','','r_injury'],['沒那麼誇張','只有某些動作會痛','r_swap']]},
+    q3b:{q:'痠幾天了？',o:[['1–3 天','上下樓梯會哀哀叫','r_doms'],['4 天以上，還越來越痛','','r_overtrain']]},
+    q4:{q:'昨晚睡了多久？',o:[['6 小時以上','',afterSleep],['不到 6 小時','我是夜貓子','q4a']]},
+    q4a:{q:'現在睏到眼皮可以夾住一支筆嗎？',o:[['可以，夾兩支','','r_sleep'],['還撐得住','','r_sleep_light']]},
+    q5:{q:'現在是經期嗎？',o:[['不是','','q6'],['是','','q5a']]},
+    q5a:{q:'痛的程度？',o:[['痛到想跟子宮談判','要吃止痛藥、只想躺平','r_period_rest'],['悶悶的痛','','r_period_light'],['還好，小意思','','q6']]},
+    q6:{q:'肚子現在怎麼樣？',o:[['餓到可以吃下一頭牛','','t_hungry'],['剛吃很飽，還在消化','','t_full'],['剛剛好','','q7']]},
+    q7:{q:'現在離你睡覺還有多久？',o:[['2 小時以上，時間還早','','q8'],['1–2 小時','','t_late'],['不到 1 小時','','q7a']]},
+    q7a:{q:'明天早上真的會起來運動嗎？',sub:'摸著良心回答',o:[['會，鬧鐘已經設好了','','r_morning'],['……大概不會','','r_stretch_night']]},
+    q8:{q:'老實說，你累的是哪一種？',o:[['想到就累','還沒開始就累了，但身體其實還好','r_brain'],['腦袋當機','上班已經做了一百個決定','r_nobrain'],['心情很差','','q8a'],['身體真的累','腿像灌了水泥','q9']]},
+    q8a:{q:'比較像哪一種心情？',o:[['😔 低落、提不起勁','不想做任何事、什麼都覺得沒意思','q8b'],['😰 焦慮、腦袋停不下來','一直想事情、心跳快、靜不下來','r_anx'],['😤 煩躁、生氣','看什麼都不順眼','r_angry'],['🫠 心很累、被掏空','最近壓力很大，情緒一直撐著','q8c'],['💔 發生了很難過的事','吵架、失戀、壞消息','r_sad']]},
+    q8b:{q:'想出門嗎？',o:[['想','','r_low_walk'],['不想見人','','r_low_home']]},
+    q8c:{q:'這種感覺已經持續超過兩週了嗎？',o:[['是','','r_burn_rest'],['還沒','','r_burn_choose']]},
+    q9:{q:'願意走過去，做 20–30 分鐘輕鬆的嗎？',o:[['好吧，走過去而已','','r_easy20'],['連走過去都不想','','q10']]},
+    q10:{q:`這週已經摘到一半以上的水果了嗎？`,sub:`現在 ${n}/${GOAL} 顆`,o:[['有，我很棒','','r_earned'],['還沒……','','r_tomorrow']]},
+    t_hungry:{tip:'先吃根香蕉或一片吐司，30 分鐘後出門。牛留到練完再吃。',ev:R(SRC.snack),to:'q7'},
+    t_full:{tip:'先散步一下，或等 1 小時。現在去深蹲，晚餐可能會想出來打招呼。',ev:T('剛吃飽就激烈運動容易肚子不舒服'),to:'q7'},
+    t_late:{tip:'中等強度就好，別練到上氣不接下氣，不然等一下會躺在床上細數人生錯誤。',ev:R(SRC.night),to:'q8'},
+    r_fever:{v:'rest',line:'去躺好，你今天的教練是棉被。',ev:R(SRC.neck)},
+    r_cold_light:{v:'easy',line:'散步、伸展，強度砍半。鼻涕擦乾就出發，越練越慘就收工。',ev:R(SRC.neck)},
+    r_cold_rest:{v:'rest',line:'白血球在前線打仗，你就別再派它出差了。',ev:R(SRC.neck)},
+    r_injury:{v:'rest',line:'冰敷、休息，痛超過 3 天就去給醫生看看。',ev:T('會讓動作變形、固定一點的尖銳疼痛，通常是受傷訊號，不是一般痠痛')},
+    r_swap:{v:'swap',line:`哪裡痛就放它一馬，今天改練${part}，或做不會用到那裡的有氧。`,ev:T('局部不舒服時，換練其他部位是常見做法')},
+    r_doms:{v:'go',line:`這是上次努力的勳章。練別的部位（例如${part}），動一動反而好得快。`,ev:T('延遲性肌肉痠痛通常 1–3 天會退，輕度活動有助恢復')},
+    r_overtrain:{v:'rest',line:'身體在寫投訴信了，這幾天散步就好。',ev:T('教練常用的過度訓練訊號：痠痛超過 3–4 天、輕鬆的課表也變得很吃力')},
+    r_sleep:{v:'rest',line:'肌肉是在睡覺時長的，今天去「睡」出肌肉。',ev:R(SRC.sleep)},
+    r_sleep_light:{v:'easy',line:'今天不碰新重量，熟悉的動作輕輕做就好。',ev:R(SRC.sleep)},
+    r_period_rest:{v:'rest',line:'熱敷、溫水、好好過冬。',ev:T('痛到需要止痛藥時，先讓身體休息')},
+    r_period_light:{v:'peach',line:'20 分鐘瑜珈或輕重量，舒服就好，不用證明什麼。',ev:R(SRC.period)},
+    r_morning:{v:'morning',line:'好，現在就把運動服放床邊。明天的你，靠你了。',ev:T('先把明天要用的東西準備好，比較容易真的做到')},
+    r_stretch_night:{v:'stretch',line:'誠實是美德。現在伸展 15 分鐘，然後去睡，睡前輕鬆動一動反而好睡。',ev:R(SRC.night)},
+    r_brain:{v:'go',line:'你的腦袋又在播恐怖片預告了，正片通常是喜劇。',ev:R(SRC.brain)},
+    r_nobrain:{v:'go',line:`今天不用動腦，照抄就好：熱身 → ${part}的前兩個動作${first} → 收操，30 分鐘下課。`,ev:R(SRC.mental)},
+    r_low_walk:{v:'easy',line:'出去走 20 分鐘就好，不用去健身房也算。',ev:R(SRC.mood)},
+    r_low_home:{v:'stretch',line:'在家伸展或跟著影片動 15 分鐘，先拉開窗簾、開個燈。',ev:R(SRC.mood)},
+    r_anx:{v:'easy',line:'快走、飛輪或慢跑 20–30 分鐘，讓腳步幫腦袋踩一下煞車。',ev:R(SRC.anx)},
+    r_angry:{v:'go',line:'把火氣交給槓鈴，但用平常的重量就好。今天的對手是情緒，不是紀錄。',ev:T('生氣時注意力比較差，挑熟悉的動作比較安全')},
+    r_burn_rest:{v:'rest',line:'今天選真正能充電的事，睡覺、跟朋友聊天都好。如果一直沒好轉，找信任的人或專業的人聊聊。',ev:T('長期的壓力需要的不只是運動')},
+    r_burn_choose:{v:'choose',line:'散步透透氣，或好好休息，兩個都算照顧自己。',ev:T('心很累的時候，選讓你覺得被照顧的那個')},
+    r_sad:{v:'rest',line:'今天先照顧心情。想動的話，散步 20 分鐘就好，不打卡也沒關係。',ev:T('難過的時候，休息本身就是在照顧自己')},
+    r_easy20:{v:'easy',line:'就當去散步，順便流個汗。',ev:R(SRC.tired)},
+    r_earned:{v:'rest',line:'這週已經很努力了，今天准你放假。',ev:T('休息日也是訓練的一部分')},
+    r_tomorrow:{v:'rest',line:'今天先休息，明天把運動排在第一件事，水果不會跑掉的。',ev:T('累到不想動的日子，好好睡一覺通常比硬撐更划算')}};
+}
+const evHTML=e=>e?`<p class="evi ${e.k}">${e.k==='r'?'📚 研究指出：':'💡 一般建議：'}${e.t}</p>`:'';
+let deckPath=[], deckDir='';
+function openDeck(){deckPath=['start'];deckDir='';$('#deck').hidden=false;document.documentElement.style.overflow='hidden';renderDeck()}
+function closeDeck(){$('#deck').hidden=true;document.documentElement.style.overflow=''}
+function renderDeck(){
+  const N=deckNodes(), id=deckPath[deckPath.length-1], node=N[id], qn=deckPath.filter(x=>x.startsWith('q')).length, isEnd=id.startsWith('r_');
+  const top=`<div class="deck-top">${deckPath.length>1&&!isEnd?'<button class="back" data-act="dback">← 上一題</button>':'<span></span>'}<button class="xbtn" data-act="dclose" aria-label="關閉">✕</button></div>`;
+  let card;
+  if(node.intro) card=`<div class="emo" aria-hidden="true">🤨</div><h3>喔？又來了？</h3><p>先別急著躺平。讓水果籃當一次你的判官，回答幾題就放你走。</p>
+    <div class="answers"><button class="pri" data-act="dnext" data-to="q1">好啦，問吧</button></div>`;
+  else if(node.q) card=`<div class="emo" aria-hidden="true">🤔</div><span class="qno">第 ${qn} 題</span><h3>${node.q}</h3>${node.sub?`<p>${node.sub}</p>`:''}
+    <div class="answers">${node.o.map(([t,ex,to])=>`<button data-act="dnext" data-to="${to}">${t}${ex?`<small>${ex}</small>`:''}</button>`).join('')}</div>`;
+  else if(node.tip) card=`<div class="emo" aria-hidden="true">💡</div><h3>${node.tip}</h3>${evHTML(node.ev)}
+    <div class="answers"><button class="pri" data-act="dnext" data-to="${node.to}">知道了，下一題</button></div>`;
+  else card=`<div class="drum" id="drum" aria-live="polite"></div><div id="verdict" hidden></div>`;
+  $('#deck').innerHTML=top+`<div class="dcard ${deckDir}">${card}</div>`;
+  if(isEnd) drumroll(node);
+}
+function drumroll(node){
+  const words=['登','、登','、登','、登……'], drum=$('#drum'), [emo,title,tone0]=KIND[node.v], go=tone0==='go';
+  words.forEach((w,i)=>setTimeout(()=>{if($('#deck').hidden)return;drum.insertAdjacentHTML('beforeend',`<span>${w}</span>`);if(soundOn){tone(98,0,.22,'triangle',.3,60);tone(196,0,.08,'square',.04)}},i*420));
+  setTimeout(()=>{if($('#deck').hidden)return;const v=$('#verdict');v.hidden=false;
+    v.innerHTML=`<div class="emo" aria-hidden="true">${emo}</div><h3 class="verdict${go?'':' rest'}">${title}</h3><p>${node.line}</p>${evHTML(node.ev)}
+      <div class="answers">${go?'<button class="pri" data-act="dgo">好啦好啦我去</button>':'<button class="pri" data-act="dclose">謝主隆恩</button>'}<button data-act="dagain">重來一次</button></div>`;
+    v.style.cssText='display:flex;flex-direction:column;align-items:center;gap:14px;width:100%';
+    if(node.v==='go'){rain(['grape','berry','melon','peach','banana','cherry'],26);if(soundOn)SFX.full()}
+    else if(go){const [cx,cy]=centerOf($('#verdict .emo'));burst(cx,cy,['grape','berry','#FFD54A','#7FD39A'],12,140);if(soundOn)SFX.stamp()}
+    else{if(!reduceMotion())for(let i=0;i<6;i++){const z=document.createElement('span');z.className='zz';z.textContent=i%2?'z':'Z';z.style.left=(30+Math.random()*40)+'%';z.style.top='40%';z.style.setProperty('--dx',(Math.random()*80-40)+'px');z.style.animationDelay=i*.25+'s';document.body.appendChild(z);setTimeout(()=>z.remove(),4000)}
+      if(soundOn)[784,659,523,392].forEach((f,i)=>tone(f,i*.18,.5,'sine',.09))}
+  },words.length*420+250);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#deck [data-act]');if(!b)return;e.stopPropagation();const a=b.dataset.act;
+  if(a==='dclose'){closeDeck();return}
+  if(a==='dnext'){deckPath.push(b.dataset.to);deckDir='';renderDeck();return}
+  if(a==='dback'){deckPath.pop();deckDir='backward';renderDeck();return}
+  if(a==='dagain'){deckPath=['start'];deckDir='';renderDeck();return}
+  if(a==='dgo'){closeDeck();toast('出發！到了記得點水果、按「已經出門了」');return}
+},true);
+
+/* ---------- appearance ---------- */
+function applyTheme(t){
+  const r=document.documentElement;
+  if(t==='light'||t==='dark')r.dataset.theme=t; else delete r.dataset.theme;
+  /* a forced theme also sets the status-bar colour, whatever the phone setting */
+  const L='#F2F7F1',Dk='#132019';
+  $('#tcLight').content=t==='dark'?Dk:L; $('#tcDark').content=t==='light'?L:Dk;
+  document.querySelectorAll('[data-theme-opt]').forEach(b=>b.setAttribute('aria-checked',b.dataset.themeOpt===(t||'auto')));
+}
+$('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-theme-opt]');if(!b)return;const t=b.dataset.themeOpt;local.set('theme',t);applyTheme(t)});
+applyTheme(local.get('theme')||'auto');
+
+/* ---------- update check ---------- */
+let latest=null;
+async function checkUpdate(){
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
+    const j=await r.json();
+    if(j.version&&j.version!==APP_VERSION){latest=j.version;$('#updateText').textContent=j.notes?`有新版本：${j.notes}`:'有新版本';$('#updateBar').hidden=false}
+  }catch(e){}
+}
+$('#updateBtn').addEventListener('click',async()=>{await flush();location.replace('./?v='+encodeURIComponent(latest||Date.now()))});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setInterval(checkUpdate,30*60*1000);
+checkUpdate();
+
+/* ---------- boot ---------- */
+render();
+(()=>{
+  try{ navigator.storage?.persist?.() }catch(e){}
+  if(!local.get('firstUse'))local.set('firstUse',Date.now());
+  loadAllLocal();
+  const saved=local.get('settings'), returning=!!local.get('menus')||Object.keys(allWeeks).length>0;
+  if(saved){SET=Object.assign(JSON.parse(JSON.stringify(DEFAULT_SET)),saved)}else if(returning){local.set('settings',SET)}
+  applySettings();
+  menus=local.get('menus')||(returning?STARTER_MENUS:TEMPLATE_MENUS); if(!menus.period)menus.period=STARTER_MENUS.period;
+  cycle=local.get('cycle')||{periods:[]};
+  loadWeek();
+  if(!saved&&!returning){sdraft=Object.assign(JSON.parse(JSON.stringify(DEFAULT_SET)),{menu:'template',pain:false});openSheet({t:'setup',step:1})}
+})();
+</script>
+<a href="../" aria-label="回莊園" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;width:30px;height:64px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:rgba(20,35,28,.78);color:#fff;font:13px/1 -apple-system,'PingFang TC',sans-serif;text-decoration:none;border-radius:0 10px 10px 0">莊園</a></body>
+</html>
