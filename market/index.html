@@ -127,16 +127,30 @@ function render(){
   $("past").innerHTML=past.length?past.map(p=>`<div class="row"><div class="t">${md(p.m)}–${md(p.end)}<span>額度 ${fmt(p.cap)}</span></div><div class="a">花 ${fmt(p.spent)}｜${p.left<0?"超過 "+fmt(-p.left):"剩 "+fmt(p.left)}</div></div>`).join(""):'<div class="empty">這是第一週。</div>';
 }
 
-async function load(){
-  const {data,error}=await sb.from("spend").select("id,item,amt,d,ts");
-  if(error){$("msg").textContent="讀取失敗，請重新整理";return}
-  rows=data; try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}
-  $("msg").textContent=""; render();
+// 沒網路時記的帳先放這裡，有網路再補送
+const OUT="market:outbox";
+const outbox=()=>{try{return JSON.parse(localStorage.getItem(OUT)||"[]")}catch(e){return[]}};
+const setOut=a=>{try{localStorage.setItem(OUT,JSON.stringify(a))}catch(e){}};
+async function sendOutbox(){
+  const a=outbox(); if(!a.length) return true;
+  const {error}=await sb.from("spend").upsert(a,{onConflict:"id"});
+  if(error) return false;
+  const sent=new Set(a.map(x=>x.id)); setOut(outbox().filter(x=>!sent.has(x.id))); return true;
 }
+async function load(){
+  const ok=await sendOutbox();
+  const {data,error}=await sb.from("spend").select("id,item,amt,d,ts");
+  const pend=outbox();
+  if(error){rows=[...rows.filter(r=>!pend.some(p=>p.id===r.id)),...pend];render();$("msg").textContent=pend.length?"沒有網路，有 "+pend.length+" 筆等有網路再送":"讀取失敗，請重新整理";return}
+  rows=[...data,...pend.filter(p=>!data.some(r=>r.id===p.id))]; try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}
+  $("msg").textContent=pend.length?"還有 "+pend.length+" 筆等有網路再送":""; render();
+}
+window.addEventListener("online",()=>{if(shown)load()});
 
 $("list").addEventListener("click",async e=>{
   const b=e.target.closest("button[data-id]"); if(!b) return;
   b.disabled=true;
+  if(outbox().some(x=>x.id===b.dataset.id)){setOut(outbox().filter(x=>x.id!==b.dataset.id));rows=rows.filter(r=>r.id!==b.dataset.id);render();return}
   const {error}=await sb.from("spend").delete().eq("id",b.dataset.id);
   if(error){$("msg").textContent="刪除失敗，再試一次";b.disabled=false;return}
   await load();
@@ -148,12 +162,13 @@ $("f").addEventListener("submit",async e=>{
   if(!item||!(amt>0)) return;
   const id="e"+Date.now()+Math.random().toString(36).slice(2,6);
   const btn=e.submitter; if(btn) btn.disabled=true;
-  const {error}=await sb.from("spend").insert({id,item,amt,d,ts:Date.now()});
-  if(btn) btn.disabled=false;
-  if(error){$("msg").textContent="沒存成功，再試一次";return}
+  const rec={id,item,amt,d,ts:Date.now()};
+  setOut([...outbox(),rec]); rows.push(rec); render();
   $("item").value="";$("amt").value="";$("d").value=ymd(new Date());
   await load();
-  $("msg").textContent=amt>=3000?"記好了。這筆 3,000 以上，錢從哪來想好了嗎？":"記好了 🐿️";
+  if(btn) btn.disabled=false;
+  const waiting=outbox().some(x=>x.id===id);
+  $("msg").textContent=(waiting?"先記在手機上，有網路會自動補送。":"記好了 🐿️")+(amt>=3000?"這筆 3,000 以上，錢從哪來想好了嗎？":"");
 });
 
 // 登入
