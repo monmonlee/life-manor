@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#14231c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#14231c;color:#eef5e8;font:16px/1.5 Huninn,'PingFang TC',sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:520px;margin:0 auto}
 header{padding:14px 14px 10px;display:grid;gap:8px}
@@ -25,6 +25,12 @@ h1{margin:0;font-size:22px;font-weight:400}
 .spot span{position:absolute;left:4px;bottom:4px;font-size:12px;padding:2px 6px;background:rgba(20,35,28,.82);white-space:nowrap}
 .spot:active span,.spot:focus-visible span{background:#f6c945;color:#14231c}
 .soon span{opacity:.7}
+.today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 14px 10px}
+.tile{display:block;min-height:58px;padding:8px 10px;background:#1e3329;border:2px solid #2e4b3c;color:#eef5e8;text-decoration:none}
+.tile b{display:block;font-weight:400;font-size:12px;color:#a9c0b0}
+.tile span{font-size:15px}
+.tile.done{border-color:#7fd18b}.tile.warn span{color:#f6c945}
+#chip{justify-self:start;font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border:2px solid #5b8f70;background:#1e3329;color:#eef5e8;cursor:pointer}
 #toast{margin:10px 14px;font-size:13px;color:#a9c0b0;min-height:20px}
 </style>
 </head>
@@ -32,9 +38,16 @@ h1{margin:0;font-size:22px;font-weight:400}
 <main>
 <header>
 <h1>人生莊園</h1>
-<div class="seasons" id="seasons"></div>
+<button id="chip" type="button" aria-live="polite"></button>
+<div class="seasons" id="seasons" hidden></div>
 <p id="desc"></p>
 </header>
+<nav class="today" aria-label="今天">
+<a class="tile" id="t-fish" href="fishing/"><b>🎣 晨釣・今天</b><span>—</span></a>
+<a class="tile" id="t-fruit" href="fruit/"><b>🍉 水果籃・本週</b><span>—</span></a>
+<a class="tile" id="t-money" href="market/"><b>🐿️ 這週還能花</b><span>—</span></a>
+<a class="tile" id="t-food" href="https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL" target="_blank" rel="noopener"><b>🍱 吃飯簿</b><span>記一餐 →</span></a>
+</nav>
 <div class="map">
 <svg viewBox="0 0 96 150" shape-rendering="crispEdges" aria-hidden="true" style="display:block;width:100%;height:auto">
       <rect x="0" y="0" width="96" height="27" data-c="sky"></rect>
@@ -129,29 +142,71 @@ h1{margin:0;font-size:22px;font-weight:400}
 {
 const P = {
       '春': { sky:'#bfe6f5', mtn:'#5f9a6a', cap:'#e9f2ef', grass:'#86c66f', grassDk:'#74b45f', path:'#d9c08f', tree:'#3f8a4c', treeHi:'#79c27a', fruit:'#f6f1f4', weed:'#4f7a3a', soil:'#8a6a4a', flA:'#f28cae', flB:'#f6c945', stem:'#3f8a4c', roof:'#c94f58', sand:'#e6d3a3', river:'#5fb0db', sea:'#3f8fc9', ripple:'#d8f0fb', fish:'#2f6f9f', snow:false,
-        desc:'春・濾泡期：精力回升，適合開新坑，正常難度' },
+        desc:'春・濾泡期：精力回升，適合試新東西、稍微加一點重量' },
       '夏': { sky:'#8fd3f4', mtn:'#3f8a55', cap:'#d8efe6', grass:'#5fb84f', grassDk:'#4fa544', path:'#e0c48a', tree:'#2f7a3f', treeHi:'#6cc06a', fruit:'#e84a4a', weed:'#3d6a2c', soil:'#7a5a3a', flA:'#e8628f', flB:'#f2a65a', stem:'#2f7a3f', roof:'#c94f58', sand:'#f0dca8', river:'#3fa0dc', sea:'#2a7fc4', ripple:'#cdeefc', fish:'#1f5f8f', snow:false,
-        desc:'夏・排卵期：精力最高，挑戰關卡，經驗值加倍' },
+        desc:'夏・排卵期：精力高峰，想挑戰重量就是這幾天' },
       '秋': { sky:'#f3d9a8', mtn:'#8a7a4a', cap:'#efe6d2', grass:'#b9b45a', grassDk:'#a5a04c', path:'#d6b47a', tree:'#c9772f', treeHi:'#f2a65a', fruit:'#8a2f2f', weed:'#6f6a2c', soil:'#7a5a3a', flA:'#d9773a', flB:'#b5713f', stem:'#6f6a2c', roof:'#a8453a', sand:'#e6cf9a', river:'#4a8fb0', sea:'#3a7aa0', ripple:'#cfe3ea', fish:'#2a5a78', snow:false,
-        desc:'秋・黃體期：目標下修，扣血減半，多吃 170 大卡是正常的' },
+        desc:'秋・黃體期：維持就好；多吃一百多大卡、情緒起伏都是荷爾蒙，不是你的問題' },
       '冬': { sky:'#cfd9e3', mtn:'#8a9aa8', cap:'#ffffff', grass:'#e6edf1', grassDk:'#d5dfe6', path:'#c3ccd3', tree:'#5f7f72', treeHi:'#e6edf1', fruit:'#5f7f72', weed:'#9aa8a0', soil:'#b9c3ca', flA:'#d5dfe6', flB:'#d5dfe6', stem:'#b9c3ca', roof:'#8a4b5a', sand:'#d5d9d6', river:'#7fa8c4', sea:'#5f8fb0', ripple:'#eef4f8', fish:'#3f6a88', snow:true,
-        desc:'冬・月經期：休息也算任務，暫停扣血，補鐵' }
+        desc:'冬・月經期：降低強度，休息也算數；多喝溫水、補鐵' }
     };
     
 const KEY='manor:season';
-let cur='冬';try{cur=localStorage.getItem(KEY)||'冬'}catch(e){}
-const box=document.getElementById('seasons');
+let manual='冬';try{manual=localStorage.getItem(KEY)||'冬'}catch(e){}
+let cur=manual, auto=null, preview=false;
+const box=document.getElementById('seasons'), chip=document.getElementById('chip');
+const EMO={冬:'❄️',春:'🌱',夏:'☀️',秋:'🍂'}, ORDER=['冬','春','夏','秋'];
 function paint(){
   const p=P[cur];
   document.querySelectorAll('[data-c]').forEach(el=>el.setAttribute('fill',p[el.dataset.c]));
   document.getElementById('snow').style.display=p.snow?'':'none';
   document.getElementById('desc').textContent=p.desc;
   box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===cur));
+  if(auto){chip.textContent=preview?EMO[cur]+' 預覽'+cur+'天（再點切換，重開回到今天）':EMO[cur]+' 今天是'+cur+'天・週期第 '+auto.day+' 天'+(auto.late?'（比預計晚 '+auto.late+' 天）':'');}
 }
-['冬','春','夏','秋'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{cur=k;try{localStorage.setItem(KEY,k)}catch(e){}paint()};box.appendChild(b)});
+window.__setAuto=a=>{auto=a; if(a){cur=a.season;chip.hidden=false;box.hidden=true}else{chip.hidden=true;box.hidden=false} paint()};
+chip.onclick=()=>{if(!auto)return;preview=true;cur=ORDER[(ORDER.indexOf(cur)+1)%4];paint()};
+chip.hidden=true; box.hidden=false;
+ORDER.forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{cur=k;try{localStorage.setItem(KEY,k)}catch(e){}paint()};box.appendChild(b)});
 document.querySelectorAll('.soon').forEach(b=>b.onclick=()=>{document.getElementById('toast').textContent=b.dataset.msg});
 paint();
 }
+</script>
+<script type="module">
+import { seasonOn, ymd } from "./lib/season.js";
+import { thisWeek } from "./lib/budget.js";
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const tile=(id,text,cls)=>{const t=document.getElementById(id);t.querySelector("span").textContent=text;t.classList.remove("done","warn");if(cls)t.classList.add(cls)};
+window.__setAuto(seasonOn());
+
+// 晨釣：今天的狀態
+(()=>{const r=get("fishing:day:"+ymd(new Date())), set=get("fishing:settings");
+  if(!r&&!set){tile("t-fish","還沒開始用");return}
+  if(r&&r.status==="caught") tile("t-fish","釣起 "+(r.fish||[]).length+" 條 🐟","done");
+  else if(r&&r.status==="splash") tile("t-fish","準時起床，魚脫鉤了","done");
+  else if(r&&r.late&&r.late.doneAt) tile("t-fish","晚起，但有做完","done");
+  else { const t=r&&r.target; const now=new Date(); const hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+    tile("t-fish", t&&hm<t ? "目標 "+t+" 起床" : "今天還沒釣", t&&hm<t ? "" : "warn"); }
+})();
+
+// 水果籃：本週重訓、有氧
+(()=>{const d=new Date(); d.setDate(d.getDate()-((d.getDay()+6)%7)); const w=get("fruit:week:"+ymd(d)), set=get("fruit:settings")||{};
+  const parts=set.parts?Object.values(set.parts).filter(p=>p.on).length:3, cardio=set.cardio||3;
+  const lifts=w&&w.lifts?Object.values(w.lifts).filter(x=>x&&x.done).length:0, climbs=w&&w.climbs?w.climbs.filter(x=>x&&x.done).length:0;
+  const name=set.cardioName||"有氧";
+  tile("t-fruit","重訓 "+lifts+"/"+parts+"・"+name+" "+climbs+"/"+cardio, lifts>=parts&&climbs>=cardio?"done":"");
+})();
+
+// 市集：先用手機上的快取，登入了再抓最新
+const money=rows=>{const w=thisWeek(rows); tile("t-money",(w.left<0?"超支 ":"")+fmt(Math.abs(w.left))+" 元", w.left<0?"warn":"")};
+const cache=get("market:spend-cache"); if(Array.isArray(cache)) money(cache);
+try{
+  const { sb } = await import("./lib/sb.js");
+  const { data:{ session } } = await sb.auth.getSession();
+  if(session){ const { data, error } = await sb.from("spend").select("id,item,amt,d,ts"); if(!error){ money(data); try{localStorage.setItem("market:spend-cache",JSON.stringify(data))}catch(e){} } }
+  else if(!Array.isArray(cache)) tile("t-money","到市集登入");
+}catch(e){}
 </script>
 </body>
 </html>
