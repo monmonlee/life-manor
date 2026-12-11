@@ -14,7 +14,7 @@
 <style>
 /* VOICE everyday, cozy storybook game
    IDEA a hand-inked field journal: parchment panels over an inked season landscape
-   PICTURE the season landscape is the manor map; each pin opens an app
+   PICTURE a framed area map over the season landscape; each place opens an app
    COLOUR parchment #ece0c2, ink #2b2622, sage #a9c07f, gold #c9932f
    TYPE Young Serif throughout, caps for panel headings
    LAYOUT one column: landscape with date card on top, quest sheet below */
@@ -25,7 +25,7 @@ body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,se
 .app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;display:flex;flex-direction:column;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 .app::after{content:"";position:fixed;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.33;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 .scene{position:relative;width:100%;flex:1;min-height:calc(min(100vw,480px) * 380 / 320)}
-.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene .l path,.scene .l rect,.scene .l ellipse{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
 .ink{background:var(--paper);border:2px solid var(--ink);border-radius:7px;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(43,38,34,.55),0 2px 0 rgba(0,0,0,.35)}
 .vine{position:absolute;width:30px;height:30px;pointer-events:none}
@@ -36,7 +36,11 @@ body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,se
 .clock{position:relative;padding:7px 10px 8px;text-align:center;min-width:92px}
 .clock b{display:block;font-weight:400;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid rgba(43,38,34,.4);padding-bottom:3px;margin-bottom:3px}
 .clock span{font-size:17px;font-variant-numeric:tabular-nums}
-.pin{position:absolute;width:46px;height:46px;border-radius:11px;overflow:hidden;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:var(--paper);border:2px solid var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.4);cursor:pointer;padding:0;font:inherit;color:inherit}
+.map{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 92px);bottom:66px;padding:8px}
+.map h5{font-weight:400;text-align:center;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;height:20px}
+.area{position:absolute;inset:30px 10px 10px;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.area svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;width:44px;height:44px;border-radius:11px;overflow:hidden;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:var(--paper);border:2px solid var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.4);cursor:pointer;padding:0;font:inherit;color:inherit}
 .pin img,.ico img{width:100%;height:100%;display:block;image-rendering:pixelated}
 .pin{overflow:visible}.pin img{border-radius:9px}.pin.done::after{content:"✦";position:absolute;right:-9px;top:-12px;font-size:16px;color:var(--gold);text-shadow:0 0 2px var(--paper),0 0 2px var(--paper)}
 .pin:active{transform:translate(-50%,-50%) scale(.94)}
@@ -58,7 +62,7 @@ body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,se
 .q em{font-style:normal;font-size:15px;line-height:1.2;white-space:nowrap;text-align:right}.q em small{font-size:12px}
 .tick{width:22px;height:22px}
 #toast{text-align:center;font-size:13px;color:var(--paper);min-height:20px;margin-top:6px}
-.pin span{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;letter-spacing:.04em;padding:1px 7px 2px;background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.pin span{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;letter-spacing:.03em;padding:0 6px 1px;background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -68,6 +72,7 @@ body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,se
       <div class="day ink"><h1 id="date">Today</h1><p id="season">&nbsp;</p><span id="v1"></span></div>
       <div class="clock ink"><b id="part">Day</b><span id="time">--:--</span><span id="v2"></span></div>
     </div>
+    <div class="map ink"><h5>⟡ The Manor ⟡</h5><div class="area" id="area"></div><span id="v5"></span><span id="v6"></span></div>
   </div>
   <section class="sheet ink">
     <div class="tab">Quests</div>
@@ -88,6 +93,7 @@ const FOOD = "https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL";
 const vine = pos => `<svg class="vine" viewBox="0 0 30 30" style="${pos}"><path d="M3 27C3 14 10 6 27 3" stroke="#4b6b3a" stroke-width="1.6" fill="none"/><path d="M8 17q-5-1-4-6q5 1 4 6zM14 10q-1-5 4-6q1 5-4 6zM21 6q2-4 6-2q-2 4-6 2z" fill="#86a85e" stroke="#2b2622" stroke-width=".8"/></svg>`;
 const orn = flip => `<svg viewBox="0 0 46 12" style="${flip ? "transform:scaleX(-1)" : ""}"><path d="M2 6h30" stroke="#2b2622" stroke-width="1"/><path d="M34 6q4-5 9-2q-4 1-9 2q4 3 9 2q-5 3-9-2z" fill="#86a85e" stroke="#2b2622" stroke-width=".7"/><circle cx="6" cy="6" r="1.6" fill="#2b2622"/></svg>`;
 $("v1").outerHTML = vine("left:-4px;bottom:-6px"); $("v2").remove();
+$("v5").outerHTML = vine("left:-4px;bottom:-6px"); $("v6").outerHTML = vine("right:-5px;top:-6px;transform:rotate(180deg)");
 $("v3").outerHTML = vine("right:-5px;top:-6px;transform:rotate(180deg)"); $("v4").outerHTML = vine("left:-5px;bottom:-6px");
 $("o1").outerHTML = orn(false); $("o2").outerHTML = orn(true);
 
@@ -103,6 +109,7 @@ const TIP = {
 function drawScene() {
   const box = $("scene"); box.querySelector("svg")?.remove();
   box.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 320 380" preserveAspectRatio="xMidYMax slice"><defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs><g class="l" filter="url(#rough)">${SCENES[S]()}${BUSH[S]()}</g></svg>`);
+  if (typeof drawMap === "function" && $("area")) try { drawMap() } catch (e) {}
   $("season").textContent = ph ? `${S} · Day ${ph.day} · ${EN[ph.season][1]}` : S;
 }
 const d = new Date();
@@ -114,17 +121,26 @@ function tickClock() {
 }
 tickClock(); setInterval(tickClock, 30000);
 
-// 地圖圖釘
-const PINS = [["fish", 80, 82, "fishing/", "Pier"], ["fruit", 20, 52, "fruit/", "Orchard"], ["home", 50, 46, null, "Manor"], ["bowl", 80, 52, FOOD, "Garden"], ["coin", 54, 66, "market/", "Market"]];
+// 莊園小地圖（B 版）：地點用小路連起來
+const PINS = [["fruit", 22, 22, "fruit/", "Orchard"], ["bowl", 78, 22, FOOD, "Garden"], ["home", 50, 48, null, "Manor"], ["coin", 24, 70, "market/", "Market"], ["fish", 78, 76, "fishing/", "Pier"]];
+const MAP = { Winter: ["#dfe1e6", "#8fa3b8", "#2f4a3a", "#c4a979", "#f1efe8"], Spring: ["#b9d48f", "#7f9fa0", "#4b6b3a", "#d9c08f", "#e58a8a"],
+  Summer: ["#a3c878", "#5d9a98", "#3f6a3a", "#e3cf9a", "#f1d27a"], Autumn: ["#d2b46a", "#8aa0a6", "#a8482f", "#e0c48a", "#e3b04a"] };
+function drawMap() {
+  const [g, w, t, path, cap] = MAP[S], P = PINS.map(([, x, y]) => [x * 2.52, y * 2.5]), [o, gd, hm, mk, pr] = P;
+  const road = `M${hm[0]} ${hm[1]}L${o[0]} ${o[1]}M${hm[0]} ${hm[1]}L${gd[0]} ${gd[1]}M${hm[0]} ${hm[1]}Q${hm[0] - 20} ${mk[1] - 10} ${mk[0]} ${mk[1]}M${hm[0]} ${hm[1]}Q${hm[0] + 30} ${pr[1] - 20} ${pr[0]} ${pr[1]}`;
+  const trees = [[18, 120], [232, 118], [126, 20], [100, 228], [236, 40], [16, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="${t}" stroke="#2b2622" stroke-width="1.2"/>${S === "Winter" ? `<path d="M${x - 10} ${y - 2}q10-10 20 0" fill="${cap}"/>` : `<circle cx="${x + 3}" cy="${y - 3}" r="2" fill="${cap}"/>`}`).join("");
+  $("area").querySelector("svg")?.remove();
+  $("area").insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 252 250" preserveAspectRatio="none"><rect width="252" height="250" fill="${g}"/><path d="M0 205q60-22 126 0t126-12V250H0z" fill="${w}" stroke="#2b2622" stroke-width="1.2"/><path d="${road}" stroke="${path}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="${road}" stroke="#2b2622" stroke-width="1" stroke-dasharray="3 4" fill="none"/>${trees}</svg>`);
+}
 const IMG = { fish: "fishing", fruit: "fruit", bowl: "food", coin: "market", home: "home" };
 const icon = k => `<img src="icons/apps/${IMG[k]}.png" alt="">`;
 const done = new Set();
 function drawPins() {
-  $("scene").querySelectorAll(".pin").forEach(p => p.remove());
-  $("scene").insertAdjacentHTML("beforeend", PINS.map(([k, x, y, href, label]) => href
+  $("area").querySelectorAll(".pin").forEach(p => p.remove());
+  $("area").insertAdjacentHTML("beforeend", PINS.map(([k, x, y, href, label]) => href
     ? `<a class="pin${done.has(k) ? " done" : ""}" href="${href}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""} aria-label="${label}" style="left:${x}%;top:${y}%">${icon(k)}<span>${label}</span></a>`
     : `<button class="pin" type="button" aria-label="${label}" data-soon style="left:${x}%;top:${y}%">${icon(k)}<span>${label}</span></button>`).join(""));
-  $("scene").querySelector("[data-soon]").onclick = () => { $("toast").textContent = "The house opens later." };
+  $("area").querySelector("[data-soon]").onclick = () => { $("toast").textContent = "The house opens later." };
 }
 
 // 任務清單
