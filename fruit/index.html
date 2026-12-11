@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><script>window.__ls=(function(P){var s;try{s=window.localStorage}catch(e){return null}function ks(){var a=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}return{getItem:function(k){return s.getItem(P+k)},setItem:function(k,v){s.setItem(P+k,v)},removeItem:function(k){s.removeItem(P+k)},key:function(i){var a=ks();return i<a.length?a[i]:null},get length(){return ks().length},clear:function(){ks().forEach(function(k){s.removeItem(P+k)})}}})('fruit:');</script>
+<head><script>window.__lsP='fruit:';window.__ls=(function(P){var s;try{s=window.localStorage}catch(e){return null}var DK="manor:dirty:"+P;function dirty(k){try{var d=JSON.parse(s.getItem(DK)||"[]");if(d.indexOf(k)<0){d.push(k);s.setItem(DK,JSON.stringify(d))}}catch(e){}if(window.__lsKick)window.__lsKick()}function ks(){var a=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}return{getItem:function(k){return s.getItem(P+k)},setItem:function(k,v){s.setItem(P+k,v);dirty(k)},removeItem:function(k){s.removeItem(P+k);dirty(k)},key:function(i){var a=ks();return i<a.length?a[i]:null},get length(){return ks().length},clear:function(){ks().forEach(function(k){s.removeItem(P+k);dirty(k)})}}})('fruit:');</script><script type="module" src="../lib/mirror.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>水果籃運動週卡</title>
@@ -1485,5 +1485,5 @@ render();
   if(!saved&&!returning){sdraft=Object.assign(JSON.parse(JSON.stringify(DEFAULT_SET)),{menu:'template',pain:false});openSheet({t:'setup',step:1})}
 })();
 </script>
-<a href="../" aria-label="回莊園" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;width:30px;height:64px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:rgba(20,35,28,.78);color:#fff;font:13px/1 -apple-system,'PingFang TC',sans-serif;text-decoration:none;border-radius:0 10px 10px 0">莊園</a></body>
+<a id="manor-handle" href="../" aria-label="回莊園" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;width:30px;height:64px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:rgba(20,35,28,.78);color:#fff;font:13px/1 -apple-system,'PingFang TC',sans-serif;text-decoration:none;border-radius:0 10px 10px 0">莊園</a></body>
 </html>
