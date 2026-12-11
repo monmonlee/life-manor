@@ -22,9 +22,9 @@
 :root{--ink:#2b2622;--paper:#ece0c2;--paper2:#ddcca6;--row:#f1e7cf;--sage:#a9c07f;--gold:#c9932f}
 html,body{height:100%}
 body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,serif;-webkit-tap-highlight-color:transparent}
-.app{max-width:480px;margin:0 auto;min-height:100%;position:relative;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.app{max-width:480px;margin:0 auto;min-height:100%;position:relative;display:flex;flex-direction:column;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 .app::after{content:"";position:fixed;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.33;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-.scene{position:relative;width:100%;aspect-ratio:320/380}
+.scene{position:relative;width:100%;flex:1;min-height:calc(100vw * 380 / 320);max-height:none}
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene .l path,.scene .l rect,.scene .l ellipse{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
 .ink{background:var(--paper);border:2px solid var(--ink);border-radius:7px;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(43,38,34,.55),0 2px 0 rgba(0,0,0,.35)}
@@ -36,9 +36,9 @@ body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,se
 .clock{position:relative;padding:7px 10px 8px;text-align:center;min-width:92px}
 .clock b{display:block;font-weight:400;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid rgba(43,38,34,.4);padding-bottom:3px;margin-bottom:3px}
 .clock span{font-size:17px;font-variant-numeric:tabular-nums}
-.pin{position:absolute;width:40px;height:40px;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:var(--paper);border:2px solid var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.4);cursor:pointer;padding:0;font:inherit;color:inherit}
-.pin svg{width:22px;height:22px}
-.pin.done::after{content:"✦";position:absolute;right:-7px;top:-10px;font-size:16px;color:var(--gold);text-shadow:0 0 2px var(--paper),0 0 2px var(--paper)}
+.pin{position:absolute;width:46px;height:46px;border-radius:11px;overflow:hidden;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:var(--paper);border:2px solid var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.4);cursor:pointer;padding:0;font:inherit;color:inherit}
+.pin img,.ico img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.pin{overflow:visible}.pin img{border-radius:9px}.pin.done::after{content:"✦";position:absolute;right:-9px;top:-12px;font-size:16px;color:var(--gold);text-shadow:0 0 2px var(--paper),0 0 2px var(--paper)}
 .pin:active{transform:translate(-50%,-50%) scale(.94)}
 .sheet{position:relative;margin:-28px 8px 0;padding:0 0 10px}
 .tab{position:absolute;top:-27px;left:12px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:4px 14px 8px;border:2px solid var(--ink);border-bottom:0;border-radius:7px 7px 0 0;background:var(--sage)}
@@ -46,15 +46,16 @@ body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,se
 .sheet h2 svg{width:46px;height:12px}
 .cnt{position:absolute;right:30px;top:14px;font-size:13px}
 .list{margin:0 10px;border:1.5px solid rgba(43,38,34,.6);border-radius:4px;overflow:hidden}
-.q{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px 9px 9px;background:var(--row);border-bottom:1.2px solid rgba(43,38,34,.35);color:inherit;text-decoration:none}
+.q{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px 9px 9px;background:var(--row);border-bottom:1.2px solid rgba(43,38,34,.35);color:inherit;text-decoration:none}
 .q:last-child{border-bottom:0}
 .q:active{background:var(--sage)}
+.q.miss b,.q.miss span,.q.miss em{opacity:.55}
 .q.now{background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.ico{width:38px;height:38px;border:1.5px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center;background:#f8f1de}
-.ico svg{width:24px;height:24px}
+.ico{width:40px;height:40px;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden;background:#f8f1de}
+
 .q b{display:block;font-weight:400;font-size:16px;line-height:1.15}
 .q span{font-size:13px;line-height:1.25;display:block;margin-top:2px}
-.q em{font-style:normal;font-size:15px;white-space:nowrap;text-align:right}
+.q em{font-style:normal;font-size:15px;line-height:1.2;white-space:nowrap;text-align:right}.q em small{font-size:12px}
 .tick{width:22px;height:22px}
 #toast{text-align:center;font-size:13px;color:var(--paper);min-height:20px;margin-top:10px}
 </style>
@@ -76,7 +77,7 @@ body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,se
   <p id="toast"></p>
 </div>
 <script type="module">
-import { icon, tick, SCENES, BUSH } from "./lib/scene.js";
+import { tick, SCENES, BUSH } from "./lib/scene.js";
 import { seasonOn, ymd } from "./lib/season.js";
 import { thisWeek } from "./lib/budget.js";
 const $ = id => document.getElementById(id);
@@ -113,14 +114,15 @@ function tickClock() {
 tickClock(); setInterval(tickClock, 30000);
 
 // 地圖圖釘
-const PINS = [["fish", 16, 86, "fishing/", "Morning catch"], ["fruit", 20, 58, "fruit/", "Workouts"], ["home", 50, 50, null, "House"], ["bowl", 81, 57, FOOD, "Meals"], ["coin", 33, 73, "market/", "Budget"]];
-const QC = { fish: "#7fa7c9", fruit: "#d97a76", bowl: "#e3c27a", coin: "#dea53c", home: "#c9a98a" };
+const PINS = [["fish", 16, 80, "fishing/", "Morning catch"], ["fruit", 20, 58, "fruit/", "Workouts"], ["home", 50, 50, null, "House"], ["bowl", 81, 57, FOOD, "Meals"], ["coin", 33, 73, "market/", "Budget"]];
+const IMG = { fish: "fishing", fruit: "fruit", bowl: "food", coin: "market", home: "home" };
+const icon = k => `<img src="icons/apps/${IMG[k]}.png" alt="">`;
 const done = new Set();
 function drawPins() {
   $("scene").querySelectorAll(".pin").forEach(p => p.remove());
   $("scene").insertAdjacentHTML("beforeend", PINS.map(([k, x, y, href, label]) => href
-    ? `<a class="pin${done.has(k) ? " done" : ""}" href="${href}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""} aria-label="${label}" style="left:${x}%;top:${y}%">${icon(k, QC[k])}</a>`
-    : `<button class="pin" type="button" aria-label="${label}" data-soon style="left:${x}%;top:${y}%">${icon(k, QC[k])}</button>`).join(""));
+    ? `<a class="pin${done.has(k) ? " done" : ""}" href="${href}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""} aria-label="${label}" style="left:${x}%;top:${y}%">${icon(k)}</a>`
+    : `<button class="pin" type="button" aria-label="${label}" data-soon style="left:${x}%;top:${y}%">${icon(k)}</button>`).join(""));
   $("scene").querySelector("[data-soon]").onclick = () => { $("toast").textContent = "The house opens later." };
 }
 
@@ -128,11 +130,11 @@ function drawPins() {
 const Q = { fish: {}, fruit: {}, bowl: {}, coin: {} };
 function drawList() {
   const rows = [["fish", "fishing/", "Morning catch"], ["fruit", "fruit/", "Workouts"], ["bowl", FOOD, "Meals"], ["coin", "market/", "Budget"]];
-  const firstOpen = rows.find(([k]) => !Q[k].done)?.[0];
+  const firstOpen = rows.find(([k]) => !Q[k].done && !Q[k].miss)?.[0];
   $("list").innerHTML = rows.map(([k, href, title]) => {
     const q = Q[k], ext = href.startsWith("http") ? ' target="_blank" rel="noopener"' : "";
-    const right = q.done ? tick("#86a85e") : `<em>${q.value ?? "–"}</em>`;
-    return `<a class="q${k === firstOpen ? " now" : ""}" href="${href}"${ext}><div class="ico">${icon(k, QC[k])}</div><div><b>${title}</b><span></span></div>${right}</a>`;
+    const right = q.done ? tick("#86a85e") : `<em>${q.value ?? "–"}${q.value2 ? `<br>Cardio ${q.value2}` : ""}</em>`;
+    return `<a class="q${k === firstOpen ? " now" : ""}${q.miss ? " miss" : ""}" href="${href}"${ext}><div class="ico">${icon(k)}</div><div><b>${title}</b><span></span></div>${right}</a>`;
   }).join("");
   [...$("list").children].forEach((el, i) => { el.querySelector("span").textContent = Q[rows[i][0]].sub || "" });
   const n = rows.filter(([k]) => Q[k].done).length;
@@ -147,7 +149,8 @@ function drawList() {
   else if (r && r.status === "splash") Object.assign(Q.fish, { done: true, sub: "Up on time, the fish got away" });
   else if (r && r.late && r.late.doneAt) Object.assign(Q.fish, { done: true, sub: "Late, but the route is done" });
   else { const now = new Date(), hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    Object.assign(Q.fish, { sub: t && hm < t ? `Alarm at ${t}` : "Not caught today", value: "–" }); }
+    const before = t ? hm < t : now.getHours() < 12;
+    Object.assign(Q.fish, before ? { sub: t ? `Alarm at ${t}` : "Before noon today", value: "–" } : { sub: "Missed today. Try tomorrow", value: "", miss: true }); }
 })();
 // 水果籃：本週
 (() => {
@@ -156,7 +159,7 @@ function drawList() {
   const parts = set.parts ? Object.values(set.parts).filter(p => p.on).length : 3, cardio = set.cardio || 3;
   const lifts = w && w.lifts ? Object.values(w.lifts).filter(x => x && x.done).length : 0;
   const climbs = w && w.climbs ? w.climbs.filter(x => x && x.done).length : 0;
-  Object.assign(Q.fruit, { done: lifts >= parts && climbs >= cardio, value: `${lifts}/${parts}`, sub: `Cardio ${climbs}/${cardio}. ${TIP[S].move}` });
+  Object.assign(Q.fruit, { done: lifts >= parts && climbs >= cardio, value: `Lift ${lifts}/${parts}`, sub: TIP[S].move, value2: `${climbs}/${cardio}` });
 })();
 Object.assign(Q.bowl, { value: "–", sub: TIP[S].food });
 const money = rows => { const w = thisWeek(rows), days = 7 - ((new Date().getDay() + 6) % 7);
@@ -174,10 +177,10 @@ try {
       ph = seasonOn(); if (ph) { S = EN[ph.season][0]; try { localStorage.setItem("manor:seasonEN", S) } catch (e) {} } drawScene(); }
     const fm = await sb.from("food_meal").select("kcal_low,kcal_high").eq("d", ymd(new Date(Date.now() - 4 * 3600000)));
     if (!fm.error && fm.data) { const lo = fm.data.reduce((a, r) => a + r.kcal_low, 0), hi = fm.data.reduce((a, r) => a + r.kcal_high, 0);
-      Object.assign(Q.bowl, fm.data.length ? { value: lo === hi ? `${fmt(lo)} kcal` : `${fmt(lo)}–${fmt(hi)}`, sub: TIP[S].food } : { value: "–", sub: "No meals logged yet" }); }
+      Object.assign(Q.bowl, fm.data.length ? { value: lo === hi ? `${fmt(lo)} kcal` : `${fmt(lo)}–${fmt(hi)}<br><small>kcal</small>`, sub: TIP[S].food } : { value: "–", sub: "No meals logged yet" }); }
     const sp = await sb.from("spend").select("id,item,amt,d,ts");
     if (!sp.error) { money(sp.data); try { localStorage.setItem("market:spend-cache", JSON.stringify(sp.data)) } catch (e) {} }
-    Q.fruit.sub = Q.fruit.sub.replace(/\. .*$/, ". " + TIP[S].move);
+    Q.fruit.sub = TIP[S].move;
     drawList();
   }
 } catch (e) {}
