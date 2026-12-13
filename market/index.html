@@ -214,6 +214,10 @@ function events(d,info){
     const ws=info.filter(w=>ymd(w.end)<="2026-12-20"), sur=ws.filter(w=>w.left>0).reduce((s,w)=>s+w.left,0), half=Math.floor(sur/2);
     if(sur>0) ev.push({id:"trip-2026-12",t:"✈️ 出國前：把結餘放進出國帳戶",b:`12/7 到 12/20 這 ${ws.length} 週省下 ${fmt(sur)}。一半 <b style="color:#fff">${fmt(half)}</b> 轉進出國帳戶當仙台零用錢，另一半留在活存。`});
   }
+  if(d.getDay()===0){ // 週日總結：記完這週的帳按一下，就看到這週結餘
+    const w=info.find(x=>ymd(x.end)===k);
+    if(w) ev.push({id:"close-"+ymd(w.m),past:1,t:"🧾 週日總結",b:`這週花了 ${fmt(w.spent)}，額度 ${fmt(w.cap)}。今天的帳都記好了，就按下面。`,btn:"✓ 這週都記好了"});
+  }
   if(dd===7) ev.push({id:"stmt-"+ym,t:"💳 信用卡結帳日",b:"這期帳單出來了，看一下金額，22 號會自動扣款。"});
   if(dd===20) ev.push(k==="2027-01-20"
     ?{id:"card-"+ym,t:"🔁 從緊急金轉 4 萬到活存",b:"1/22 會自動扣卡費，但薪水 1/31 才進來。出國刷的那部分從出國帳戶轉。"}
@@ -226,17 +230,24 @@ function events(d,info){
   }
   return ev;
 }
+// 週日總結按下去之後：這週結餘＋從 12/7 起累積省下的（這天和隔天顯示）
+function closed(info,sn,today){
+  const w=info.find(x=>{const k=ymd(x.end),t=ymd(today),y=ymd(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1));return (k===t||k===y)&&sn.includes("close-"+ymd(x.m))});
+  if(!w) return "";
+  const tot=info.filter(x=>sn.includes("close-"+ymd(x.m))&&x.left>0).reduce((a,x)=>a+x.left,0);
+  return `<div class="nw" style="border-color:#7fb58a"><div class="h"><span>✅ ${md(w.m)}–${md(w.end)} 這週總結好了</span></div><p style="font-size:15px;color:#fff">${w.left>=0?`這週結餘 <b style="font-size:22px">${fmt(w.left)}</b>`:`這週超過 <b style="font-size:22px">${fmt(-w.left)}</b>，下週額度會扣掉`}</p><p>從 12/7 起總結過的週，一共省下 ${fmt(tot)}</p><button type="button" data-undo="close-${ymd(w.m)}">剛剛按錯，取消</button></div>`;
+}
 function renderNews(info,today){
   const sn=seen(), out=[];
   for(let i=-3;i<=2;i++){const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);
-    for(const e of events(d,info)) if(!sn.includes(e.id)) out.push({...e,i});}
-  $("news").innerHTML=out.map(e=>`<div class="nw"><div class="h"><span>${e.t}</span><small>${e.i===0?"今天":e.i>0?e.i+" 天後":-e.i+" 天前"}</small></div><p>${e.b}</p>${e.list?e.list.map(([n,v])=>`<div class="li"><span>${n}</span><span>${fmt(v)}</span></div>`).join(""):""}<button type="button" data-seen="${e.id}">✓ 做好了</button></div>`).join("");
+    for(const e of events(d,info)) if(!sn.includes(e.id)&&!(e.past&&i>0)) out.push({...e,i});}
+  $("news").innerHTML=out.map(e=>`<div class="nw"><div class="h"><span>${e.t}</span><small>${e.i===0?"今天":e.i>0?e.i+" 天後":-e.i+" 天前"}</small></div><p>${e.b}</p>${e.list?e.list.map(([n,v])=>`<div class="li"><span>${n}</span><span>${fmt(v)}</span></div>`).join(""):""}<button type="button" data-seen="${e.id}">${e.btn||"✓ 做好了"}</button></div>`).join("")+closed(info,sn,today);
 }
 // 「做好了」存在雲端（kv app=market key=seen），手機按掉、電腦也不會再出現
 const setSeen=a=>{try{localStorage.setItem(SEEN,JSON.stringify(a))}catch(x){}};
 async function pushSeen(){const v=JSON.stringify(seen().slice(-200));await sb.from("kv").upsert({app:"market",key:"seen",value:v,updated_at:new Date().toISOString()},{onConflict:"user_id,app,key"})}
 async function pullSeen(){const {data}=await sb.from("kv").select("value").eq("app","market").eq("key","seen").maybeSingle();if(!data||!data.value)return;let c=[];try{c=JSON.parse(data.value)}catch(x){return}const m=[...new Set([...seen(),...c])];if(m.length!==seen().length){setSeen(m);render()}if(m.length!==c.length)pushSeen()}
-$("news").addEventListener("click",e=>{const b=e.target.closest("button[data-seen]");if(!b)return;setSeen([...new Set([...seen(),b.dataset.seen])]);render();pushSeen()});
+$("news").addEventListener("click",e=>{const u=e.target.closest("button[data-undo]");if(u){setSeen(seen().filter(x=>x!==u.dataset.undo));render();pushSeen();return}const b=e.target.closest("button[data-seen]");if(!b)return;setSeen([...new Set([...seen(),b.dataset.seen])]);render();pushSeen()});
 
 // 沒網路時記的帳先放這裡，有網路再補送
 const OUT="market:outbox";

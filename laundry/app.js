@@ -55,7 +55,15 @@ function drawToday() {
     ${cards.map(({ c, its, done }) => `<button class="card${done === its.length ? " done" : ""}" data-combo="${c[0]}"><span class="ic">${c[1]}</span><span class="tx"><b>${c[2]}</b><em>${c[3]}</em>${pips(done, its.length)}</span><span class="arr">›</span></button>`).join("")}
     ${late.map(it => `<button class="note" data-tick="${it.id}">${doneToday(it) ? "✓" : "⏰"} 到期了：${it.icon} ${esc(it.name)}（${everyTxt(it.every)}）${doneToday(it) ? "，做好了" : "，做完點這裡"}</button>`).join("")}
     ${!cards.length && !late.length ? `<p class="gentle">今天沒有要照顧的套餐，休息吧</p>` : ""}`;
-  $("tidyBtn").onclick = openTidy;
+  $("tidyBtn").onclick = () => t ? tidyMenu() : openTidy();
+}
+// 收好了之後再點：可以再收一次，或按錯了取消今天的紀錄（莊園的「房間整潔」也一起取消）
+function tidyMenu() {
+  $("sheet").innerHTML = `<div class="bar"><span>🧺 今天收好了</span><button id="ex">✕</button></div><div class="in" style="padding-bottom:12px">
+    <button class="big" id="again">再收一次</button><button class="big done" id="undo">剛剛按錯，取消今天的紀錄</button></div>`;
+  $("ov").hidden = false; $("ex").onclick = () => $("ov").hidden = true;
+  $("again").onclick = () => { $("ov").hidden = true; openTidy() };
+  $("undo").onclick = () => { put("tidy:" + TODAY(), null); const c = mGet("check:" + TODAY(), {}) || {}; if (c.tidy) { delete c.tidy; mSet("check:" + TODAY(), c) } $("ov").hidden = true; toast("取消了"); draw() };
 }
 function openCombo(c) {
   const [id, ic, name, after] = comboOf(c), all = items().filter(it => it.combo === id);
