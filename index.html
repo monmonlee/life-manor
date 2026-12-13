@@ -222,7 +222,7 @@ function readLocal() {
   const cache = get("market:spend-cache"); if (Array.isArray(cache)) money(cache); else V.market = { value: "–", sub: "Sign in at the market first" };
 }
 function money(rows) { const w = thisWeek(rows), d = 7 - ((now().getDay() + 6) % 7); V.market = { value: (w.left < 0 ? "−" : "") + "NT$" + fmt(Math.abs(w.left)), sub: `${d} day${d > 1 ? "s" : ""} left this week` } }
-const HREF = { fishing: "fishing/", fruit: "fruit/", food: FOOD, market: "market/" };
+const HREF = { fishing: "fishing/", fruit: "fruit/", food: "garden/", market: "market/" };
 function drawList() {
   const fr = focusRules(), sf = soft();
   const html = fr.map(r => {
