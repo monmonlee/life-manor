@@ -22,12 +22,21 @@ h1{font-size:17px;font-weight:500;color:var(--dim);margin:0 0 4px}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--dusk),var(--rose));border-radius:7px;transition:width .5s}
 .sub{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin-top:8px}
 .sub b{color:var(--ink);font-weight:500}
-form{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;margin:22px 0 8px}
+form{display:grid;grid-template-columns:minmax(0,1fr) 5.2em 46px;gap:8px;margin:20px 0 6px}
 input,button{font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
 input:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
-#d{grid-column:1}
-button.add{grid-column:2;background:var(--rose);color:#2a0e18;border:0;font-weight:700}
-.list{margin-top:14px}
+button.add{background:var(--rose);color:#2a0e18;border:0;font-weight:700;font-size:24px;padding:0;line-height:1}
+.bar2{display:flex;align-items:center;gap:10px;min-height:30px}
+.when{position:relative;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.when input{position:absolute;inset:0;opacity:0;min-height:0;width:100%;padding:0;border:0}
+.bar2 .msg{flex:1;min-height:0}
+.list{margin-top:8px}
+.day{display:flex;justify-content:space-between;font-size:13px;color:var(--dusk);margin:14px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.day:first-child{margin-top:4px}
+#list .row{padding:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#list .row button{display:none}
+#list .row.open button{display:block}
+#list .row.open{background:rgba(255,143,163,.06)}
 .row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .row .t{flex:1}
 .row .t span{display:block;font-size:13px;color:var(--dim)}
@@ -71,12 +80,11 @@ body.need-login #login{display:block}
   <div class="sub"><span>已花 <b id="spent">0</b></span><span>額度 <b id="cap">5,000</b></span><span>剩 <b id="days"></b> 天，一天約 <b id="perday"></b></span></div>
 
   <form id="f">
-    <input id="item" placeholder="花了什麼（午餐、衛生棉…）" autocomplete="off" required>
+    <input id="item" placeholder="花了什麼" autocomplete="off" required>
     <input id="amt" type="number" inputmode="numeric" min="1" placeholder="金額" required>
-    <input id="d" type="date" aria-label="日期">
-    <button class="add" type="submit">記一筆</button>
+    <button class="add" type="submit" aria-label="記一筆">＋</button>
   </form>
-  <div class="msg" id="msg">同步中…</div>
+  <div class="bar2"><label class="when">📅 <span id="dl">今天</span> ▾<input id="d" type="date" aria-label="日期"></label><div class="msg" id="msg">同步中…</div></div>
 
   <div class="list" id="list"></div>
   <h2>之前幾週</h2>
@@ -101,7 +109,10 @@ const WD="日一二三四五六";
 const KEY="market:spend-cache";
 let rows=[];
 try{const c=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(c))rows=c}catch(e){}
-$("d").value=ymd(new Date());
+const dayName=s=>{const t=ymd(new Date()),y=new Date();y.setDate(y.getDate()-1);if(s===t)return"今天";if(s===ymd(y))return"昨天";const d=parse(s);return md(d)+"（"+WD[d.getDay()]+"）"};
+const setD=v=>{$("d").value=v;$("dl").textContent=dayName(v)};
+setD(ymd(new Date()));
+$("d").addEventListener("change",()=>setD($("d").value||ymd(new Date())));
 
 function render(){
   const today=new Date(), thisMon=monday(today);
@@ -122,7 +133,8 @@ function render(){
   $("spent").textContent=fmt(w.spent); $("cap").textContent=fmt(w.cap);
   const daysLeft=7-((today.getDay()+6)%7); $("days").textContent=daysLeft;
   $("perday").textContent=fmt(Math.max(0,w.left)/daysLeft);
-  $("list").innerHTML=w.its.length?w.its.map(r=>{const d=parse(r.d);return `<div class="row"><div class="t">${esc(r.item)}<span>${md(d)}（${WD[d.getDay()]}）</span></div><div class="a">${fmt(r.amt)}</div><button data-id="${esc(r.id)}" aria-label="刪除">×</button></div>`}).join(""):'<div class="empty">這週還沒有記帳。</div>';
+  const byDay=[];for(const r of w.its){const g=byDay[byDay.length-1];if(g&&g.d===r.d)g.its.push(r);else byDay.push({d:r.d,its:[r]})}
+  $("list").innerHTML=byDay.length?byDay.map(g=>`<div class="day"><span>${dayName(g.d)}</span><span>${fmt(g.its.reduce((s,r)=>s+(+r.amt||0),0))}</span></div>`+g.its.map(r=>`<div class="row" data-r="${esc(r.id)}"><div class="t">${esc(r.item)}</div><div class="a">${fmt(r.amt)}</div><button data-id="${esc(r.id)}" aria-label="刪除">×</button></div>`).join("")).join(""):'<div class="empty">這週還沒有記帳。</div>';
   const past=info.slice(0,-1).reverse();
   $("past").innerHTML=past.length?past.map(p=>`<div class="row"><div class="t">${md(p.m)}–${md(p.end)}<span>額度 ${fmt(p.cap)}</span></div><div class="a">花 ${fmt(p.spent)}｜${p.left<0?"超過 "+fmt(-p.left):"剩 "+fmt(p.left)}</div></div>`).join(""):'<div class="empty">這是第一週。</div>';
 }
@@ -148,7 +160,8 @@ async function load(){
 window.addEventListener("online",()=>{if(shown)load()});
 
 $("list").addEventListener("click",async e=>{
-  const b=e.target.closest("button[data-id]"); if(!b) return;
+  const b=e.target.closest("button[data-id]");
+  if(!b){const r=e.target.closest(".row[data-r]");if(r){const o=r.classList.contains("open");$("list").querySelectorAll(".row.open").forEach(x=>x.classList.remove("open"));if(!o)r.classList.add("open")}return}
   b.disabled=true;
   if(outbox().some(x=>x.id===b.dataset.id)){setOut(outbox().filter(x=>x.id!==b.dataset.id));rows=rows.filter(r=>r.id!==b.dataset.id);render();return}
   const {error}=await sb.from("spend").delete().eq("id",b.dataset.id);
@@ -164,7 +177,7 @@ $("f").addEventListener("submit",async e=>{
   const btn=e.submitter; if(btn) btn.disabled=true;
   const rec={id,item,amt,d,ts:Date.now()};
   setOut([...outbox(),rec]); rows.push(rec); render();
-  $("item").value="";$("amt").value="";$("d").value=ymd(new Date());
+  $("item").value="";$("amt").value="";setD(ymd(new Date()));
   await load();
   if(btn) btn.disabled=false;
   const waiting=outbox().some(x=>x.id===id);
