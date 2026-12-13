@@ -83,6 +83,23 @@ h3 small{font-size:12px;font-weight:500;color:var(--slate)}
 .cta{display:flex;gap:10px;margin-top:10px}.cta .h{width:42px;height:42px;border-radius:12px;background:var(--slate);display:flex;align-items:center;justify-content:center;font-size:18px;position:relative}
 .cta .go{flex:1;background:var(--paper);color:var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;text-decoration:none}
 /* 買菜、庫存 */
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.door{background:var(--slate);color:#fff;border-radius:16px;padding:10px 12px;position:relative;min-height:84px;text-align:left;display:block;width:100%}
+.door .e{font-size:22px;display:block}.door b{display:block;font-size:15px}.door small{font-size:12px;opacity:.9}
+.door .n{position:absolute;right:12px;top:10px;font-size:20px;font-weight:800}
+.door.wide{grid-column:span 2;min-height:0}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yolk);margin-right:4px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.tile{background:#fff;border-radius:14px;padding:12px 4px 8px;text-align:center;color:var(--ink)}
+.tile b{display:block;font-size:15px;font-weight:800;line-height:1.25;word-break:break-all}.tile small{display:block;font-size:11px;color:var(--slate)}
+.tile.hot small{color:var(--red);font-weight:700}.tile.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.tile .lb{display:block;height:4px;border-radius:2px;background:#e3e1dc;margin:5px 8px 0;overflow:hidden}.tile .lb i{display:block;height:100%;background:var(--slate)}
+.opened{margin-top:12px}.opened .ci .img{display:none}
+.shg{font-size:13px;color:var(--slate);margin:12px 0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#fff;border-radius:14px;padding:3px 11px;font-size:13.5px;color:var(--ink)}
+.chip.low{background:var(--yolk)}.chip.out{background:transparent;box-shadow:inset 0 0 0 1.5px var(--gray);color:var(--slate)}
+.tipc{font-size:12.5px;color:var(--slate);background:#fff;border-radius:12px;padding:8px 10px;margin:14px 0 8px}
+.askc{background:#fff;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px}.askc .bs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.askc .pill{background:var(--ink);color:#fff}.askc .pill.p{background:#e3e1dc;color:var(--ink)}
 .add{display:flex;gap:8px;margin:4px 0 6px}
 .add input,.add select{flex:1;min-width:0;font:inherit;padding:9px 12px;border:0;border-radius:12px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--gray)}
 .add select{flex:0 0 auto}
@@ -177,9 +194,12 @@ function same(a, b) {
   return sh.length >= 2 ? lo.includes(sh) : lo.endsWith(sh);
 }
 const toks = s => String(s || "").split(/[、或／\/，,＋+]/).map(norm).filter(t => t && t !== "省略");
-const haveOf = n => stockL().find(s => s.where !== "現成" && same(s.n, n));
+const haveOf = n => stockL().find(s => s.where !== "現成" && !(s.where === "調味" && !s.left) && same(s.n, n));
+const isSea = n => /醬|醋|鹽|糖|胡椒|味噌|味醂|米酒|料酒|香油|麻油|七味|太白粉|地瓜粉|咖哩塊|豆瓣|蠔油|柴魚|高湯粉|雞粉|芝麻|辣椒粉|孜然|肉桂|油$/.test(norm(n));
+const seaOut = n => stockL().some(s => s.where === "調味" && !s.left && same(s.n, n));
 function ingState(x) {
   if (BASIC.includes(norm(x.n))) return { basic: true, ok: true };
+  if (isSea(x.n) && !seaOut(x.n)) return { basic: true, ok: true };
   const s = haveOf(x.n); if (s) return { ok: true, s };
   let omit = false;
   for (const w of x.swaps || []) { if (w.to === "省略") { omit = true; continue } for (const t of toks(w.to)) { const s2 = haveOf(t); if (s2) return { ok: true, sub: t, s: s2 } } }
@@ -234,6 +254,8 @@ function drawNav() {
   const nShop = shopL().filter(s => !s.done).length, soon = stockL().filter(s => s.exp && daysTo(s.exp) <= (s.where === "現成" ? 1 : 2)).length;
   $("nav").innerHTML = [["recipe", "📖", "食譜", 0], ["shop", "🛒", "買菜", nShop], ["stock", "📦", "庫存", soon]].map(([k, e, t, n]) => `<button type="button" data-view="${k}" aria-pressed="${view === k}"><i>${e}</i>${t}${n ? `<span class="badge">${n}</span>` : ""}</button>`).join("") + `<a href="${FOOD}" target="_blank" rel="noopener"><i>📷</i>吃飯簿</a>`;
 }
+// 一次性：以前放在櫃子裡的調味料搬到調味料架
+if (!jget("v-sea")) { const st = stockL(); let n = 0; for (const x of st) if (x.where !== "現成" && x.where !== "調味" && isSea(x.n) && !/麵|米粉|餅/.test(x.n)) { x.where = "調味"; x.left = x.left >= 2 ? 3 : 1; delete x.exp; n++ } if (n) setJ("stock", st); setJ("v-sea", 1) }
 // 吃飯簿「好食材」勾了「也放進廚房庫存」→ 先放 kitchen:inbox，這裡收進庫存
 function takeInbox() {
   const ib = (jget("inbox") || []).filter(x => x && x.n); if (!ib.length) return;
@@ -340,32 +362,58 @@ async function checkout(amt) {
 
 // ---- 📦 庫存 ----
 const PORT = ["一點點", "半份", "一份", "兩份", "一大鍋"];
+let door = "";
+const DOORS = [["現成", "🍲", "現成的"], ["冰箱", "🧊", "冰箱"], ["冷凍", "❄️", "冷凍"], ["櫃子", "🗄", "櫃子"], ["調味", "🧂", "調味料架"]];
+const SEAG = n => /醬油|醬|醋|味噌|味醂|番茄醬/.test(n) ? "醬" : /油$/.test(n) ? "油" : /粉|鹽|糖|胡椒|塊|芝麻|七味|乾/.test(n) ? "粉・乾貨" : "其他";
+const LV = { 3: "", 1: "・快沒了", 0: "・沒了" };
 function drawStock() {
-  const all = stockL(), ready = all.filter(s => s.where === "現成").sort((a, b) => (a.exp || "9999").localeCompare(b.exp || "9999")), st = all.filter(s => s.where !== "現成");
+  const all = stockL(), ready = all.filter(s => s.where === "現成").sort((a, b) => (a.exp || "9999").localeCompare(b.exp || "9999")), st = all.filter(s => s.where !== "現成" && s.where !== "調味"), sea = all.filter(s => s.where === "調味");
   const rrow = s => `<div class="ci"><button type="button" class="img" data-kid="${s.id}">🍲</button><button type="button" class="nm" data-kid="${s.id}" style="text-align:left">${esc(s.n)}<small>${esc(s.q || "一份")}${s.exp ? ` ・ <span class="exp${daysTo(s.exp) <= 1 ? " soon" : ""}">${expTxt(s.exp)}</span>` : ""}</small></button><button type="button" class="pill" style="background:var(--ink);color:#fff" data-eat="${s.id}">吃掉了</button></div>
     ${openStock.has(s.id) ? `<div class="ed" data-ed="${s.id}"><span class="muted">名字</span><div class="seg"><input data-rname value="${esc(s.n)}" maxlength="30" style="flex:1;font:inherit;padding:4px 9px;border:0;border-radius:9px;background:var(--paper);color:var(--ink)"></div>
       <span class="muted">份量</span><div class="seg">${PORT.map(t => `<button type="button" data-port="${t}" aria-pressed="${(s.q || "一份") === t}">${t}</button>`).join("")}</div>
       <span class="muted">什麼時候要吃完</span><div class="seg"><input type="date" data-exp value="${s.exp || ""}"></div>
       <button type="button" class="mini" data-half>吃了一些（份量少一格）</button><button type="button" class="mini" data-drop>拿掉</button></div>` : ""}`;
-  const allSoon = all, soon = allSoon.filter(s => s.where !== "現成" && s.exp && daysTo(s.exp) <= 3).sort((a, b) => a.exp.localeCompare(b.exp));
   const sortK = s => (s.exp || "9999") + s.n;
   const row = s => `<div class="ci"><button type="button" class="img" data-kid="${s.id}">${iconOf(s.n) ? pic(iconOf(s.n)) : SECEMO[secOf(s.n)]}</button><button type="button" class="nm" data-kid="${s.id}" style="text-align:left">${esc(s.n)}<small>${s.exp ? `<span class="exp${daysTo(s.exp) <= 2 ? " soon" : ""}">${expTxt(s.exp)}</span>` : "點一下可以改"}</small></button><span class="pips">${[1, 2, 3].map(n => `<i class="${s.left >= n ? "on" : ""}"></i>`).join("")}</span></div>
     ${openStock.has(s.id) ? `<div class="ed" data-ed="${s.id}"><span class="muted">還剩多少</span><div class="seg">${LEFT.map(([n, t]) => `<button type="button" data-left="${n}" aria-pressed="${s.left === n}">${t}</button>`).join("")}</div>
       <span class="muted">放哪裡</span><div class="seg">${["冰箱", "冷凍", "櫃子"].map(w => `<button type="button" data-where="${w}" aria-pressed="${s.where === w}">${w}</button>`).join("")}</div>
       <span class="muted">什麼時候要吃完（可不填）</span><div class="seg"><input type="date" data-exp value="${s.exp || ""}">${s.exp ? `<button type="button" data-noexp>不填</button>` : ""}</div>
       <button type="button" class="mini r" data-used>用完了 → 加進買菜清單</button><button type="button" class="mini" data-drop>拿掉</button></div>` : ""}`;
+  const soon = all.filter(s => s.where !== "調味" && s.exp && daysTo(s.exp) >= 0 && daysTo(s.exp) <= (s.where === "現成" ? 1 : 2)).sort((a, b) => a.exp.localeCompare(b.exp));
+  const gone = ready.filter(s => s.exp && daysTo(s.exp) < 0);
   const cook = soon.filter(s => s.where !== "現成").length ? recipes().filter(r => (r.ingredients || []).some(x => soon.some(s => same(s.n, x.n) || (x.swaps || []).some(w => toks(w.to).some(t => same(t, s.n)))))) : [];
-  $("main").innerHTML = `<h2>庫存</h2>
-    <h3>🍲 現成的<small>剩菜、家人煮的</small></h3>
-    <form class="add" id="readyAdd"><input id="readyIn" placeholder="例如 餐廳剩的牛肉" maxlength="30" autocomplete="off"><select id="readyQ" aria-label="份量">${PORT.map(t => `<option${t === "一份" ? " selected" : ""}>${t}</option>`).join("")}</select><button>加入</button></form>
-    ${ready.map(rrow).join("")}
-    <h3>🥕 食材</h3>
-    <a class="rec" href="${CAM}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;background:#fff;border-radius:16px;padding:10px 12px"><span style="font-size:26px">📷</span><div><b>廚房相機：拍包裝</b><p>Claude 讀營養標示和保存期限，存好就放進這裡，快過期會提醒你</p></div></a>
-    <form class="add" id="stockAdd"><input id="stockIn" placeholder="家裡有什麼？" maxlength="30" autocomplete="off"><select id="stockWh" aria-label="放哪裡"><option>冰箱</option><option>冷凍</option><option>櫃子</option></select><button>加入</button></form>
-    ${soon.length ? `<div class="soonc"><b>⏰ 快要吃完</b>${soon.map(s => `<div class="r"><span>${s.where === "現成" ? "🍲 " : ""}${esc(s.n)}</span><span class="exp soon">${expTxt(s.exp)}</span></div>`).join("")}${cook.length ? `<p style="font-size:12.5px;opacity:.8;margin-top:4px">可以煮：${cook.map(r => esc(r.name)).join("、")}</p>` : ""}</div>` : ""}
-    ${st.length ? ["冰箱", "冷凍", "櫃子"].map(w => { const its = st.filter(s => (s.where || "櫃子") === w).sort((a, b) => sortK(a).localeCompare(sortK(b))); return its.length ? `<h3>${{ 冰箱: "🧊", 冷凍: "❄️", 櫃子: "🗄" }[w]} ${w}<small>${its.length} 樣</small></h3>${its.map(row).join("")}` : "" }).join("")
-      : `<div class="empty">食材還是空的。<br>上面直接加，或買菜結帳後自動放進來。</div>`}`;
+  const asks = gone.map(s => `<div class="askc">🤔 <b>${esc(s.n)}</b>過了要吃完的日期，還在嗎？<div class="bs"><button type="button" class="pill" data-eat="${s.id}">吃掉了</button><button type="button" class="pill p" data-toss="${s.id}">丟掉了</button><button type="button" class="pill p" data-ext="${s.id}">還在，延 1 天</button></div></div>`).join("");
+  const tile = s => { const isR = s.where === "現成", sub = s.exp ? expTxt(s.exp) : isR ? (s.q || "一份") : (LEFT.find(l => l[0] === s.left) || [0, ""])[1] || "點一下可以改", hot = s.exp && daysTo(s.exp) <= (isR ? 1 : 2);
+    return `<button type="button" class="tile${hot ? " hot" : ""}${openStock.has(s.id) ? " on" : ""}" data-kid="${s.id}"><b>${esc(s.n)}</b><small>${sub}</small><span class="lb"><i style="width:${isR ? Math.max(10, 100 - (PORT.length - 1 - PORT.indexOf(s.q || "一份")) * 20) : (s.left || 3) / 3 * 100}%"></i></span></button>` };
+  if (!door) {
+    const warn = w => { const its = w === "現成" ? ready : w === "調味" ? sea : st.filter(s => (s.where || "櫃子") === w);
+      if (w === "調味") { const lo = its.filter(s => s.left < 3); return [its.length, lo.length ? lo.slice(0, 3).map(s => s.n).join("、") + (lo.some(s => !s.left) ? " 要買" : " 快沒了") : "都還有"] }
+      const h = its.filter(s => s.exp && daysTo(s.exp) <= (w === "現成" ? 1 : 2)).length; return [its.length, h ? `${h} 樣${w === "現成" ? "要先吃" : "快過期"}` : its.length ? "都還好" : "空的"] };
+    $("main").innerHTML = `<h2>庫存</h2>${asks}
+      ${soon.length ? `<div class="soonc"><b>⏰ 這幾天要吃掉</b>${soon.map(s => `<div class="r"><span>${esc(s.n)}</span><span class="exp soon">${expTxt(s.exp)}</span></div>`).join("")}${cook.length ? `<p style="font-size:12.5px;opacity:.8;margin-top:4px">可以煮：${cook.map(r => esc(r.name)).join("、")}</p>` : ""}</div>` : ""}
+      <div class="doors">${DOORS.map(([w, e, t]) => { const [n, x] = warn(w); return `<button type="button" class="door${w === "調味" ? " wide" : ""}" data-door="${w}"><span class="e">${e}</span><b>${t}</b><small>${/快|要/.test(x) ? '<span class="dot"></span>' : ""}${esc(x)}</small><span class="n">${n}</span></button>` }).join("")}</div>
+      <a class="rec" href="${CAM}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;background:#fff;border-radius:16px;padding:10px 12px;margin-top:14px"><span style="font-size:26px">📷</span><div><b>廚房相機：拍包裝</b><p>Claude 讀營養標示和保存期限，存好就放進這裡，快過期會提醒你</p></div></a>`;
+    return;
+  }
+  const [, de, dt] = DOORS.find(d => d[0] === door);
+  const head = `<button type="button" class="link" data-door="" style="font-weight:700;font-size:14px;color:var(--ink);display:block;text-align:left;margin-top:8px">‹ 庫存</button><h2>${de} ${dt} <small class="muted">${door === "現成" ? ready.length : door === "調味" ? sea.length : st.filter(s => (s.where || "櫃子") === door).length} 樣</small></h2>`;
+  if (door === "調味") {
+    const G = ["醬", "油", "粉・乾貨", "其他"];
+    $("main").innerHTML = head + `<form class="add" id="seaAdd"><input id="seaIn" placeholder="例如 醬油、七味粉" maxlength="20" autocomplete="off"><button>加入</button></form>
+      ${G.map(g => { const its = sea.filter(s => (s.g || SEAG(s.n)) === g).sort((a, b) => a.n.localeCompare(b.n)); return its.length ? `<h4 class="shg">${g}</h4><div class="chips">${its.map(s => `<button type="button" class="chip${s.left === 1 ? " low" : s.left === 0 ? " out" : ""}" data-sea="${s.id}">${esc(s.n)}${LV[s.left] ?? ""}${seaEdit ? " ✕" : ""}</button>`).join("")}</div>` : "" }).join("") || `<div class="empty">調味料架還是空的，上面加幾樣家裡有的。</div>`}
+      <p class="tipc">點一下換狀態：有 → 快沒了 → 沒了（自動加進買菜清單）→ 有。<br>不用記期限，也不用記剩多少。做菜比對時調味料都算家裡有，除非標了「沒了」。</p>
+      <button type="button" class="mini" id="seaEd">${seaEdit ? "整理好了" : "✎ 整理（拿掉不要的）"}</button>`;
+    return;
+  }
+  const its = door === "現成" ? ready : st.filter(s => (s.where || "櫃子") === door).sort((a, b) => sortK(a).localeCompare(sortK(b)));
+  const op = its.filter(s => openStock.has(s.id));
+  $("main").innerHTML = head + (door === "現成"
+      ? `${asks}<form class="add" id="readyAdd"><input id="readyIn" placeholder="例如 餐廳剩的牛肉" maxlength="30" autocomplete="off"><select id="readyQ" aria-label="份量">${PORT.map(t => `<option${t === "一份" ? " selected" : ""}>${t}</option>`).join("")}</select><button>加入</button></form>`
+      : `<form class="add" id="stockAdd"><input id="stockIn" placeholder="${dt}裡有什麼？" maxlength="30" autocomplete="off"><input type="hidden" id="stockWh" value="${door}"><button>加入</button></form>`)
+    + (its.length ? `<div class="tiles">${its.map(tile).join("")}</div>` : `<div class="empty">這裡還是空的。</div>`)
+    + op.map(s => `<div class="opened">${door === "現成" ? rrow(s) : row(s)}</div>`).join("");
 }
+let seaEdit = false;
 function editStock(id, f) { const st = stockL(), s = st.find(x => x.id === id); if (!s) return; if (f(s) === "del") st.splice(st.indexOf(s), 1); setJ("stock", st); drawAll() }
 
 // ---- 扣庫存（吃飯簿記了食譜上的菜之後）----
@@ -411,6 +459,12 @@ document.addEventListener("click", e => {
   const sd = t.closest("[data-sid]"); if (sd) { const l = shopL(), s = l.find(x => x.id === sd.dataset.sid); if (s) { s.done = !s.done; setJ("shop", l); drawAll() } return }
   const q = t.closest("[data-q]"); if (q) { const l = shopL(), s = l.find(x => x.id === q.dataset.qid); if (s) { const n = (s.qty || 1) + Number(q.dataset.q); if (n < 1) l.splice(l.indexOf(s), 1); else s.qty = Math.min(n, 99); setJ("shop", l); drawAll() } return }
   if (t.id === "noPay") { checkout(0); return }
+  const dr = t.closest("[data-door]"); if (dr) { door = dr.dataset.door; openStock.clear(); seaEdit = false; drawAll(); scrollTo(0, 0); return }
+  if (t.id === "seaEd") { seaEdit = !seaEdit; drawAll(); return }
+  const se = t.closest("[data-sea]"); if (se) { const id = se.dataset.sea; if (seaEdit) return editStock(id, () => "del");
+    return editStock(id, x => { x.left = x.left === 3 ? 1 : x.left === 1 ? 0 : 3; if (x.left === 0) { addShop(x.n); toast(`${x.n} 加進買菜清單了`) } }) }
+  const to = t.closest("[data-toss]"); if (to) { setJ("stock", stockL().filter(x => x.id !== to.dataset.toss)); drawAll(); return }
+  const xt = t.closest("[data-ext]"); if (xt) return editStock(xt.dataset.ext, x => { const d = new Date(today + "T12:00"); d.setDate(d.getDate() + 1); x.exp = ymd(d) });
   const ea = t.closest("[data-eat]"); if (ea) { const s = stockL().find(x => x.id === ea.dataset.eat); setJ("stock", stockL().filter(x => x.id !== ea.dataset.eat)); toast(s ? `${s.n} 吃掉了，記得在吃飯簿記這餐` : ""); drawAll(); return }
   const ed = t.closest("[data-ed]");
   if (ed) { const id = ed.dataset.ed;
@@ -430,6 +484,8 @@ document.addEventListener("submit", e => {
   if (e.target.id === "paid") { const a = +$("amt").value; if (a > 0) checkout(a); else $("amt").focus() }
   if (e.target.id === "readyAdd") { const v = $("readyIn").value.trim().slice(0, 30); if (!v) return; const d = new Date(today + "T12:00"); d.setDate(d.getDate() + 2);
     setJ("stock", [...stockL(), { id: uid(), n: v, q: $("readyQ").value, where: "現成", left: 3, exp: ymd(d), at: Date.now() }]); drawAll(); return }
+  if (e.target.id === "seaAdd") { const v = $("seaIn").value.trim().slice(0, 20); if (!v) return; const st = stockL(), ex = st.find(x => x.where === "調味" && x.n === v);
+    if (ex) ex.left = 3; else st.push({ id: uid(), n: v, where: "調味", left: 3, at: Date.now() }); setJ("stock", st); drawAll(); $("seaIn").focus(); return }
   if (e.target.id === "stockAdd") { const v = $("stockIn").value.trim().slice(0, 30); if (!v) return; const st = stockL(), ex = st.find(x => x.where !== "現成" && same(x.n, v));
     if (ex) { ex.left = 3; ex.where = $("stockWh").value } else st.push({ id: uid(), n: v, where: $("stockWh").value, left: 3, exp: null, at: Date.now() });
     setJ("stock", st); drawAll(); $("stockIn").focus() }
