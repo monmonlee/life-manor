@@ -735,16 +735,11 @@ function renderCycle(){
   const today=now(), ph=phaseOn(today), S=ph&&SEASONS[ph.season];
   const head=S?`<div class="cycle-top"><span class="season s-${ph.season}">${S.e} ${S.n}・${S.ph}</span>
       <span class="cycle-sub">${ph.season==='winter'?`經期第 ${ph.day} 天`:`週期第 ${ph.day} 天 · 預計下次 ${md(ph.next)}`}</span></div>
-      <p>${ph.late?'比預計晚了幾天，月經來了的話記得按下面的按鈕。':S.tip}</p>`
+      <p>${ph.late?'比預計晚了幾天，月經來了的話記得到莊園記一下。':S.tip}</p>`
     :`<div class="cycle-top"><span class="season">週期</span><span class="cycle-sub">還沒有紀錄</span></div>
-      <p>月經來的那天按下面的按鈕，app 會幫你推算現在是春、夏、秋還是冬。</p>`;
-  const btn=ph&&ph.open?`<button class="cbtn" data-act="pend">月經今天結束了</button>`:`<button class="cbtn main" data-act="pstart">月經今天來了</button>`;
-  const rows=[...cycle.periods].map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="prow">
-      <label>開始<input type="date" id="ps-${i}" data-pi="${i}" data-pf="start" value="${x.start||''}"></label>
-      <label>結束<input type="date" id="pe-${i}" data-pi="${i}" data-pf="end" value="${x.end||''}"></label>
-      <button data-act="pdel" data-i="${i}" aria-label="刪除這筆月經紀錄">✕</button></div>`).join('');
-  $('#cycle').innerHTML=`${head}${btn}<details id="pdet"${pdetOpen?' open':''}><summary>編輯月經紀錄（${cycle.periods.length} 筆）</summary>${rows}
-    <button class="cbtn" style="width:100%;margin-top:8px" data-act="padd">＋ 補一筆過去的紀錄</button></details>`;
+      <p>月經來的那天到莊園記一下，這裡會幫你推算現在是春、夏、秋還是冬。</p>`;
+  // 12/13 起經期只在莊園記（季節頁），水果籃、吃飯簿都讀同一份
+  $('#cycle').innerHTML=`${head}<a class="cbtn main" style="text-align:center;text-decoration:none" href="https://monmonlee.github.io/life-manor/season.html#cycle">在莊園記經期 →</a>`;
 }
 let pdetOpen=false;
 document.addEventListener('toggle',e=>{if(e.target.id==='pdet')pdetOpen=e.target.open},true);
