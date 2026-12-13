@@ -329,9 +329,14 @@ async function checkout(amt) {
 }
 
 // ---- 📦 庫存 ----
+const PORT = ["一點點", "半份", "一份", "兩份", "一大鍋"];
 function drawStock() {
   const all = stockL(), ready = all.filter(s => s.where === "現成").sort((a, b) => (a.exp || "9999").localeCompare(b.exp || "9999")), st = all.filter(s => s.where !== "現成");
-  const rrow = s => `<div class="ci"><span class="img">🍲</span><div class="nm">${esc(s.n)}<small>${s.exp ? `<span class="exp${daysTo(s.exp) <= 1 ? " soon" : ""}">${expTxt(s.exp)}</span>` : ""}</small></div><button type="button" class="pill" style="background:var(--ink);color:#fff" data-eat="${s.id}">吃掉了</button></div>`;
+  const rrow = s => `<div class="ci"><button type="button" class="img" data-kid="${s.id}">🍲</button><button type="button" class="nm" data-kid="${s.id}" style="text-align:left">${esc(s.n)}<small>${esc(s.q || "一份")}${s.exp ? ` ・ <span class="exp${daysTo(s.exp) <= 1 ? " soon" : ""}">${expTxt(s.exp)}</span>` : ""}</small></button><button type="button" class="pill" style="background:var(--ink);color:#fff" data-eat="${s.id}">吃掉了</button></div>
+    ${openStock.has(s.id) ? `<div class="ed" data-ed="${s.id}"><span class="muted">名字</span><div class="seg"><input data-rname value="${esc(s.n)}" maxlength="30" style="flex:1;font:inherit;padding:4px 9px;border:0;border-radius:9px;background:var(--paper);color:var(--ink)"></div>
+      <span class="muted">份量</span><div class="seg">${PORT.map(t => `<button type="button" data-port="${t}" aria-pressed="${(s.q || "一份") === t}">${t}</button>`).join("")}</div>
+      <span class="muted">什麼時候要吃完</span><div class="seg"><input type="date" data-exp value="${s.exp || ""}"></div>
+      <button type="button" class="mini" data-half>吃了一些（份量少一格）</button><button type="button" class="mini" data-drop>拿掉</button></div>` : ""}`;
   const allSoon = all, soon = allSoon.filter(s => s.where !== "現成" && s.exp && daysTo(s.exp) <= 3).sort((a, b) => a.exp.localeCompare(b.exp));
   const sortK = s => (s.exp || "9999") + s.n;
   const row = s => `<div class="ci"><button type="button" class="img" data-kid="${s.id}">${iconOf(s.n) ? pic(iconOf(s.n)) : SECEMO[secOf(s.n)]}</button><button type="button" class="nm" data-kid="${s.id}" style="text-align:left">${esc(s.n)}<small>${s.exp ? `<span class="exp${daysTo(s.exp) <= 2 ? " soon" : ""}">${expTxt(s.exp)}</span>` : "點一下可以改"}</small></button><span class="pips">${[1, 2, 3].map(n => `<i class="${s.left >= n ? "on" : ""}"></i>`).join("")}</span></div>
@@ -342,7 +347,7 @@ function drawStock() {
   const cook = soon.filter(s => s.where !== "現成").length ? recipes().filter(r => (r.ingredients || []).some(x => soon.some(s => same(s.n, x.n) || (x.swaps || []).some(w => toks(w.to).some(t => same(t, s.n)))))) : [];
   $("main").innerHTML = `<h2>庫存</h2>
     <h3>🍲 現成的<small>剩菜、家人煮的</small></h3>
-    <form class="add" id="readyAdd"><input id="readyIn" placeholder="例如 餐廳剩的牛肉" maxlength="30" autocomplete="off"><button>加入</button></form>
+    <form class="add" id="readyAdd"><input id="readyIn" placeholder="例如 餐廳剩的牛肉" maxlength="30" autocomplete="off"><select id="readyQ" aria-label="份量">${PORT.map(t => `<option${t === "一份" ? " selected" : ""}>${t}</option>`).join("")}</select><button>加入</button></form>
     ${ready.map(rrow).join("")}
     <h3>🥕 食材</h3>
     <form class="add" id="stockAdd"><input id="stockIn" placeholder="家裡有什麼？" maxlength="30" autocomplete="off"><select id="stockWh" aria-label="放哪裡"><option>冰箱</option><option>冷凍</option><option>櫃子</option></select><button>加入</button></form>
@@ -401,6 +406,8 @@ document.addEventListener("click", e => {
     const l = t.closest("[data-left]"); if (l) return editStock(id, s => { s.left = +l.dataset.left });
     const w = t.closest("[data-where]"); if (w) return editStock(id, s => { s.where = w.dataset.where });
     if (t.closest("[data-noexp]")) return editStock(id, s => { s.exp = null });
+    const po = t.closest("[data-port]"); if (po) return editStock(id, s => { s.q = po.dataset.port });
+    if (t.closest("[data-half]")) { const s0 = stockL().find(x => x.id === id), i = PORT.indexOf((s0 && s0.q) || "一份"); if (i <= 0) { openStock.delete(id); toast("吃完了，記得在吃飯簿記這餐"); return editStock(id, () => "del") } return editStock(id, s => { s.q = PORT[i - 1] }) }
     if (t.closest("[data-used]")) { const s = stockL().find(x => x.id === id); if (s) { addShop(s.n); toast(`${s.n} 加進買菜清單了`) } openStock.delete(id); return editStock(id, () => "del") }
     if (t.closest("[data-drop]")) { openStock.delete(id); return editStock(id, () => "del") }
     return }
@@ -411,12 +418,13 @@ document.addEventListener("submit", e => {
   if (e.target.id === "shopAdd") { const v = $("shopIn").value.trim(); if (v) { addShop(v); drawAll(); $("shopIn").focus() } }
   if (e.target.id === "paid") { const a = +$("amt").value; if (a > 0) checkout(a); else $("amt").focus() }
   if (e.target.id === "readyAdd") { const v = $("readyIn").value.trim().slice(0, 30); if (!v) return; const d = new Date(today + "T12:00"); d.setDate(d.getDate() + 2);
-    setJ("stock", [...stockL(), { id: uid(), n: v, where: "現成", left: 3, exp: ymd(d), at: Date.now() }]); drawAll(); return }
+    setJ("stock", [...stockL(), { id: uid(), n: v, q: $("readyQ").value, where: "現成", left: 3, exp: ymd(d), at: Date.now() }]); drawAll(); return }
   if (e.target.id === "stockAdd") { const v = $("stockIn").value.trim().slice(0, 30); if (!v) return; const st = stockL(), ex = st.find(x => x.where !== "現成" && same(x.n, v));
     if (ex) { ex.left = 3; ex.where = $("stockWh").value } else st.push({ id: uid(), n: v, where: $("stockWh").value, left: 3, exp: null, at: Date.now() });
     setJ("stock", st); drawAll(); $("stockIn").focus() }
 });
-document.addEventListener("change", e => { const i = e.target.closest("[data-exp]"); if (!i) return; editStock(i.closest("[data-ed]").dataset.ed, s => { s.exp = /^\d{4}-\d{2}-\d{2}$/.test(i.value) ? i.value : null }) });
+document.addEventListener("change", e => { const rn = e.target.closest("[data-rname]"); if (rn) { const v = rn.value.trim().slice(0, 30); if (v) editStock(rn.closest("[data-ed]").dataset.ed, s => { s.n = v }); return }
+  const i = e.target.closest("[data-exp]"); if (!i) return; editStock(i.closest("[data-ed]").dataset.ed, s => { s.exp = /^\d{4}-\d{2}-\d{2}$/.test(i.value) ? i.value : null }) });
 addEventListener("storage", e => { if (e.key && e.key.startsWith("kitchen:")) drawAll() });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadEaten() });
 drawAll(); loadEaten();
