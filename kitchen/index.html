@@ -63,18 +63,63 @@ h1{font-size:22px}
 .dots{display:flex;justify-content:center;gap:6px;margin-top:4px}.dots i{width:8px;height:8px;background:var(--band)}.dots i.on{background:var(--nori)}
 .card{background:var(--surface);border:2px solid var(--line);clip-path:var(--cut);padding:12px 14px;margin-top:14px;box-shadow:0 3px 0 var(--edge)}
 .harv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.harv div{background:var(--soft);padding:8px;font-size:13px}.harv b{font:400 20px var(--display);display:block}
+.chip[hidden]{display:none}
 .empty{text-align:center;padding:40px 10px;color:var(--muted)}
 #manor-handle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9;width:30px;height:64px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:rgba(20,35,28,.78);color:#fff;font:13px system-ui;border-radius:0 10px 10px 0;text-decoration:none}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.tabs button{padding:7px 0;border:2px solid var(--line);background:var(--surface);font:15px var(--display);clip-path:var(--cut)}
+.tabs button[aria-pressed=true]{background:var(--nori);color:#fbfdf5}
+.tabs button b{font:9px var(--px);margin-left:4px;background:var(--yolk);color:#1f2f25;padding:2px 4px}
+.canf{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13.5px;color:var(--muted)}
+.canf button{border:2px solid var(--line);background:var(--surface);font-size:13px;padding:2px 10px;clip-path:var(--cut)}
+.canf button[aria-pressed=true]{background:var(--yolk);color:#1f2f25}
+.stock{background:#e8f4e2;border:1.5px dashed var(--line);padding:5px 8px;font-size:13.5px;margin-top:8px}
+.stock .sub{background:#fbeeb8;padding:2px 6px;display:inline-block;margin-top:3px}
+.tag.have{background:#a9d3a6}.tag.miss{background:#f8d2d2}.tag.use{background:#fbeeb8}
+.add{display:flex;gap:6px;margin-top:10px}
+.add input,.add select{flex:1;min-width:0;font:inherit;padding:7px 9px;border:2px solid var(--line);background:var(--surface);color:var(--fg)}
+.add select{flex:0 0 auto}
+.add button{border:2px solid var(--line);background:var(--nori);color:#fbfdf5;padding:0 14px;clip-path:var(--cut)}
+.sec{margin-top:14px}.sec h3{font-size:15px;display:flex;justify-content:space-between}
+.it{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px dashed var(--band);font-size:15px}
+.it .bx{width:20px;height:20px;border:2px solid var(--line);background:var(--surface);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:13px}
+.it.done .nm{text-decoration:line-through;color:var(--muted)}.it.done .bx{background:var(--nori);color:#fff}
+.it .nm{flex:1;min-width:0}.it small{display:block;font-size:12px;color:var(--muted)}
+.it .x{border:0;background:none;color:var(--muted);font-size:15px;padding:0 4px}
+.pips{display:flex;gap:2px}.pips i{width:8px;height:12px;border:1.5px solid var(--line);background:transparent}.pips i.on{background:var(--nori)}
+.exp{font-size:12px;padding:0 5px;border:1.5px solid var(--line)}.exp.soon{background:#f8d2d2;color:#1f2f25}
+.ed{background:var(--soft);padding:8px 10px;margin:0 0 6px}.ed .seg{display:flex;gap:4px;margin:4px 0 8px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--surface);font-size:13px;padding:2px 10px}
+.seg button[aria-pressed=true]{background:var(--yolk);color:#1f2f25}
+.ed input[type=date]{font:inherit;padding:3px 6px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg)}
+.mini{border:1.5px solid var(--line);background:var(--surface);font-size:13px;padding:3px 10px;margin:4px 6px 0 0}
+.mini.r{background:#f8d2d2;color:#1f2f25}
+.paid{display:flex;gap:6px;align-items:center;margin-top:8px}.paid input{width:110px;font:inherit;padding:7px 9px;border:2px solid var(--line);background:var(--surface);color:var(--fg)}
+.rchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rchips button{border:1.5px solid var(--line);background:#fbeeb8;color:#1f2f25;font-size:13px;padding:3px 10px}
+.ov{position:fixed;inset:0;background:rgba(15,25,20,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.ov[hidden]{display:none}
+.sheet{background:var(--surface);border:2px solid var(--line);border-bottom:0;width:100%;max-width:480px;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.uses{margin-top:8px}.uses .it{border-bottom:1px dashed var(--band)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--edge);color:#fff;padding:8px 14px;font-size:14px;z-index:30;max-width:90%;text-align:center}
+#toast:empty{display:none}
 </style>
 </head>
 <body>
 <a id="manor-handle" href="../" aria-label="回莊園">莊園</a>
 <div class="row between"><h1>🍳 廚房</h1><span id="season" class="chip" hidden></span></div>
+<nav class="tabs" id="tabs"></nav>
+<div id="vRecipe">
 <div class="shelf" id="shelf"></div>
+<div class="canf"><button type="button" id="canBtn" aria-pressed="false">🥕 只看家裡材料能做的</button></div>
 <div class="deck" id="deck"></div>
 <div class="dots" id="dots"></div>
 <div id="harvest"></div>
 <p class="muted" style="margin-top:16px">新食譜：把食譜貼給 Claude，說「整理成廚房的食譜卡」，整理好就會出現在這裡。</p>
+</div>
+<div id="vShop" hidden></div>
+<div id="vStock" hidden></div>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
+<p id="toast"></p>
 <script type="module">
 import { seasonOn, now, ymd } from "../lib/season.js";
 const LS = window.__ls, $ = id => document.getElementById(id);
@@ -108,38 +153,104 @@ function paintPx(root) { root.querySelectorAll("canvas[data-px]").forEach(c => {
 
 const ph = seasonOn();
 const cur = ph ? ph.season : null;
-let box = cur || "全部";
-const flipped = new Set(), openSwap = new Set(), openWhy = new Set();
+let box = cur || "全部", view = (location.hash.slice(1) || "recipe"), canOnly = false;
+if (!["recipe", "shop", "stock"].includes(view)) view = "recipe";
+const flipped = new Set(), openSwap = new Set(), openWhy = new Set(), openStock = new Set();
+const setJ = (k, v) => LS.setItem(k, JSON.stringify(v));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const toast = t => { $("toast").textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").textContent = "", 3500) };
+
+// ---- 庫存和食材比對 ----
+const shopL = () => jget("shop") || [], stockL = () => jget("stock") || [];
+const BASIC = ["水", "油", "鹽", "糖", "冰塊", "熱水"];
+const norm = s => String(s || "").replace(/[（(].*?[)）]/g, "").replace(/\s.*$/, "").replace(/^任何/, "").trim();
+const KEYS = ["牛奶", "蛋", "豆腐", "豬", "牛", "雞", "鮭", "蝦", "鯖", "魚"];
+const keyOf = n => KEYS.find(k => n.includes(k));
+function same(a, b) {
+  a = norm(a); b = norm(b); if (!a || !b) return false; if (a === b) return true;
+  const ka = keyOf(a); if (ka && ka === keyOf(b)) return true;
+  const [sh, lo] = a.length <= b.length ? [a, b] : [b, a];
+  return sh.length >= 2 ? lo.includes(sh) : lo.endsWith(sh);
+}
+const toks = s => String(s || "").split(/[、或／\/，,＋+]/).map(norm).filter(t => t && t !== "省略");
+const haveOf = n => stockL().find(s => same(s.n, n));
+function ingState(x) {
+  if (BASIC.includes(norm(x.n))) return { basic: true, ok: true };
+  const s = haveOf(x.n); if (s) return { ok: true, s };
+  let omit = false;
+  for (const w of x.swaps || []) { if (w.to === "省略") { omit = true; continue } for (const t of toks(w.to)) { const s2 = haveOf(t); if (s2) return { ok: true, sub: t, s: s2 } } }
+  if (x.role === "可省" || omit) return { ok: true, skip: true };
+  return { ok: false };
+}
+function readiness(r) {
+  const ings = (r.ingredients || []).map(x => ({ x, st: ingState(x) })), need = ings.filter(o => !o.st.basic && o.x.role !== "可省");
+  return { ings, need, got: need.filter(o => o.st.s), miss: ings.filter(o => !o.st.ok), subs: ings.filter(o => o.st.sub) };
+}
+const SECS = ["蔬果", "肉蛋豆", "乾貨調味", "其他"];
+function secOf(n) {
+  n = norm(n);
+  if (/[肉蛋豆魚鮭蝦雞牛豬鯖奶]/.test(n) && !/醬油|豆瓣|納豆粉/.test(n)) return "肉蛋豆";
+  if (/[菜菇茄蔥蒜薑果瓜椒筍藕芋蘿蔔玉米莓蕉橘檸檬梨桃柚葡萄]/.test(n)) return "蔬果";
+  if (/[麵米粉醬鹽糖醋油噌粒料酒乾餅麥燕]/.test(n)) return "乾貨調味";
+  return "其他";
+}
+const whereOf = sec => sec === "蔬果" || sec === "肉蛋豆" ? "冰箱" : "櫃子";
+function addShop(n, forName) {
+  n = String(n || "").trim().slice(0, 30); if (!n) return false;
+  const l = shopL(), ex = l.find(s => !s.done && same(s.n, n));
+  if (ex) { if (forName && !(ex.for || []).includes(forName)) ex.for = [...(ex.for || []), forName] }
+  else l.push({ id: uid(), n, sec: secOf(n), for: forName ? [forName] : [], done: false, at: Date.now() });
+  setJ("shop", l); return !ex;
+}
+const daysTo = d => Math.round((new Date(d + "T00:00") - new Date(today + "T00:00")) / 864e5);
+const expTxt = d => { const n = daysTo(d); return n < 0 ? `過期 ${-n} 天` : n === 0 ? "今天到期" : n <= 3 ? `剩 ${n} 天` : md(d) + " 前" };
+const LEFT = [[3, "滿"], [2, "一半"], [1, "快沒了"]];
+
+function drawTabs() {
+  const nShop = shopL().filter(s => !s.done).length, soon = stockL().filter(s => s.exp && daysTo(s.exp) <= 2).length;
+  $("tabs").innerHTML = [["recipe", "📖 食譜盒", 0], ["shop", "🛒 買菜", nShop], ["stock", "📦 庫存", soon]].map(([k, t, n]) => `<button type="button" data-view="${k}" aria-pressed="${view === k}">${t}${n ? `<b>${n}</b>` : ""}</button>`).join("");
+  $("vRecipe").hidden = view !== "recipe"; $("vShop").hidden = view !== "shop"; $("vStock").hidden = view !== "stock";
+}
+function drawAll() { drawTabs(); if (view === "recipe") draw(); else if (view === "shop") drawShop(); else drawStock() }
 
 function draw() {
   if (cur) { const s = SEASONS.find(x => x[0] === cur); $("season").hidden = false; $("season").textContent = `${s[1]} ${cur}・${cur === "冬" ? "月經期" : cur === "春" ? "經期後" : cur === "夏" ? "排卵期" : "經前"}` }
   $("shelf").innerHTML = [...SEASONS.map(([n, e]) => [n, e + " " + n]), ["全部", "全部"]].map(([k, t]) => `<button type="button" data-box="${k}" aria-pressed="${box === k}">${t}</button>`).join("");
-  const all = recipes(), list = box === "全部" ? all : all.filter(r => (r.season || []).includes(box));
-  const log = ateLog();
+  $("canBtn").setAttribute("aria-pressed", canOnly);
+  const all = recipes(), log = ateLog();
+  let list = box === "全部" ? all : all.filter(r => (r.season || []).includes(box));
+  if (canOnly) list = list.filter(r => !readiness(r).miss.length);
   if (!all.length) { $("deck").innerHTML = `<div class="empty">食譜盒還是空的。<br>等雲端的食譜同步下來，或貼一道食譜給 Claude。</div>`; $("dots").innerHTML = ""; }
-  else if (!list.length) { $("deck").innerHTML = `<div class="empty">${box}之盒還沒有卡片。<br>整理食譜時 Claude 會幫你判斷適合哪一季。</div>`; $("dots").innerHTML = ""; }
+  else if (!list.length) { $("deck").innerHTML = canOnly ? `<div class="empty">家裡的材料還湊不出${box === "全部" ? "" : box + "之盒的"}任何一道。<br>到「🛒 買菜」看看缺什麼。</div>` : `<div class="empty">${box}之盒還沒有卡片。<br>整理食譜時 Claude 會幫你判斷適合哪一季。</div>`; $("dots").innerHTML = ""; }
   else {
     $("deck").innerHTML = list.map((r, i) => {
-      const mine = log.filter(x => x.id === r.id), ateToday = mine.some(x => x.d === today);
+      const mine = log.filter(x => x.id === r.id), ateToday = mine.some(x => x.d === today), rd = readiness(r);
       const icons = (r.ingredients || []).filter(x => x.icon && x.role !== "可省").slice(0, 4).map(x => pic(x.icon)).join("");
       const s = (r.season || [])[0];
+      const stockLine = !stockL().length ? "" : `<div class="stock">🥕 家裡有 ${rd.got.length} / ${rd.need.length} 樣${rd.miss.length ? `，缺：${rd.miss.map(o => esc(norm(o.x.n))).join("、")}` : "，今天就能做！"}
+        ${rd.subs.map(o => `<br><span class="sub">↻ 今天用${esc(o.st.sub)}版（沒有${esc(norm(o.x.n))}）</span>`).join("")}</div>`;
       const front = `<div class="no">No.${String(r.no || i + 1).padStart(2, "0")} ・ ${box === "全部" ? "全部" : box + "之盒"} ${i + 1}/${list.length}</div>
         ${s ? `<div class="stampS">${s}<small>${esc(r.seasonNote || "")}</small></div>` : ""}
         <h2>${esc(r.name)}</h2><div class="pic">${icons}</div>
         <div class="tags"><span class="tag">🔪 備料 ${r.prepMin ?? "?"} 分</span><span class="tag">🔥 烹煮 ${r.cookMin ?? "?"} 分</span>${r.kcal ? `<span class="tag">約 ${r.kcal} 大卡</span>` : ""}${r.protein ? `<span class="tag">蛋白質 ${r.protein}g</span>` : ""}</div>
+        ${stockLine}
         <div style="margin-top:10px">${(r.gains || []).slice(0, 3).map(g => `<div class="gain">${esc(g.e)} ${esc(g.t)}</div>`).join("")}</div>
         <div class="hint">點卡片翻到背面看做法 ↻</div>
         ${mine.length ? `<div class="ate">吃過了<small>${md(mine[mine.length - 1].d)}</small><small>第 ${mine.length} 次</small></div>` : ""}`;
+      const hasStock = stockL().length > 0;
       const back = `<div class="no">No.${String(r.no || i + 1).padStart(2, "0")} ・ ${esc(r.name)}（背面）</div>
         <h3>材料・${esc(r.serves || "")}</h3>
-        ${(r.ingredients || []).map((x, j) => { const key = r.id + ":" + j, sw = x.swaps || []; return `<div class="ing">${x.icon ? pic(x.icon) : `<span style="width:22px"></span>`}<span class="tx">${esc(x.n)} <small>${esc(x.q || "")}</small></span>${x.role === "主角" ? `<span class="tag role">主角</span>` : x.role === "可省" ? `<span class="tag">可省</span>` : ""}${sw.length ? `<button type="button" class="swapbtn" data-swap="${key}">↻ 可換</button>` : ""}
+        ${rd.ings.map(({ x, st }, j) => { const key = r.id + ":" + j, sw = x.swaps || [];
+          const mark = !hasStock || st.basic ? "" : st.sub ? `<span class="tag use">用${esc(st.sub)}</span>` : st.s ? `<span class="tag have">有</span>` : st.skip ? "" : `<span class="tag miss">缺</span>`;
+          return `<div class="ing">${x.icon ? pic(x.icon) : `<span style="width:22px"></span>`}<span class="tx">${esc(x.n)} <small>${esc(x.q || "")}</small></span>${mark}${x.role === "主角" ? `<span class="tag role">主角</span>` : x.role === "可省" ? `<span class="tag">可省</span>` : ""}${sw.length ? `<button type="button" class="swapbtn" data-swap="${key}">↻ 可換</button>` : ""}
           ${sw.length && openSwap.has(key) ? `<div class="swaps">${sw.map(w => `<div><b>→ ${esc(w.to)}</b>：${esc(w.how || "")}<br><span style="color:#566b5c">${esc(w.diff || "")}</span></div>`).join("")}</div>` : ""}</div>` }).join("")}
+        ${rd.miss.length ? `<button type="button" class="btn" data-buy="${r.id}">🛒 把缺的 ${rd.miss.length} 樣加進買菜清單</button>` : ""}
         <h3>做法</h3><ol class="steps">${(r.steps || []).map(t => `<li>${esc(t)}</li>`).join("")}</ol>
         <h3>這道菜對你的好</h3>${(r.gains || []).map((g, j) => { const key = r.id + ":" + j; return `<button type="button" class="gainb" data-why="${key}">${esc(g.e)} ${esc(g.t)} ${g.why ? `<span style="color:#566b5c;font-size:12px">${openWhy.has(key) ? "▾" : "▸ 為什麼"}</span>` : ""}</button>${openWhy.has(key) && g.why ? `<div class="why">${esc(g.why)}</div>` : ""}` }).join("")}
         ${r.watch ? `<div class="watch">⚠️ ${esc(r.watch)}</div>` : ""}
         ${(r.notes || []).length ? `<h3>小筆記</h3><ul class="notes">${r.notes.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
         ${ateToday ? `<button type="button" class="btn" data-unate="${r.id}">今天吃過了 ✓（按錯了？取消）</button>` : `<button type="button" class="btn p" data-ate="${r.id}">🍽 我吃了！</button>`}
-        <a class="btn" href="${FOOD}" target="_blank" rel="noopener">📷 記到吃飯簿（「常吃的」最上面 📖 這道菜）</a>
+        <p class="hint">按「我吃了」會順便記進吃飯簿（下次打開吃飯簿時自動補上${r.kcal ? `，約 ${r.kcal} 大卡` : ""}）</p>
         <div class="hint">點空白處翻回正面 ↻</div>`;
       return `<div class="slot"><div class="rcard${flipped.has(r.id) ? " back" : ""}" data-card="${r.id}">${flipped.has(r.id) ? back : front}</div></div>`;
     }).join("");
@@ -163,20 +274,136 @@ function drawHarvest(all, log) {
     <div class="muted" style="margin-top:8px">${box === "全部" ? "食譜盒" : box + "之盒"}已經收集 ${collected} / ${inBox.length} 張</div></div>`;
 }
 
+// ---- 🛒 買菜清單 ----
+function drawShop() {
+  const l = shopL(), todo = l.filter(s => !s.done), cart = l.filter(s => s.done);
+  const lacking = recipes().map(r => ({ r, m: readiness(r).miss.filter(o => !todo.some(s => same(s.n, o.x.n))) })).filter(o => o.m.length);
+  const row = s => `<div class="it${s.done ? " done" : ""}" data-sid="${s.id}"><span class="bx">${s.done ? "✓" : ""}</span><span class="nm">${esc(s.n)}${(s.for || []).length ? `<small>為了：${s.for.map(esc).join("、")}</small>` : ""}</span><button type="button" class="x" data-sdel="${s.id}" aria-label="刪掉">✕</button></div>`;
+  $("vShop").innerHTML = `<form class="add" id="shopAdd"><input id="shopIn" placeholder="要買什麼？（例如 番茄）" maxlength="30" autocomplete="off"><button>加入</button></form>
+    ${lacking.length ? `<div class="rchips">${lacking.map(o => `<button type="button" data-buy="${o.r.id}">＋ ${esc(o.r.name)}（缺 ${o.m.length} 樣）</button>`).join("")}</div>` : ""}
+    ${todo.length ? SECS.map(sec => { const its = todo.filter(s => (s.sec || "其他") === sec); return its.length ? `<div class="sec"><h3><span>${{ 蔬果: "🥬", 肉蛋豆: "🥚", 乾貨調味: "🧂", 其他: "🧻" }[sec]} ${sec}</span><span class="muted">${its.length}</span></h3>${its.map(row).join("")}</div>` : "" }).join("")
+      : `<div class="empty">清單是空的 ✨<br>在食譜卡背面按「把缺的加進買菜清單」，或上面直接打字。</div>`}
+    ${cart.length ? `<div class="card"><h3>🧺 已經放進籃子（${cart.length}）</h3>${cart.map(row).join("")}
+      <p class="muted" style="margin-top:8px">買好了嗎？填金額就會記到市集，籃子裡的東西自動放進庫存。</p>
+      <form class="paid" id="paid"><input id="amt" type="number" inputmode="numeric" min="1" placeholder="花了多少" aria-label="金額"><span>元</span><button class="btn p" style="margin:0;flex:1">記帳＋放進庫存</button></form>
+      <button type="button" class="mini" id="noPay">沒花錢（家裡拿的），只放進庫存</button></div>` : ""}`;
+}
+async function checkout(amt) {
+  const l = shopL(), cart = l.filter(s => s.done); if (!cart.length) return;
+  let msg = "";
+  if (amt > 0) {
+    const rec = { id: "k" + Date.now() + Math.random().toString(36).slice(2, 6), item: ("買菜：" + cart.map(s => s.n).join("、")).slice(0, 40), amt: Math.round(amt), d: today, ts: Date.now() };
+    let ok = false;
+    try { const { sb } = await import("../lib/sb.js"); const { error } = await sb.from("spend").upsert([rec], { onConflict: "id" }); ok = !error } catch (e) {}
+    if (!ok) { try { const ob = JSON.parse(localStorage.getItem("market:outbox") || "[]"); ob.push(rec); localStorage.setItem("market:outbox", JSON.stringify(ob)) } catch (e) {} }
+    msg = ok ? `記到市集 ${rec.amt} 元，` : `市集先暫存 ${rec.amt} 元（下次打開市集會補送），`;
+  }
+  const st = stockL();
+  for (const s of cart) { const ex = st.find(x => same(x.n, s.n)); if (ex) { ex.left = 3; ex.at = Date.now() } else st.push({ id: uid(), n: s.n, where: whereOf(s.sec), left: 3, exp: null, at: Date.now() }) }
+  setJ("stock", st); setJ("shop", l.filter(s => !s.done));
+  toast(msg + `${cart.length} 樣放進庫存了`); drawAll();
+}
+
+// ---- 📦 庫存 ----
+function drawStock() {
+  const st = stockL();
+  const soon = st.filter(s => s.exp && daysTo(s.exp) <= 3).sort((a, b) => a.exp.localeCompare(b.exp));
+  const sortK = s => (s.exp ? s.exp : "9999") + s.n;
+  const row = s => { const op = openStock.has(s.id);
+    return `<div class="it" data-kid="${s.id}"><span class="nm">${esc(s.n)}</span>${s.exp ? `<span class="exp${daysTo(s.exp) <= 2 ? " soon" : ""}">${expTxt(s.exp)}</span>` : ""}<span class="pips" title="${LEFT.find(x => x[0] === s.left)?.[1] || ""}">${[1, 2, 3].map(n => `<i class="${s.left >= n ? "on" : ""}"></i>`).join("")}</span></div>
+    ${op ? `<div class="ed" data-ed="${s.id}">
+      <div class="muted">還剩多少</div><div class="seg">${LEFT.map(([n, t]) => `<button type="button" data-left="${n}" aria-pressed="${s.left === n}">${t}</button>`).join("")}</div>
+      <div class="muted">放哪裡</div><div class="seg">${["冰箱", "冷凍", "櫃子"].map(w => `<button type="button" data-where="${w}" aria-pressed="${s.where === w}">${w}</button>`).join("")}</div>
+      <div class="muted">什麼時候要吃完（可不填）</div><div class="seg"><input type="date" data-exp value="${s.exp || ""}">${s.exp ? `<button type="button" data-noexp>不填</button>` : ""}</div>
+      <button type="button" class="mini r" data-used>用完了 → 加進買菜清單</button><button type="button" class="mini" data-drop>拿掉（不用再買）</button></div>` : ""}` };
+  $("vStock").innerHTML = `<form class="add" id="stockAdd"><input id="stockIn" placeholder="家裡有什麼？（例如 雞蛋）" maxlength="30" autocomplete="off"><select id="stockWh" aria-label="放哪裡"><option>冰箱</option><option>冷凍</option><option>櫃子</option></select><button>加入</button></form>
+    ${soon.length ? `<div class="card" style="border-color:var(--salmon)"><h3>⏰ 快要吃完</h3>${soon.map(s => `<div class="it"><span class="nm">${esc(s.n)}</span><span class="exp${daysTo(s.exp) <= 2 ? " soon" : ""}">${expTxt(s.exp)}</span></div>`).join("")}
+      ${(() => { const can = recipes().filter(r => (r.ingredients || []).some(x => soon.some(s => same(s.n, x.n) || (x.swaps || []).some(w => toks(w.to).some(t => same(t, s.n)))))); return can.length ? `<p class="muted" style="margin-top:6px">可以煮：${can.map(r => esc(r.name)).join("、")}</p>` : "" })()}</div>` : ""}
+    ${st.length ? ["冰箱", "冷凍", "櫃子"].map(w => { const its = st.filter(s => (s.where || "櫃子") === w).sort((a, b) => sortK(a).localeCompare(sortK(b))); return its.length ? `<div class="sec"><h3><span>${{ 冰箱: "🧊", 冷凍: "❄️", 櫃子: "🗄" }[w]} ${w}</span><span class="muted">${its.length}</span></h3>${its.map(row).join("")}</div>` : "" }).join("")
+      + `<p class="muted" style="margin-top:12px">點一樣東西可以改剩多少、放哪裡、期限。買菜清單結帳後會自動放進來。</p>`
+      : `<div class="empty">庫存還是空的。<br>上面直接加，或在「🛒 買菜」結帳後自動放進來。</div>`}`;
+}
+function editStock(id, f) { const st = stockL(), s = st.find(x => x.id === id); if (!s) return; if (f(s, st) === "del") st.splice(st.indexOf(s), 1); setJ("stock", st); drawAll() }
+
+// ---- 我吃了：記錄＋扣庫存 ----
+const slotNow = () => { const h = new Date().getHours(); return h < 4 ? "宵夜" : h < 10 ? "早餐" : h < 14 ? "午餐" : h < 17 ? "點心" : h < 21 ? "晚餐" : "宵夜" };
+function ate(id) {
+  const r = recipes().find(x => x.id === id); if (!r) return;
+  setJ("ate", [...ateLog(), { id, d: today, at: Date.now(), slot: slotNow() }]); flipped.delete(id);
+  const used = []; for (const { x, st } of readiness(r).ings) if (st.s && x.role !== "可省" && !used.some(u => u.s.id === st.s.id)) used.push({ n: x.n, s: st.s, sub: st.sub });
+  $("sheet").innerHTML = `<h2>🍽 記下來了！</h2><p class="muted" style="margin-top:4px">${esc(r.name)}，下次打開吃飯簿會自動記成${slotNow()}${r.kcal ? `（約 ${r.kcal} 大卡）` : ""}。</p>
+    ${used.length ? `<h3 style="margin-top:12px">用掉了哪些材料？</h3><div class="uses">${used.map(u => `<div class="it" data-use="${u.s.id}"><span class="nm">${esc(u.s.n)}${u.sub ? `<small>代替 ${esc(norm(u.n))}</small>` : ""}</span><span class="seg" style="margin:0"><button type="button" data-u="left" aria-pressed="true">還有剩</button><button type="button" data-u="gone" aria-pressed="false">用完了</button></span></div>`).join("")}</div>
+      <p class="muted" style="margin-top:6px">「還有剩」會少一格，「用完了」會加進買菜清單。</p>
+      <button type="button" class="btn p" id="useOk">好了，扣掉</button><button type="button" class="btn" id="useSkip">不用扣</button>`
+      : `<button type="button" class="btn p" id="useSkip">好</button>`}`;
+  $("ov").hidden = false; drawAll();
+}
+$("sheet").addEventListener("click", e => {
+  const u = e.target.closest("[data-u]"); if (u) { u.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === u)); return }
+  if (e.target.id === "useSkip") { $("ov").hidden = true; return }
+  if (e.target.id === "useOk") {
+    const st = stockL(), gone = [];
+    $("sheet").querySelectorAll("[data-use]").forEach(row => { const s = st.find(x => x.id === row.dataset.use); if (!s) return;
+      if (row.querySelector('[data-u="gone"]').getAttribute("aria-pressed") === "true") { st.splice(st.indexOf(s), 1); gone.push(s.n) } else s.left = Math.max(1, (s.left || 3) - 1) });
+    setJ("stock", st); gone.forEach(n => addShop(n));
+    $("ov").hidden = true; toast(gone.length ? `扣好了，${gone.join("、")} 加進買菜清單` : "扣好了"); drawAll();
+  }
+});
+$("ov").addEventListener("click", e => { if (e.target === $("ov")) $("ov").hidden = true });
+
+function buyMissing(id) {
+  const r = recipes().find(x => x.id === id); if (!r) return;
+  const n = readiness(r).miss.filter(o => addShop(norm(o.x.n) || o.x.n, r.name)).length;
+  toast(n ? `加了 ${n} 樣到買菜清單` : "都已經在清單上了"); drawAll();
+}
+
+$("tabs").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (!b) return; view = b.dataset.view; history.replaceState(null, "", "#" + view); drawAll(); scrollTo(0, 0) });
+$("canBtn").addEventListener("click", () => { canOnly = !canOnly; draw(); $("deck").scrollLeft = 0 });
 $("shelf").addEventListener("click", e => { const b = e.target.closest("[data-box]"); if (!b) return; box = b.dataset.box; draw(); $("deck").scrollLeft = 0 });
 $("deck").addEventListener("click", e => {
   const t = e.target;
   const sw = t.closest("[data-swap]"); if (sw) { const k = sw.dataset.swap; openSwap.has(k) ? openSwap.delete(k) : openSwap.add(k); draw(); return }
   const wy = t.closest("[data-why]"); if (wy) { const k = wy.dataset.why; openWhy.has(k) ? openWhy.delete(k) : openWhy.add(k); draw(); return }
-  const a = t.closest("[data-ate]"); if (a) { LS.setItem("ate", JSON.stringify([...ateLog(), { id: a.dataset.ate, d: today, at: Date.now() }])); flipped.delete(a.dataset.ate); draw(); return }
-  const u = t.closest("[data-unate]"); if (u) { const l = ateLog(); const i = l.map(x => x.id === u.dataset.unate && x.d === today).lastIndexOf(true); if (i >= 0) l.splice(i, 1); LS.setItem("ate", JSON.stringify(l)); draw(); return }
+  const by = t.closest("[data-buy]"); if (by) { buyMissing(by.dataset.buy); return }
+  const a = t.closest("[data-ate]"); if (a) { ate(a.dataset.ate); return }
+  const u = t.closest("[data-unate]"); if (u) { const l = ateLog(); const i = l.map(x => x.id === u.dataset.unate && x.d === today).lastIndexOf(true); if (i >= 0) l.splice(i, 1); setJ("ate", l); toast("取消了。如果吃飯簿已經記進去，要在吃飯簿刪掉那一餐"); draw(); return }
   if (t.closest("a,button,input")) return;
   const c = t.closest("[data-card]"); if (!c) return;
   const id = c.dataset.card; flipped.has(id) ? flipped.delete(id) : flipped.add(id); draw();
 });
+$("vShop").addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "shopAdd") { const v = $("shopIn").value.trim(); if (v) { addShop(v); drawAll(); $("shopIn").focus() } }
+  if (e.target.id === "paid") { const a = +$("amt").value; if (a > 0) checkout(a); else $("amt").focus() }
+});
+$("vShop").addEventListener("click", e => {
+  const t = e.target;
+  const d = t.closest("[data-sdel]"); if (d) { setJ("shop", shopL().filter(s => s.id !== d.dataset.sdel)); drawAll(); return }
+  const by = t.closest("[data-buy]"); if (by) { buyMissing(by.dataset.buy); return }
+  if (t.id === "noPay") { checkout(0); return }
+  const it = t.closest("[data-sid]"); if (it) { const l = shopL(), s = l.find(x => x.id === it.dataset.sid); if (s) { s.done = !s.done; setJ("shop", l); drawAll() } }
+});
+$("vStock").addEventListener("submit", e => {
+  e.preventDefault(); const v = $("stockIn").value.trim().slice(0, 30); if (!v) return;
+  const st = stockL(), ex = st.find(x => same(x.n, v));
+  if (ex) { ex.left = 3; ex.where = $("stockWh").value } else st.push({ id: uid(), n: v, where: $("stockWh").value, left: 3, exp: null, at: Date.now() });
+  setJ("stock", st); drawAll(); $("stockIn").focus();
+});
+$("vStock").addEventListener("click", e => {
+  const t = e.target, ed = t.closest("[data-ed]");
+  if (ed) { const id = ed.dataset.ed;
+    const l = t.closest("[data-left]"); if (l) return editStock(id, s => { s.left = +l.dataset.left });
+    const w = t.closest("[data-where]"); if (w) return editStock(id, s => { s.where = w.dataset.where });
+    if (t.closest("[data-noexp]")) return editStock(id, s => { s.exp = null });
+    if (t.closest("[data-used]")) { const s = stockL().find(x => x.id === id); if (s) { addShop(s.n); toast(`${s.n} 加進買菜清單了`) } openStock.delete(id); return editStock(id, () => "del") }
+    if (t.closest("[data-drop]")) { openStock.delete(id); return editStock(id, () => "del") }
+    return }
+  const r = t.closest("[data-kid]"); if (r) { const id = r.dataset.kid; openStock.has(id) ? openStock.delete(id) : openStock.add(id); drawStock() }
+});
+$("vStock").addEventListener("change", e => { const i = e.target.closest("[data-exp]"); if (!i) return; const id = i.closest("[data-ed]").dataset.ed; editStock(id, s => { s.exp = /^\d{4}-\d{2}-\d{2}$/.test(i.value) ? i.value : null }) });
 $("deck").addEventListener("scroll", () => { const w = $("deck").clientWidth, i = Math.round($("deck").scrollLeft / (w)); $("dots").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === i)) }, { passive: true });
-addEventListener("storage", e => { if (e.key && e.key.startsWith("kitchen:")) draw() });
-draw();
+addEventListener("storage", e => { if (e.key && e.key.startsWith("kitchen:")) drawAll() });
+drawAll();
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{})</script>
 </body>
