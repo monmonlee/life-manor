@@ -166,8 +166,8 @@ const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const md=d=>(d.getMonth()+1)+"/"+d.getDate();
 const WD="日一二三四五六";
-// 跟吃飯簿一樣：凌晨 4 點前都還算前一天
-const now=()=>new Date(Date.now()-4*3600000);
+// 跟吃飯簿一樣：凌晨 6 點前都還算前一天
+const now=()=>new Date(Date.now()-6*3600000);
 const openDays=new Set();
 const KEY="market:spend-cache";
 let rows=[];

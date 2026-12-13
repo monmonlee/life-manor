@@ -24,8 +24,8 @@
 <meta name="theme-color" id="tcLight" content="#F2F7F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" id="tcDark" content="#132019" media="(prefers-color-scheme: dark)">
 <script>
-// 一天從凌晨 4 點開始（莊園各 app、OB 首頁、吃飯簿都一樣）：4 點前還算前一天
-const now=()=>new Date(Date.now()-4*36e5);try{const t=JSON.parse(__ls.getItem('theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+// 一天從凌晨 6 點開始（莊園各 app、OB 首頁、吃飯簿都一樣）：6 點前還算前一天
+const now=()=>new Date(Date.now()-6*36e5);try{const t=JSON.parse(__ls.getItem('theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600;700&display=swap">
@@ -1132,7 +1132,7 @@ document.addEventListener('click',e=>{
     else toast(`${PARTS.find(x=>x.k===sheet.k).n}日打卡！`);
     closeSheet();render();return}
   if(act==='done'){s.done=!s.done;s.date=s.done?md(parseKey(pickDay)):'';if(s.done&&sameDayCount(s.date)>1)comboNext=true;
-    if(s.done){toast(`${sheet.t==='lift'?PARTS.find(x=>x.k===sheet.k).n+'日':CN()}打卡！${sheet.t==='climb'&&cardioTier(s)>=0?'摘到'+TIERS[cardioTier(s)].n+'！':''}${pickDay!==keyOf(new Date(Date.now()-4*36e5))?'（算在 '+md(parseKey(pickDay))+'）':''}`);closeSheet()}}
+    if(s.done){toast(`${sheet.t==='lift'?PARTS.find(x=>x.k===sheet.k).n+'日':CN()}打卡！${sheet.t==='climb'&&cardioTier(s)>=0?'摘到'+TIERS[cardioTier(s)].n+'！':''}${pickDay!==keyOf(new Date(Date.now()-6*36e5))?'（算在 '+md(parseKey(pickDay))+'）':''}`);closeSheet()}}
   if(act==='xsave'){const t=String(xdraft.type).trim();if(!t||t==='其他'){toast('先寫下是什麼運動');return}
     week.extras.push({type:t,min:String(xdraft.min).trim(),note:String(xdraft.note).trim(),date:md(parseKey(pickDay))});if(sameDayCount(md(parseKey(pickDay)))>1)comboNext=true;closeSheet();toast('櫻桃 +1！')}
   if(act==='xdel'){week.extras.splice(i,1)}
@@ -1184,7 +1184,7 @@ function eventsByDay(){
 }
 function weekCount(id){const w=weekWithLive(id);if(!w)return 0;return weekTotal(normalize(w))}
 function renderMonth(){
-  const y=mcur.getFullYear(), mo=mcur.getMonth(), now=new Date(Date.now()-4*36e5);
+  const y=mcur.getFullYear(), mo=mcur.getMonth(), now=new Date(Date.now()-6*36e5);
   $('#mrange').textContent=`${y} 年 ${mo+1} 月`;
   const isCur=y===now.getFullYear()&&mo===now.getMonth();
   $('#mtag').textContent=isCur?'本月':' '; $('#mtag').className='tag'+(isCur?' now':'');
@@ -1314,7 +1314,7 @@ function jarSVG(t,id,label,live){
     <rect x="16" y="46" width="28" height="16" rx="3" fill="#FFFDF6" stroke="var(--line)"/><text x="30" y="58" text-anchor="middle" font-size="10" font-family="var(--num)" fill="#3A2B20">${label}</text></svg>`;
 }
 function renderShelf(){
-  const now=new Date(Date.now()-4*36e5), months=[];
+  const now=new Date(Date.now()-6*36e5), months=[];
   for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(d)}
   const cells=months.map((d,i)=>{const t=monthTally(d.getFullYear(),d.getMonth()),cur=i===months.length-1;
     if(!t.total&&!cur)return '';

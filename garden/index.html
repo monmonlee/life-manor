@@ -243,7 +243,7 @@ const running = new Map();
 const mealBlobs = new Map(); // 這餐的照片只留在記憶體，關掉頁面就消失
 
 function dateKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-function todayKey() { return dateKey(new Date(Date.now() - 4 * 3600000)); } // 凌晨 4 點前都算前一天
+function todayKey() { return dateKey(new Date(Date.now() - 6 * 3600000)); } // 凌晨 6 點前都算前一天
 function timeNow() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
 function shift(key, n) { const [y, m, d] = key.split("-").map(Number); return dateKey(new Date(y, m - 1, d + n)); }
 function isFuture(key) { return key > todayKey(); } // 先記的日子：還沒到，不算進統計和花
@@ -257,7 +257,7 @@ function dateLabel(key) {
   return m + "/" + d;
 }
 function dateTitle(key) { const [, m, d] = key.split("-").map(Number); const l = dateLabel(key); return l.includes("/") ? l : l + " " + m + "/" + d; }
-function defaultSlot() { if (isFuture(S.date)) return "早餐"; const h = new Date().getHours(); return h < 4 ? "宵夜" : h < 10 ? "早餐" : h < 14 ? "午餐" : h < 17 ? "點心" : h < 21 ? "晚餐" : "宵夜"; }
+function defaultSlot() { if (isFuture(S.date)) return "早餐"; const h = new Date().getHours(); return h < 6 ? "宵夜" : h < 10 ? "早餐" : h < 14 ? "午餐" : h < 17 ? "點心" : h < 21 ? "晚餐" : "宵夜"; }
 function mealTime(slot) { return S.date === todayKey() && slot === defaultSlot() ? timeNow() : { "早餐": "08:30", "午餐": "12:30", "點心": "15:30", "晚餐": "18:30", "宵夜": "22:00" }[slot]; }
 function num(v) { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n) : 0; }
 function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
@@ -1765,8 +1765,8 @@ function fastTarget(ph) { return Math.min(S.fastCfg.targets[ph ? ph.i : 0], fast
 function hm(hrs) { const m = Math.max(0, Math.round(hrs * 60)); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); }
 function hrsLabel(x) { return (Math.round(x * 2) / 2) + " 小時"; }
 function clockOf(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
-function mealMs(m) { const [y, mo, d] = m.date.split("-").map(Number), [hh, mm] = String(m.time || "12:00").split(":").map(Number); return new Date(y, mo - 1, d + (hh < 4 ? 1 : 0), hh, mm).getTime(); }
-function lastMealMs() { const now = Date.now(), t = S.meals.map(mealMs).filter(x => x <= now && now - x < 24 * 3600000); return t.length ? Math.max(...t) : null; }
+function mealMs(m) { const [y, mo, d] = m.date.split("-").map(Number), [hh, mm] = String(m.time || "12:00").split(":").map(Number); return new Date(y, mo - 1, d + (hh < 6 ? 1 : 0), hh, mm).getTime(); }
+function lastMealMs() { const now = Date.now(), t = S.meals.map(mealMs).filter(x => x <= now && now - x < 26 * 3600000); return t.length ? Math.max(...t) : null; }
 function msFromClock(v) { const [hh, mm] = v.split(":").map(Number), d = new Date(); d.setHours(hh, mm, 0, 0); if (d.getTime() > Date.now()) d.setDate(d.getDate() - 1); return d.getTime(); }
 function dtLocal(ms) { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); }
 function fromDtLocal(v) { const t = new Date(v).getTime(); return Number.isFinite(t) ? t : null; }
@@ -1775,7 +1775,7 @@ function setFastTimes(f, start, end) {
   if (!start || (end && end <= start)) { flash("結束要比開始晚"); return; }
   if (end && end > Date.now()) end = Date.now();
   const hours = end ? (end - start) / 3600000 : null;
-  return fastDoc(f, end ? { start, end, hours: Math.round(hours * 100) / 100, early: hours < f.target, date: dateKey(new Date(start - 4 * 3600000)) } : { start });
+  return fastDoc(f, end ? { start, end, hours: Math.round(hours * 100) / 100, early: hours < f.target, date: dateKey(new Date(start - 6 * 3600000)) } : { start });
 }
 function fastDoc(f, data) { return write("fasts/" + f.id, () => db.doc("fasts/" + f.id).update(data)); }
 function endFast(f, at) { const hours = (at - f.start) / 3600000; S.fastUI = { ...S.fastUI, help: null, pick: null, refeed: null, adj: false }; return fastDoc(f, { end: at, hours: Math.round(hours * 100) / 100, early: hours < f.target }); }
@@ -1830,7 +1830,7 @@ function fastIdle(ph) {
     h("button", { class: "primary", type: "button", onclick: async () => {
       const ref = db.collection("fasts").doc(), s = msFromClock(start);
       U.start = ""; U.pick = null;
-      await write(ref.path, () => ref.set({ start: s, date: dateKey(new Date(s - 4 * 3600000)), target, phase: ph ? ph.i : -1, cycleDay: ph ? ph.day : 0, end: null, createdAt: Date.now() }));
+      await write(ref.path, () => ref.set({ start: s, date: dateKey(new Date(s - 6 * 3600000)), target, phase: ph ? ph.i : -1, cycleDay: ph ? ph.day : 0, end: null, createdAt: Date.now() }));
     } }, "開始斷食")));
   if (ph && ph.i === 3) out.push(fastFood(ph));
   return out;
@@ -1895,7 +1895,7 @@ function fastHistory() {
   const done = S.fasts.filter(f => f.end && f.hours), U = S.fastUI;
   if (!done.length) return h("section", { class: "card" }, h("h3", {}, "歷程"), h("p", { class: "muted" }, "結束第一次斷食後，這裡會畫出每天斷了多久。"));
   const days = lastDays(30, todayKey()), byDay = {};
-  for (const f of done) { const k = f.date || dateKey(new Date(f.start - 4 * 3600000)); if (!byDay[k] || byDay[k].hours < f.hours) byDay[k] = f; }
+  for (const f of done) { const k = f.date || dateKey(new Date(f.start - 6 * 3600000)); if (!byDay[k] || byDay[k].hours < f.hours) byDay[k] = f; }
   const inRange = days.map(d => byDay[d]).filter(Boolean);
   const avg = inRange.length ? inRange.reduce((a, f) => a + f.hours, 0) / inRange.length : 0;
   const hit = inRange.filter(f => f.hours >= f.target).length;
@@ -2043,7 +2043,7 @@ function render() {
       h("strong", {}, dateTitle(S.date)),
       h("button", { type: "button", "aria-label": "後一天", disabled: S.tab !== "eat" && S.date >= todayKey(), onclick: () => { S.date = shift(S.date, 1); render(); } }, "›")) : null);
   const kids = [head];
-  if (showDate && S.date === todayKey() && new Date().getHours() < 4) kids.push(h("p", { class: "muted" }, "現在是凌晨，到 4 點前都還算 " + dateTitle(S.date).split(" ")[1] + " 這一天。"));
+  if (showDate && S.date === todayKey() && new Date().getHours() < 6) kids.push(h("p", { class: "muted" }, "現在是凌晨，到 6 點前都還算 " + dateTitle(S.date).split(" ")[1] + " 這一天。"));
   if (S.fatal) kids.push(h("div", { class: "card" }, h("h2", {}, "這裡打開存不了資料"), h("p", {}, "吃飯簿要從 claude.ai 網頁或 Claude App 裡打開，才能存紀錄、請 Claude 看照片。加到主畫面的捷徑不行。")));
   else {
     if (S.error) kids.push(h("div", { class: "notice", role: "status" }, S.error));
