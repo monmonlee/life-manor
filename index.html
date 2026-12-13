@@ -92,10 +92,6 @@ button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:lef
 .btns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .bt{font:inherit;font-size:14px;color:var(--ink);padding:7px 14px;border:1.5px solid var(--ink);border-radius:6px;background:var(--sage);cursor:pointer}
 .bt.plain{background:var(--row)}
-#lan{background:#1d1a2a}
-#lan .gate{position:absolute;left:0;right:0;top:8%;height:55%;width:100%}
-#lan .card{position:absolute;left:0;right:0;bottom:0;margin:0 auto calc(16px + env(safe-area-inset-bottom));width:calc(100% - 24px);text-align:center}
-#lan .t{font-size:46px;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
 .lamp{display:block;margin:0 auto 4px;width:64px;height:72px}
 /* 12/14 像素小鎮首頁 */
 .scene{min-height:0;aspect-ratio:130/250;overflow:hidden}
@@ -132,7 +128,6 @@ button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:lef
       <div class="hi"><h1 id="hi">Hello,<br>Amelie ♡</h1><a class="chip" href="season.html" id="season">&nbsp;</a><p id="date" class="dt"></p></div>
       <div class="tools">
         <button class="tbtn" id="dayBtn" aria-label="Body weather"><span id="wxi">☁️</span><small>Weather</small></button>
-        <button class="tbtn" id="clockBtn" aria-label="Lantern hour"><span>🏮</span><small id="time">--:--</small><b id="part" hidden>Day</b></button>
       </div>
     </div>
     <a class="note" id="note" href="#care"><i id="noteI">🌿</i><div><b id="noteT">Today's Care</b><small id="noteS"></small><span class="bar" id="noteBar"></span></div><em>›</em></a>
@@ -161,10 +156,6 @@ button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:lef
   <textarea id="ntx" maxlength="200" style="width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;border:1.5px solid rgba(43,38,34,.6);border-radius:5px;background:#fbf6e9;color:inherit"></textarea>
   <div class="btns"><button class="bt plain" id="ntx_close">Later</button><button class="bt" id="ntk">Keep it</button></div>
 </div></div>
-<div class="ov" id="lan" hidden>
-  <svg class="gate" viewBox="0 0 320 300" preserveAspectRatio="xMidYMax meet"><g stroke="#2b2622" stroke-width="2"><rect x="60" y="120" width="16" height="180" fill="#6b4630"/><rect x="244" y="120" width="16" height="180" fill="#6b4630"/><path d="M60 122q100-70 200 0" fill="none" stroke-width="8" stroke="#6b4630"/><path d="M60 122q100-70 200 0" fill="none"/><g id="bars"></g><path d="M76 230h168" stroke-width="3"/></g><circle cx="160" cy="88" r="26" fill="#f3d47a" opacity=".3"/><rect x="149" y="72" width="22" height="27" rx="3" fill="#f6dd8a" stroke="#2b2622" stroke-width="1.5"/><path d="M160 79q-4 7 0 13q4-6 0-13z" fill="#e58a3a"/><path d="M160 56v16" stroke="#2b2622" stroke-width="1.5"/></svg>
-  <div class="card ink" id="lanCard"></div>
-</div>
 <div class="ov" id="wel" hidden><div class="card ink" role="dialog" aria-labelledby="welt" style="text-align:center">
   <svg class="lamp" viewBox="0 0 60 70"><circle cx="30" cy="34" r="26" fill="#f3d47a" opacity=".35"/><path d="M22 18h16l4 8H18z" fill="#8a4a4a" stroke="#2b2622" stroke-width="1.5"/><rect x="20" y="26" width="20" height="22" rx="3" fill="#f6dd8a" stroke="#2b2622" stroke-width="1.5"/><path d="M30 31q-4 6 0 11q4-5 0-11z" fill="#e58a3a"/><rect x="24" y="48" width="12" height="5" fill="#8a4a4a" stroke="#2b2622" stroke-width="1.5"/><path d="M30 8v10" stroke="#2b2622" stroke-width="1.5"/></svg>
   <h3 id="welt">Welcome home</h3><p id="welp" style="font-size:14.5px;line-height:1.5;margin-top:8px"></p>
@@ -176,7 +167,7 @@ import { tick, SCENES, BUSH } from "./lib/scene.js";
 import { seasonOn, ymd, now } from "./lib/season.js";
 import { drawVillage, BUILDINGS, VW, VH } from "./lib/village.js";
 import { thisWeek } from "./lib/budget.js";
-import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, days, returns, WEATHER, WX_SVG, TAGS, weatherOn, lanternMin, jget, restOn, mondayOf, weekNote } from "./lib/care.js";
+import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, days, returns, WEATHER, WX_SVG, TAGS, weatherOn, jget, restOn, mondayOf, weekNote } from "./lib/care.js";
 const $ = id => document.getElementById(id);
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -215,11 +206,6 @@ function drawScene() {
   $("tint").className = "tint" + (w && (w.sky === "rain" || w.sky === "storm") ? " rain" : "");
 }
 $("date").textContent = now().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) + (ph ? " · " + EN[ph.season][1] : "");
-function tickClock() {
-  const n = new Date(), h = n.getHours();
-  $("time").textContent = String(h).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
-  $("part").textContent = lanOn() ? "Lantern" : h < 5 ? "Night" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 21 ? "Evening" : "Night";
-}
 
 // ---- 莊園小鎮：建築上的木牌就是入口 ----
 let litHome = false;
@@ -258,10 +244,9 @@ function drawList() {
     if (r.how === "fruit") sub = restOn(TODAY) ? "Resting today. That counts." : TIP[S];
     if (r.how === "food" && sf) sub = "Warm food, and enough of it.";
     const subHtml = `<i>${line}</i>${sub ? `<br>${esc(sub)}` : ""}`;
-    const right = k === true ? tick("#86a85e") : k === "rest" && !v.value ? `<em>rest</em>` : r.how === "manual" ? `<span class="box" aria-hidden="true"></span>` : r.how === "lantern" ? `<em>${lanternMin(TODAY)}/20<br><small>min</small></em>` : `<em>${v.value ?? "–"}</em>`;
+    const right = k === true ? tick("#86a85e") : k === "rest" && !v.value ? `<em>rest</em>` : r.how === "manual" ? `<span class="box" aria-hidden="true"></span>` : `<em>${v.value ?? "–"}</em>`;
     const icon = `<div class="ico">${ruleIcon(r)}</div>`;
     if (r.how === "manual") return `<div class="q chk${v.miss ? " miss" : ""}" role="checkbox" aria-checked="${k === true}" tabindex="0" data-id="${esc(r.id)}">${icon}<div><b>${esc(r.name)}</b><span>${subHtml}</span></div>${right}</div>`;
-    if (r.how === "lantern") return `<div class="q chk" role="button" tabindex="0" data-lan="1">${icon}<div><b>${esc(r.name)}</b><span>${subHtml}</span></div>${right}</div>`;
     const href = HREF[r.how], ext = href.startsWith("http") ? ' target="_blank" rel="noopener"' : "";
     return `<a class="q${r.how === "fishing" && V.fishing.miss && k !== true ? " miss" : ""}" href="${href}"${ext}>${icon}<div><b>${esc(r.name)}</b><span>${subHtml}</span></div>${right}</a>`;
   });
@@ -285,9 +270,8 @@ function drawList() {
 $("list").addEventListener("click", e => {
   const el = e.target.closest("[data-id]");
   if (el) { const c = getK("check:" + TODAY, {}) || {}; c[el.dataset.id] = !c[el.dataset.id]; if (!c[el.dataset.id]) delete c[el.dataset.id]; setK("check:" + TODAY, c); drawList(); if (c[el.dataset.id]) toast("Kept. One more page in your album."); return }
-  if (e.target.closest("[data-lan]")) openLan();
 });
-$("list").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-id],[data-lan]")) { e.preventDefault(); e.target.click() } });
+$("list").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-id]")) { e.preventDefault(); e.target.click() } });
 
 // ---- 身體天氣 ----
 let wxDraft = null;
@@ -315,36 +299,6 @@ function openNote(mon) {
 }
 $("ntx_close").onclick = () => $("nto").hidden = true;
 
-// ---- 燈籠時間 ----
-const LK = "manor:lantern:on";
-const lanOn = () => jget(LK);
-let lanTimer = null;
-$("bars").innerHTML = Array.from({ length: 10 }, (_, i) => `<path d="M${84 + i * 17} 300V${150 - Math.sin((i + .5) / 10 * Math.PI) * 40}" stroke="#9a6a44" stroke-width="3.5"/>`).join("");
-function lanDraw() {
-  const on = lanOn();
-  if (!on) {
-    $("lanCard").innerHTML = `<h3>Lantern Hour</h3><div class="sub">Close the gate. Put the phone face down. The world can wait.</div>
-     <div class="btns">${[20, 40, 60].map(m => `<button class="bt" data-m="${m}">${m} min</button>`).join("")}</div><div class="btns"><button class="bt plain" id="lanx">Not now</button></div>`;
-    $("lanCard").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { localStorage.setItem(LK, JSON.stringify({ start: Date.now(), plan: +b.dataset.m })); lanDraw() });
-    $("lanx").onclick = closeLan; clearInterval(lanTimer); return;
-  }
-  const left = on.start + on.plan * 60000 - Date.now();
-  if (left <= 0) return lanEnd(on.plan);
-  const mm = Math.floor(left / 60000), ss = Math.floor(left % 60000 / 1000);
-  $("lanCard").innerHTML = `<h3>Lantern Hour</h3><div class="t">${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}</div><div class="sub">The gate is closed. Phone face down counts as care.</div><div class="btns"><button class="bt plain" id="lane">Open the gate early</button></div>`;
-  $("lane").onclick = () => lanEnd(Math.floor((Date.now() - on.start) / 60000));
-}
-function lanEnd(min) {
-  localStorage.removeItem(LK); clearInterval(lanTimer);
-  if (min >= 1) { const log = getK("lantern:log", []) || []; log.push({ d: TODAY, min }); setK("lantern:log", log) }
-  $("lanCard").innerHTML = `<h3>${min >= 20 ? "The lantern stayed lit" : "The gate is open"}</h3><div class="sub">${min} quiet minute${min === 1 ? "" : "s"}, kept for yourself.</div><div class="btns"><button class="bt" id="lanx">Back to the manor</button></div>`;
-  $("lanx").onclick = closeLan; drawList(); tickClock();
-}
-function openLan() { $("lan").hidden = false; lanDraw(); clearInterval(lanTimer); lanTimer = setInterval(lanDraw, 1000) }
-function closeLan() { $("lan").hidden = true; clearInterval(lanTimer); tickClock() }
-$("clockBtn").onclick = openLan;
-if (lanOn()) openLan();
-tickClock(); setInterval(tickClock, 30000);
 
 // ---- 歸來 ----
 function checkReturn() {
