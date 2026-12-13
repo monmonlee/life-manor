@@ -124,6 +124,12 @@ button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:lef
   <p style="font-size:14px;margin-top:12px">What's in the weather?</p><div class="chips" id="wxc"></div>
   <div class="btns"><button class="bt plain" id="wxx">Close</button><button class="bt" id="wxk">Save</button></div>
 </div></div>
+<div class="ov" id="nto" hidden><div class="card ink" role="dialog" aria-labelledby="ntt">
+  <h3 id="ntt">This week, in one line</h3><div class="sub" id="ntw"></div>
+  <p style="font-size:14px;margin:12px 0 6px">What did you notice about yourself?</p>
+  <textarea id="ntx" maxlength="200" style="width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;border:1.5px solid rgba(43,38,34,.6);border-radius:5px;background:#fbf6e9;color:inherit"></textarea>
+  <div class="btns"><button class="bt plain" id="ntx_close">Later</button><button class="bt" id="ntk">Keep it</button></div>
+</div></div>
 <div class="ov" id="lan" hidden>
   <svg class="gate" viewBox="0 0 320 300" preserveAspectRatio="xMidYMax meet"><g stroke="#2b2622" stroke-width="2"><rect x="60" y="120" width="16" height="180" fill="#6b4630"/><rect x="244" y="120" width="16" height="180" fill="#6b4630"/><path d="M60 122q100-70 200 0" fill="none" stroke-width="8" stroke="#6b4630"/><path d="M60 122q100-70 200 0" fill="none"/><g id="bars"></g><path d="M76 230h168" stroke-width="3"/></g><circle cx="160" cy="88" r="26" fill="#f3d47a" opacity=".3"/><rect x="149" y="72" width="22" height="27" rx="3" fill="#f6dd8a" stroke="#2b2622" stroke-width="1.5"/><path d="M160 79q-4 7 0 13q4-6 0-13z" fill="#e58a3a"/><path d="M160 56v16" stroke="#2b2622" stroke-width="1.5"/></svg>
   <div class="card ink" id="lanCard"></div>
@@ -138,7 +144,7 @@ button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:lef
 import { tick, SCENES, BUSH } from "./lib/scene.js";
 import { seasonOn, ymd } from "./lib/season.js";
 import { thisWeek } from "./lib/budget.js";
-import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, days, returns, WEATHER, WX_SVG, TAGS, weatherOn, lanternMin, jget } from "./lib/care.js";
+import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, days, returns, WEATHER, WX_SVG, TAGS, weatherOn, lanternMin, jget, restOn, mondayOf, weekNote } from "./lib/care.js";
 const $ = id => document.getElementById(id);
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -156,7 +162,7 @@ const toast = t => { $("toast").textContent = t; clearTimeout(toast.t); toast.t 
 // ---- 季節：跟著經期紀錄走 ----
 const EN = { 冬: ["Winter", "Period"], 春: ["Spring", "Follicular"], 夏: ["Summer", "Ovulation"], 秋: ["Autumn", "Luteal"] };
 let ph = seasonOn(), S = ph ? EN[ph.season][0] : (localStorage.getItem("manor:seasonEN") || "Autumn");
-const TIP = { Winter: "A walk counts. Rest counts too.", Spring: "Good week to try a new lift.", Summer: "Peak energy. Go heavy if it feels good.", Autumn: "Hold your weights steady." };
+const TIP = { Winter: "A walk counts. Resting? Tell the body weather.", Spring: "Good week to try a new lift.", Summer: "Peak energy. Go heavy if it feels good.", Autumn: "Hold your weights steady." };
 const soft = () => { const w = weatherOn(TODAY); return w && WEATHER[w.sky] && WEATHER[w.sky].soft };
 
 function drawScene() {
@@ -220,7 +226,7 @@ function drawList() {
   const html = fr.map(r => {
     const k = kept(r, TODAY), v = V[r.how] || {};
     let sub = v.sub || "", line = esc(r.text);
-    if (r.how === "fruit") sub = sf || S === "Winter" ? "Rest counts today." : TIP[S];
+    if (r.how === "fruit") sub = restOn(TODAY) ? "Resting today. That counts." : TIP[S];
     if (r.how === "food" && sf) sub = "Warm food, and enough of it.";
     const subHtml = `<i>${line}</i>${sub ? `<br>${esc(sub)}` : ""}`;
     const right = k === true ? tick("#86a85e") : k === "rest" && !v.value ? `<em>rest</em>` : r.how === "manual" ? `<span class="box" aria-hidden="true"></span>` : r.how === "lantern" ? `<em>${lanternMin(TODAY)}/20<br><small>min</small></em>` : `<em>${v.value ?? "–"}</em>`;
@@ -234,8 +240,12 @@ function drawList() {
   const first = [...$("list").children].find(el => !el.classList.contains("miss") && !el.querySelector(".tick")); if (first) first.classList.add("now");
   $("cnt").textContent = `${fr.filter(r => kept(r, TODAY) === true).length} / ${fr.length}`;
   const w = weatherOn(TODAY);
-  $("askBox").innerHTML = !w && new Date().getHours() < 15 ? `<button class="ask" id="ask"><svg viewBox="0 0 34 28" width="28" height="24">${WX_SVG.cloudy}</svg>How's your body weather today?</button>` : "";
+  const dow = new Date().getDay(), lastMon = mondayOf(ymd(new Date(Date.now() - 864e5 * (dow === 1 ? 1 : 0))));
+  const reflect = (dow === 0 || dow === 1) && !(getK("week:" + lastMon) || {}).text;
+  $("askBox").innerHTML = !w && new Date().getHours() < 15 ? `<button class="ask" id="ask"><svg viewBox="0 0 34 28" width="28" height="24">${WX_SVG.cloudy}</svg>How's your body weather today?</button>`
+    : reflect ? `<button class="ask" id="askw">✎ One line for this week: what did you notice about yourself?</button>` : "";
   if ($("ask")) $("ask").onclick = openWx;
+  if ($("askw")) $("askw").onclick = () => openNote(lastMon);
   drawPins();
 }
 $("list").addEventListener("click", e => {
@@ -251,16 +261,25 @@ function openWx() {
   wxDraft = JSON.parse(JSON.stringify(weatherOn(TODAY) || { sky: "", tags: [] }));
   const draw = () => {
     $("wxs").innerHTML = Object.entries(WEATHER).map(([k, w]) => `<button class="${wxDraft.sky === k ? "on" : ""}" data-sky="${k}" aria-pressed="${wxDraft.sky === k}"><svg viewBox="0 0 34 28">${WX_SVG[k]}</svg>${w.name}</button>`).join("");
-    $("wxc").innerHTML = TAGS.map(t => `<button class="${wxDraft.tags.includes(t) ? "on" : ""}" data-tag="${t}" aria-pressed="${wxDraft.tags.includes(t)}">${t}</button>`).join("");
+    $("wxc").innerHTML = `<button class="${wxDraft.rest ? "on" : ""}" data-rest="1" aria-pressed="${!!wxDraft.rest}">resting today</button>` + TAGS.map(t => `<button class="${wxDraft.tags.includes(t) ? "on" : ""}" data-tag="${t}" aria-pressed="${wxDraft.tags.includes(t)}">${t}</button>`).join("");
   };
   $("wxs").onclick = e => { const b = e.target.closest("[data-sky]"); if (b) { wxDraft.sky = b.dataset.sky; draw() } };
-  $("wxc").onclick = e => { const b = e.target.closest("[data-tag]"); if (b) { const t = b.dataset.tag; wxDraft.tags = wxDraft.tags.includes(t) ? wxDraft.tags.filter(x => x !== t) : [...wxDraft.tags, t]; draw() } };
+  $("wxc").onclick = e => { if (e.target.closest("[data-rest]")) { wxDraft.rest = !wxDraft.rest; draw(); return } const b = e.target.closest("[data-tag]"); if (b) { const t = b.dataset.tag; wxDraft.tags = wxDraft.tags.includes(t) ? wxDraft.tags.filter(x => x !== t) : [...wxDraft.tags, t]; draw() } };
   draw(); $("wxo").hidden = false;
 }
 $("dayBtn").onclick = openWx;
 $("wxx").onclick = () => $("wxo").hidden = true;
 $("wxk").onclick = () => { if (wxDraft.sky) { setK("weather:" + TODAY, wxDraft); toast(WEATHER[wxDraft.sky].soft ? "Got it. Today's list is softer." : "Got it. Have a good day.") } $("wxo").hidden = true; drawScene(); drawList() };
 $("wxo").onclick = e => { if (e.target === $("wxo")) $("wxo").hidden = true };
+
+// ---- 每週一句 ----
+function openNote(mon) {
+  const n = getK("week:" + mon) || { text: "" };
+  $("ntw").textContent = "Week of " + new Date(mon + "T00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  $("ntx").value = n.text; $("nto").hidden = false; $("ntx").focus();
+  $("ntk").onclick = () => { const t = $("ntx").value.trim(); setK("week:" + mon, t ? { text: t, at: Date.now() } : null); $("nto").hidden = true; if (t) toast("Kept. It will be in this season's letter."); drawList() };
+}
+$("ntx_close").onclick = () => $("nto").hidden = true;
 
 // ---- 燈籠時間 ----
 const LK = "manor:lantern:on";
