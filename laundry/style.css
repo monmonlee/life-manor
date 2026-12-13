@@ -57,3 +57,13 @@ input,select{font:inherit;font-size:16px;width:100%;padding:5px 8px;border:2px s
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:80;pointer-events:none}
 #toast:not(:empty){background:var(--ink);color:var(--pp);padding:3px 12px;font-size:14px;border:2px solid var(--pp)}
 [hidden]{display:none!important}
+/* 套餐卡 */
+.card{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--pp);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--lb);margin-top:12px;padding:9px 10px;color:var(--txt)}
+.card .ic{font-size:26px;width:34px;text-align:center}.card .tx{flex:1}.card b{font-weight:400;font-size:17px;display:block}.card em{font-style:normal;font-size:12.5px;display:block}
+.card.done{opacity:.55}.card.done b{text-decoration:line-through}
+.card.hot{background:var(--ink);color:var(--pp)}.card.hot.done{opacity:.6}
+.card .arr{font-size:20px}
+.pips{display:flex;gap:3px;margin-top:4px}.pips s{width:10px;height:10px;border:2px solid currentColor;text-decoration:none}.pips s.k{background:currentColor}
+.note{display:block;width:100%;text-align:left;font-size:14px;padding:7px 10px;border:2px dashed var(--ink);margin-top:12px;background:var(--sd);color:var(--txt)}
+.q.skip{opacity:.4}
+.when{display:inline-block;font-size:12.5px;border:2px solid var(--ink);padding:0 6px;margin:4px 0 2px;background:#fff}

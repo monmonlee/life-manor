@@ -41,6 +41,13 @@ body{font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 .pop .go{display:inline-block;margin-top:10px;background:#d8433a;color:#fff;padding:4px 18px;border:2px solid #7a1a14;text-decoration:none;font-size:17px}
 .blink{font-size:30px;line-height:1;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:.2}}
 .bub{position:fixed;left:50%;transform:translateX(-50%);width:calc(min(100%,480px) - 24px);bottom:calc(80px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;font-size:15px;color:var(--ink);text-decoration:none}
+button.bub{font:inherit;cursor:pointer;text-align:left}#bubT{flex:1}
+.nowp{position:fixed;left:50%;transform:translateX(-50%);width:calc(min(100%,480px) - 24px);bottom:calc(128px + env(safe-area-inset-bottom));z-index:20;color:var(--ink)}
+.nowp .in{padding:4px 10px 6px}
+.nowp .it{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:16px;color:var(--ink);text-decoration:none}.nowp .it+.it{border-top:2px dotted var(--ink)}
+.nowp .it i{font-style:normal;font-size:20px;width:26px;text-align:center}.nowp .it span{flex:1}.nowp .it small{font-family:system-ui,sans-serif;font-size:11.5px;display:block;opacity:.8}
+.nowp .it b{font-weight:400;background:var(--ink);color:var(--pp);padding:0 8px}.nowp .it.dn{opacity:.5}.nowp .it.dn span{text-decoration:line-through}
+.nowp .it.all{font-size:14px;justify-content:flex-end}
 .sq{display:flex;gap:3px}.sq s{width:14px;height:10px;border:2px solid var(--ink);text-decoration:none}.sq s.k{background:var(--ink)}
 /* 今天 */
 .todaypg{padding:calc(16px + env(safe-area-inset-top)) 12px 16px}
@@ -96,7 +103,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
       <div class="win hiwin"><div class="bar"><span>莊園.exe</span><i>▫✕</i></div><div class="in"><h1 class="hi" id="hi">你好，<br>Amelie</h1><a class="chip" href="season.html" id="season">&nbsp;</a><p class="dt" id="date"></p></div></div>
       <button class="win tbtn" id="dayBtn" aria-label="身體天氣"><span id="wxi">☁️</span>天氣</button>
     </div>
-    <a class="win bub" id="bub" href="#today"><span id="bubT">☀ 今天要顧的</span><span class="sq" id="bubSq"></span><span>›</span></a>
+    <div class="win nowp" id="nowP" hidden></div><button class="win bub" id="bub" aria-expanded="false"><span id="bubT">現在</span><span class="sq" id="bubSq"></span><span id="bubA">▴</span></button>
   </section>
   <section class="todaypg" id="today" hidden>
     <h1 class="ttl">今天</h1><p class="dl" id="tdate"></p>
@@ -134,6 +141,7 @@ import { drawManor, BUILDINGS, VW, VH, THEME } from "./lib/village.js";
 import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 import { thisWeek } from "./lib/budget.js";
 import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, returns, WEATHER, WX_SVG, TAGS, TAG_ZH, weatherOn, restOn, mondayOf } from "./lib/care.js";
+import { COMBOS, loadItems, comboToday, due as ldue, doneToday as ldone } from "./laundry/data.js";
 const $ = id => document.getElementById(id);
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -217,6 +225,31 @@ function readLocal() {
 }
 function money(rows) { const w = thisWeek(rows), d = 7 - ((now().getDay() + 6) % 7); V.market = { value: (w.left < 0 ? "−" : "") + "NT$" + fmt(Math.abs(w.left)), sub: `這週還剩 ${d} 天` } }
 const HREF = { fishing: "fishing/", fruit: "fruit/", food: "garden/", market: "market/" };
+// ---- 「現在」條：看時間，只給這個時段該做的；點一下展開全部 ----
+const lget = k => get("laundry:" + k);
+function nowTasks() {
+  const h = new Date().getHours(), slot = h >= 4 && h < 11 ? 0 : h >= 11 && h < 16 ? 1 : 2;
+  const rs = rules(), T = [];
+  const R = (how, s, ic, name, sub, href) => { const r = rs.find(x => x.how === how); if (r) T.push({ s, ic, name, sub, href, done: kept(r, TODAY) === true }) };
+  if (slot === 0) R("fishing", 0, "🎣", "晨釣打卡", "準時起床", "fishing/");
+  T.push({ s: 0, ic: "🧺", name: "5 分鐘歸位", sub: "衣服・化妝品・棉被・書包", href: "laundry/#go", done: tidyDone() });
+  R("food", 1, "📷", "吃飯拍一張", "記到吃飯簿", "garden/");
+  const its = loadItems(lget);
+  for (const [c, ic, name] of COMBOS) { if (c === "none") continue; const { its: x, done } = comboToday(its, c); if (x.length) T.push({ s: 2, ic, name, sub: x.filter(i => !ldone(i)).map(i => i.name).join("・") || "做好了", href: "laundry/#c=" + c, done: done === x.length }) }
+  const late = its.filter(i => i.combo === "none" && ldue(i)); if (late.length) T.push({ s: 2, ic: "⏰", name: "到期了：" + late[0].name, sub: late.length > 1 ? `還有 ${late.length - 1} 件` : "", href: "laundry/", done: false });
+  R("market", 2, "✏️", "記帳", "今天花了什麼", "market/");
+  return { slot, list: T.filter(t => t.s <= slot) };
+}
+let nowOpen = false;
+function drawNow() {
+  const { slot, list } = nowTasks(), SI = ["🌅", "🍱", "🌙"][slot], todo = list.filter(t => !t.done);
+  $("bubT").textContent = todo.length ? `${SI} 現在：${todo[0].name}` : `${SI} 今天都顧好了，去休息吧`;
+  $("bubSq").innerHTML = list.map(t => `<s class="${t.done ? "k" : ""}"></s>`).join("");
+  $("bubA").textContent = nowOpen ? "▾" : "▴"; $("bub").setAttribute("aria-expanded", nowOpen);
+  $("nowP").hidden = !nowOpen;
+  $("nowP").innerHTML = `<div class="bar"><span>${SI} 現在・${["起床", "中午", "晚上"][slot]}</span><span>${list.length - todo.length}/${list.length}</span></div><div class="in">${list.map(t => `<a class="it${t.done ? " dn" : ""}" href="${t.href}"><i>${t.ic}</i><span>${esc(t.name)}<small>${esc(t.sub)}</small></span><b>${t.done ? "✓" : "去 ›"}</b></a>`).join("")}<a class="it all" href="#today"><span>看今天全部的守則 ›</span></a></div>`;
+}
+$("bub").onclick = () => { nowOpen = !nowOpen; drawNow() };
 function drawList() {
   const fr = focusRules(), sf = soft();
   const html = fr.map(r => {
@@ -234,8 +267,7 @@ function drawList() {
   const first = [...$("list").children].find(el => !el.classList.contains("miss") && !el.querySelector(".tick")); if (first) first.classList.add("now");
   const k = fr.filter(r => kept(r, TODAY) === true).length;
   $("cnt").textContent = `${k}/${fr.length}`;
-  $("bubT").textContent = k && k === fr.length ? "☀ 今天都照顧好了 ♡" : `☀ 今天要顧的 ${k}/${fr.length}`;
-  $("bubSq").innerHTML = fr.map(r => `<s class="${kept(r, TODAY) === true ? "k" : ""}"></s>`).join("");
+  drawNow();
   const w = weatherOn(TODAY);
   const dow = now().getDay(), lastMon = mondayOf(ymd(new Date(+now() - 864e5 * (dow === 1 ? 1 : 0))));
   const reflect = (dow === 0 || dow === 1) && !(getK("week:" + lastMon) || {}).text;

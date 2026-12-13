@@ -1,35 +1,29 @@
 // 洗衣房：每天 5 分鐘歸位＋各種週期照顧（自己／家／小傢伙／東西）
 // 資料存在 laundry: 開頭（mirror.js 同步到 kv app=laundry）；收拾完也幫莊園守則「房間整潔」打勾。
-import { ymd, now, parse } from "../lib/season.js";
+import { parse } from "../lib/season.js";
 import { noise, lv5 } from "../lib/village.js";
 import { getK as mGet, setK as mSet } from "../lib/care.js";
+import { COMBOS, comboOf, TODAY, since, doneToday, due, nextOn, loadItems, comboToday } from "./data.js";
 const LS = window.__ls, $ = id => document.getElementById(id);
 const get = (k, d = null) => { try { const v = JSON.parse(LS.getItem(k)); return v ?? d } catch (e) { return d } };
 const put = (k, v) => v === null ? LS.removeItem(k) : LS.setItem(k, JSON.stringify(v));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const TODAY = () => ymd(now());
-const since = d => d ? Math.round((parse(TODAY()) - parse(d)) / 864e5) : null;
-const md = d => { const x = parse(d); return `${x.getMonth() + 1}/${x.getDate()}` };
+const md = d => { const x = typeof d === "string" ? parse(d) : d; return `${x.getMonth() + 1}/${x.getDate()}` };
 const toast = t => { $("toast").textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").textContent = "", 3000) };
-
-// ---- 預設清單 ----
-const CATS = [["self", "🪞 自己"], ["home", "🏠 家"], ["pets", "🦎 小傢伙"], ["things", "🎒 東西"]];
-const ITEMS0 = [
-  ["self", "🪥", "刷牙＋牙線", 1], ["self", "🧴", "擦保養品", 1], ["self", "🛁", "洗澡", 1], ["self", "🚿", "洗頭", 2], ["self", "🖌", "清化妝棉、化妝刷", 7], ["self", "✂️", "剪頭髮", 60],
-  ["home", "👕", "髒衣服拿去洗", 7], ["home", "🧹", "吸地", 7],
-  ["pets", "🦎", "小福噴水", 1], ["pets", "💧", "小波小福換水", 3], ["pets", "🧻", "換小福底層紙巾", 7], ["pets", "💩", "看小波家有沒有便便", 2], ["pets", "🧽", "刷小波的家", 30], ["pets", "🪳", "清蟑螂飼料和便便", 7],
-  ["things", "🎒", "洗後背包", 180, "2026-12-13"]].map(([cat, icon, name, every, last], i) => ({ id: "i" + i, cat, icon, name, every, last: last || null }));
-const items = () => get("items") || ITEMS0;
-const saveItems = a => put("items", a);
+const items = () => { const a = loadItems(get); if (a.changed) { delete a.changed; saveItems(a) } return a };
+const saveItems = a => { put("items", a.map(({ prev, ...x }) => prev === undefined ? x : { ...x, prev })); put("v2", 1) };
 const STEPS0 = ["👕 衣服歸位", "💄 化妝品歸位", "🛏 把棉被折好", "🎒 書包放好"];
 const steps = () => get("steps") || STEPS0;
 const everyTxt = n => n === 1 ? "每天" : n === 7 ? "每週" : n === 30 ? "每個月" : n === 60 ? "每 2 個月" : n === 180 ? "每半年" : `每 ${n} 天`;
-// 還沒記過的：每天～3 天一次的先列進今天；比較久一次的只放在清單，不要第一天就塞滿
-const due = it => it.last === null ? it.every <= 3 : since(it.last) >= it.every;
-const doneToday = it => it.last === TODAY();
 const fill = it => it.last === null ? 5 : Math.min(5, Math.round(since(it.last) / it.every * 2.5));
 const meter = it => { const k = fill(it); return `<span class="meter">${[0, 1, 2, 3, 4].map(i => `<s class="${i < k ? "k" + (k >= 4 ? " hi" : "") : ""}"></s>`).join("")}</span>` };
+const pips = (k, n) => `<span class="pips">${Array.from({ length: n }, (_, i) => `<s class="${i < k ? "k" : ""}"></s>`).join("")}</span>`;
 const tidyToday = () => get("tidy:" + TODAY());
+function tick(id) {
+  const a = items(), it = a.find(x => x.id === id); if (!it) return;
+  if (doneToday(it)) { it.last = it.prev ?? null; delete it.prev } else { it.prev = it.last; it.last = TODAY(); toast(`${it.icon} 照顧好了`) }
+  saveItems(a);
+}
 
 // ---- 背景：米白底＋淺藍點點泡泡 ----
 function suds(cv, seed) {
@@ -54,31 +48,42 @@ $("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; 
 
 function drawToday() {
   const d = parse(TODAY()), all = items(), t = tidyToday();
-  const list = all.filter(it => due(it) || doneToday(it)).sort((a, b) => doneToday(a) - doneToday(b) || a.every - b.every);
-  const gentle = all.filter(it => it.every >= 7 && it.last && since(it.last) >= it.every * 2).sort((a, b) => since(b.last) / b.every - since(a.last) / a.every)[0];
+  const cards = COMBOS.filter(c => c[0] !== "none").map(c => ({ c, ...comboToday(all, c[0]) })).filter(x => x.its.length);
+  const late = all.filter(it => it.combo === "none" && (due(it) || doneToday(it)));
   $("main").innerHTML = `<a class="back" href="../">‹ 莊園</a><br><h1 class="ttl">洗衣房</h1><p class="dl">${d.getMonth() + 1} 月 ${d.getDate()} 日 星期${"日一二三四五六"[d.getDay()]}</p>
-    <button class="big${t ? " done" : ""}" id="tidyBtn">${t ? `✨ 今天收好了<small>${Math.round(t.sec / 60)} 分鐘・${t.n} 件歸位　想再收一次也可以</small>` : `🧺 5 分鐘歸位<small>${steps().map(s => s.replace(/^\S+\s/, "")).join("・")}</small>`}</button>
-    <div class="win"><div class="bar"><span>今天要照顧的.txt</span><span>${list.filter(doneToday).length}/${list.length}</span></div><div class="in">
-    ${list.map(it => `<button class="q${doneToday(it) ? " done" : ""}" data-tick="${it.id}"><span class="ic">${it.icon}</span><span class="tx"><b>${esc(it.name)}</b><em>${everyTxt(it.every)}${it.last && !doneToday(it) && it.every > 1 ? `・上次 ${md(it.last)}` : ""}</em></span><span class="box${doneToday(it) ? " k" : ""}">${doneToday(it) ? "✓" : ""}</span></button>`).join("") || `<p class="empty">今天沒有要照顧的，休息吧 ♡</p>`}
-    </div></div>
-    ${gentle ? `<p class="gentle">${gentle.icon} ${esc(gentle.name)}好久沒做了（上次 ${md(gentle.last)}）。哪天有空再弄就好。</p>` : ""}`;
+    <button class="card hot${t ? " done" : ""}" id="tidyBtn"><span class="ic">🧺</span><span class="tx"><b>5 分鐘歸位</b><em>${t ? `今天收好了・${t.n} 件` : steps().map(s => s.replace(/^\S+\s/, "")).join("・")}</em>${pips(t ? 1 : 0, 1)}</span><span class="arr">›</span></button>
+    ${cards.map(({ c, its, done }) => `<button class="card${done === its.length ? " done" : ""}" data-combo="${c[0]}"><span class="ic">${c[1]}</span><span class="tx"><b>${c[2]}</b><em>${c[3]}</em>${pips(done, its.length)}</span><span class="arr">›</span></button>`).join("")}
+    ${late.map(it => `<button class="note" data-tick="${it.id}">${doneToday(it) ? "✓" : "⏰"} 到期了：${it.icon} ${esc(it.name)}（${everyTxt(it.every)}）${doneToday(it) ? "，做好了" : "，做完點這裡"}</button>`).join("")}
+    ${!cards.length && !late.length ? `<p class="gentle">今天沒有要照顧的套餐，休息吧</p>` : ""}`;
   $("tidyBtn").onclick = openTidy;
+}
+function openCombo(c) {
+  const [id, ic, name, after] = comboOf(c), all = items().filter(it => it.combo === id);
+  const rank = it => doneToday(it) ? 1 : due(it) ? 0 : 2;
+  const list = all.sort((a, b) => rank(a) - rank(b)), n = list.filter(it => rank(it) < 2).length, k = list.filter(doneToday).length;
+  $("sheet").innerHTML = `<div class="bar"><span>${ic} ${name}・${esc(after)}</span><button id="ex">✕</button></div><div class="in" style="padding-bottom:12px">
+    ${list.map(it => { const r = rank(it), nx = nextOn(it); return `<button class="q${r === 1 ? " done" : ""}${r === 2 ? " skip" : ""}" ${r < 2 ? `data-tick="${it.id}"` : ""}><span class="ic">${it.icon}</span><span class="tx"><b>${esc(it.name)}</b><em>${everyTxt(it.every)}${r === 2 ? (nx ? `・下次 ${md(nx)}` : "・還沒到") : ""}</em></span><span class="box${r === 1 ? " k" : ""}">${r === 1 ? "✓" : ""}</span></button>` }).join("")}
+    ${n > k ? `<button class="big" id="allDone">整套做完 ✓</button>` : `<p class="empty" style="text-align:center">這張今天顧好了 ✨</p>`}</div>`;
+  $("ov").hidden = false;
+  $("ex").onclick = () => { $("ov").hidden = true; draw() };
+  $("sheet").onclick = e => { const b = e.target.closest("[data-tick]"); if (b) { tick(b.dataset.tick); openCombo(id) } };
+  if ($("allDone")) $("allDone").onclick = () => { const a = items(); a.filter(it => it.combo === id && due(it)).forEach(it => { it.prev = it.last; it.last = TODAY() }); saveItems(a); toast(`${ic} ${name}完成`); $("ov").hidden = true; draw() };
 }
 function drawList() {
   const all = items();
   $("main").innerHTML = `<a class="back" href="../">‹ 莊園</a><br><h1 class="ttl">全部清單</h1><p class="dl">方格越滿＝越久沒照顧</p>
-    ${CATS.map(([c, n]) => `<div class="win"><div class="bar"><span>${n}</span><button data-add="${c}" aria-label="新增">＋</button></div><div class="in">
-      ${all.filter(it => it.cat === c).map(it => `<button class="q" data-edit="${it.id}"><span class="ic">${it.icon}</span><span class="tx"><b>${esc(it.name)}</b><em>${everyTxt(it.every)}・${it.last ? "上次 " + md(it.last) : "還沒記過"}</em></span>${meter(it)}</button>`).join("") || `<p class="empty">還沒有，按 ＋ 新增</p>`}
+    ${COMBOS.map(([c, ic, n, after]) => `<div class="win"><div class="bar"><span>${ic} ${n}</span><button data-add="${c}" aria-label="新增">＋</button></div><div class="in">
+      <p class="when">${c === "none" ? "不放套餐，到期才出現" : "接在：" + esc(after)}</p>
+      ${all.filter(it => it.combo === c).map(it => `<button class="q" data-edit="${it.id}"><span class="ic">${it.icon}</span><span class="tx"><b>${esc(it.name)}</b><em>${everyTxt(it.every)}・${it.last ? "上次 " + md(it.last) : "還沒記過"}</em></span>${meter(it)}</button>`).join("") || `<p class="empty">還沒有，按 ＋ 新增</p>`}
     </div></div>`).join("")}
     <div class="win"><div class="bar"><span>⏱ 5 分鐘歸位的站</span><button data-steps="1" aria-label="修改">✎</button></div><div class="in"><p class="empty">${steps().map(esc).join(" → ")}</p></div></div>`;
 }
 $("main").addEventListener("click", e => {
   const t = e.target.closest("[data-tick]");
-  if (t) { const a = items(), it = a.find(x => x.id === t.dataset.tick); if (!it) return;
-    if (doneToday(it)) { it.last = it.prev ?? null; delete it.prev } else { it.prev = it.last; it.last = TODAY(); toast(`${it.icon} 照顧好了`) }
-    saveItems(a); draw(); return }
+  if (t) { tick(t.dataset.tick); draw(); return }
+  const cb = e.target.closest("[data-combo]"); if (cb) return openCombo(cb.dataset.combo);
   const ed = e.target.closest("[data-edit]"); if (ed) return edit(items().find(x => x.id === ed.dataset.edit));
-  const ad = e.target.closest("[data-add]"); if (ad) return edit({ id: "", cat: ad.dataset.add, icon: "✨", name: "", every: 7, last: null });
+  const ad = e.target.closest("[data-add]"); if (ad) return edit({ id: "", combo: ad.dataset.add, icon: "✨", name: "", every: 7, last: null });
   if (e.target.closest("[data-steps]")) return editSteps();
 });
 
@@ -90,14 +95,14 @@ function edit(it) {
     <label for="fn">要照顧什麼</label><input id="fn" value="${esc(it.name)}" maxlength="20" placeholder="例如：洗枕頭套">
     <label for="fe">多久一次（天）</label><input id="fe" type="number" min="1" max="400" value="${it.every}">
     <label for="fl">上次做是哪天</label><input id="fl" type="date" value="${it.last || ""}">
-    <label for="fc">分類</label><select id="fc">${CATS.map(([c, n]) => `<option value="${c}"${c === it.cat ? " selected" : ""}>${n}</option>`).join("")}</select>
+    <label for="fc">放進哪張套餐</label><select id="fc">${COMBOS.map(([c, ic, n]) => `<option value="${c}"${c === it.combo ? " selected" : ""}>${ic} ${n}</option>`).join("")}</select>
     <div class="row">${isNew ? "" : `<button class="btn p" id="fdel">拿掉</button>`}<span class="sp"></span>${isNew ? "" : `<button class="btn p" id="fnow">今天做了</button>`}<button class="btn" id="fsave">存好</button></div></div>`;
   $("ov").hidden = false;
   const close = () => $("ov").hidden = true;
   $("ex").onclick = close;
   $("fsave").onclick = () => {
     const name = $("fn").value.trim(); if (!name) return $("fn").focus();
-    const a = items(), v = { icon: $("fi").value.trim() || "✨", name, every: Math.max(1, +$("fe").value || 7), last: $("fl").value || null, cat: $("fc").value };
+    const a = items(), v = { icon: $("fi").value.trim() || "✨", name, every: Math.max(1, +$("fe").value || 7), last: $("fl").value || null, combo: $("fc").value };
     if (isNew) a.push({ id: "i" + Date.now().toString(36), ...v }); else Object.assign(a.find(x => x.id === it.id), v);
     saveItems(a); close(); draw();
   };
@@ -113,7 +118,7 @@ function editSteps() {
   $("ov").hidden = false; $("ex").onclick = () => $("ov").hidden = true;
   $("ss").onclick = () => { const a = $("st").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 8); put("steps", a.length ? a : null); $("ov").hidden = true; draw() };
 }
-$("ov").onclick = e => { if (e.target === $("ov")) $("ov").hidden = true };
+$("ov").onclick = e => { if (e.target === $("ov")) { $("ov").hidden = true; draw() } };
 
 // ---- 5 分鐘歸位（全螢幕）----
 let run = null, timer = null, mins = 5;
@@ -179,4 +184,5 @@ function draw() { drawNav(); tab === "list" ? drawList() : drawToday() }
 suds($("bg"), 7);
 draw();
 if (get("run") || location.hash === "#go") openTidy();
+else if (location.hash.startsWith("#c=")) openCombo(location.hash.slice(3));
 addEventListener("visibilitychange", () => { if (!document.hidden) draw() });
