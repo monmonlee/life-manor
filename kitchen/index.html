@@ -139,7 +139,7 @@ function draw() {
         ${r.watch ? `<div class="watch">⚠️ ${esc(r.watch)}</div>` : ""}
         ${(r.notes || []).length ? `<h3>小筆記</h3><ul class="notes">${r.notes.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
         ${ateToday ? `<button type="button" class="btn" data-unate="${r.id}">今天吃過了 ✓（按錯了？取消）</button>` : `<button type="button" class="btn p" data-ate="${r.id}">🍽 我吃了！</button>`}
-        <a class="btn" href="${FOOD}" target="_blank" rel="noopener">📷 記到吃飯簿（在「常吃的」點這道菜）</a>
+        <a class="btn" href="${FOOD}" target="_blank" rel="noopener">📷 記到吃飯簿（「常吃的」最上面 📖 這道菜）</a>
         <div class="hint">點空白處翻回正面 ↻</div>`;
       return `<div class="slot"><div class="rcard${flipped.has(r.id) ? " back" : ""}" data-card="${r.id}">${flipped.has(r.id) ? back : front}</div></div>`;
     }).join("");
