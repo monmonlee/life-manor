@@ -17,5 +17,7 @@ s, c1 = re.subn(r'(<head[^>]*>)', lambda m: m.group(1) + shim, s, count=1)
 s = re.sub(r'<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="../manifest.webmanifest">', s)
 s, c2 = re.subn(r'</body>', handle + '</body>', s, count=1)
 assert c1 == 1 and c2 == 1, (c1, c2)
+# 莊園裡狀態列不讓內容鑽到底下（iOS 會在那裡加一層模糊，看起來霧霧的）
+s = s.replace('content="black-translucent"', 'content="default"')
 open(path, 'w', encoding='utf-8').write(s)
 print(f'  {path}: 換掉 {n} 處 localStorage，加上前綴 {prefix}')
