@@ -183,14 +183,14 @@ function tickClock() {
 }
 
 // ---- 莊園小地圖 ----
-const PINS = [["fruit", 22, 22, "fruit/", "Orchard"], ["food", 78, 22, "garden/", "Garden"], ["home", 50, 48, "house.html", "Manor"], ["market", 24, 70, "market/", "Market"], ["fishing", 78, 76, "fishing/", "Pier"]];
+const PINS = [["fruit", 22, 22, "fruit/", "Orchard"], ["food", 78, 22, "garden/", "Garden"], ["home", 50, 48, "house.html", "Manor"], ["market", 24, 70, "market/", "Market"], ["fishing", 78, 76, "fishing/", "Pier"], ["kitchen", 50, 22, "kitchen/", "Kitchen"]];
 const MAP = { Winter: ["#dfe1e6", "#8fa3b8", "#2f4a3a", "#c4a979", "#f1efe8"], Spring: ["#b9d48f", "#7f9fa0", "#4b6b3a", "#d9c08f", "#e58a8a"],
   Summer: ["#a3c878", "#5d9a98", "#3f6a3a", "#e3cf9a", "#f1d27a"], Autumn: ["#d2b46a", "#8aa0a6", "#a8482f", "#e0c48a", "#e3b04a"] };
 function drawMap() {
-  const [g, w, t, path, cap] = MAP[S], P = PINS.map(([, x, y]) => [x * 2.52, y * 2.5]), [o, gd, hm, mk, pr] = P;
-  const road = `M${hm[0]} ${hm[1]}L${o[0]} ${o[1]}M${hm[0]} ${hm[1]}L${gd[0]} ${gd[1]}M${hm[0]} ${hm[1]}Q${hm[0] - 20} ${mk[1] - 10} ${mk[0]} ${mk[1]}M${hm[0]} ${hm[1]}Q${hm[0] + 30} ${pr[1] - 20} ${pr[0]} ${pr[1]}`;
+  const [g, w, t, path, cap] = MAP[S], P = PINS.map(([, x, y]) => [x * 2.52, y * 2.5]), [o, gd, hm, mk, pr, kc] = P;
+  const road = `M${hm[0]} ${hm[1]}L${o[0]} ${o[1]}M${hm[0]} ${hm[1]}L${gd[0]} ${gd[1]}M${hm[0]} ${hm[1]}Q${hm[0] - 20} ${mk[1] - 10} ${mk[0]} ${mk[1]}M${hm[0]} ${hm[1]}Q${hm[0] + 30} ${pr[1] - 20} ${pr[0]} ${pr[1]}M${hm[0]} ${hm[1]}L${kc[0]} ${kc[1]}`;
   // 樹：Amelie 畫的像素樹（art/tree-<季>.png），用 img 疊在地圖上才不會被拉伸
-  const trees = [[18, 120], [232, 118], [126, 20], [128, 178], [236, 40], [16, 40]].map(([x, y]) => `<img class="tree" src="art/tree-${S}.png" alt="" style="left:${(x / 2.52).toFixed(1)}%;top:${((y + 11) / 2.5).toFixed(1)}%">`).join("");
+  const trees = [[18, 120], [232, 118], [96, 30], [128, 178], [236, 40], [16, 40]].map(([x, y]) => `<img class="tree" src="art/tree-${S}.png" alt="" style="left:${(x / 2.52).toFixed(1)}%;top:${((y + 11) / 2.5).toFixed(1)}%">`).join("");
   $("area").querySelector("svg")?.remove(); $("area").querySelectorAll(".tree").forEach(t => t.remove());
   $("area").insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 252 250" preserveAspectRatio="none"><rect width="252" height="250" fill="${g}"/><path d="M0 205q60-22 126 0t126-12V250H0z" fill="${w}" stroke="#2b2622" stroke-width="1.2"/><path d="${road}" stroke="${path}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="${road}" stroke="#2b2622" stroke-width="1" stroke-dasharray="3 4" fill="none"/></svg>${trees}`);
 }

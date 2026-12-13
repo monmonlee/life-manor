@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>廚房</title>
+<meta name="theme-color" content="#e4f1df">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&family=Press+Start+2P&display=swap">
+<script>window.__lsP='kitchen:';window.__ls=(function(P){var s;try{s=window.localStorage}catch(e){return null}var DK="manor:dirty:"+P;function dirty(k){try{var d=JSON.parse(s.getItem(DK)||"[]");if(d.indexOf(k)<0){d.push(k);s.setItem(DK,JSON.stringify(d))}}catch(e){}if(window.__lsKick)window.__lsKick()}function ks(){var a=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}return{getItem:function(k){return s.getItem(P+k)},setItem:function(k,v){s.setItem(P+k,v);dirty(k)},removeItem:function(k){s.removeItem(P+k);dirty(k)},key:function(i){var a=ks();return i<a.length?a[i]:null},get length(){return ks().length},clear:function(){ks().forEach(function(k){s.removeItem(P+k);dirty(k)})}}})('kitchen:');</script>
+<script type="module" src="../lib/mirror.js"></script>
+<style>
+/* 廚房：食譜盒。跟花園同一套綠色像素風 */
+:root{--bg:#e4f1df;--surface:#fbfdf5;--line:#3f6b4f;--fg:#1f2f25;--muted:#566b5c;--nori:#2f7a4f;--yolk:#f6c945;--yolk-soft:#fbeeb8;--salmon:#c94f58;--soft:#d5e6d1;--band:#a9d3a6;--edge:#2c4d39;--period:#f9d4e0;--card:#fffdf4;--rule:#e6dcc4;
+--px:"Press Start 2P",monospace;--display:"Huninn","PingFang TC","Noto Sans TC",sans-serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+--cut:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+@media (prefers-color-scheme:dark){:root{--bg:#14231c;--surface:#1e3329;--line:#5b8f70;--fg:#eef5e8;--muted:#a9c0b0;--nori:#7fcf97;--yolk-soft:#3e3614;--soft:#2a4336;--band:#467a5b;--edge:#0c1711;--period:#5a2f40;--card:#f7f1df;--rule:#e2d6b8;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body);padding:max(14px,env(safe-area-inset-top)) 14px 40px 40px;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.3}
+h1{font-size:22px}
+.row{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}
+.muted{color:var(--muted);font-size:13px}
+.chip{display:inline-block;padding:3px 10px;border:2px solid var(--line);background:#f9d4e0;font-size:13px;clip-path:var(--cut);color:#1f2f25}
+.shelf{display:flex;gap:6px;margin-top:12px}
+.shelf button{flex:1;padding:5px 0;border:2px solid var(--line);background:var(--surface);font-size:13px;clip-path:var(--cut)}
+.shelf button[aria-pressed=true]{background:#f9d4e0;font-weight:700;color:#1f2f25}
+.deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -14px 0 -40px;padding:6px 14px 14px 40px;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slot{flex:0 0 100%;scroll-snap-align:center;position:relative}
+.rcard{position:relative;background:var(--card);color:#1f2f25;border:2px solid var(--line);box-shadow:0 4px 0 var(--edge);padding:14px 16px 16px;background-image:repeating-linear-gradient(transparent 0 27px,var(--rule) 27px 28px);min-height:470px}
+.slot::before,.slot::after{content:"";position:absolute;inset:0;border:2px solid var(--line);background:#f6efdc;z-index:-1}
+.slot::before{transform:rotate(2.5deg) translate(6px,6px)}.slot::after{transform:rotate(-2deg) translate(-5px,8px);background:#efe6cf}
+.no{font:9px var(--px);color:#566b5c}
+.stampS{position:absolute;right:12px;top:10px;width:60px;height:60px;border:2.5px solid #c94f58;border-radius:50%;color:#c94f58;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);font:400 15px var(--display);line-height:1.1;background:rgba(255,255,255,.45)}
+.stampS small{font-size:10px}
+.rcard h2{font-size:23px;margin:6px 70px 0 0}
+.pic{background:#d5e6d1;border:2px solid var(--line);display:flex;justify-content:center;gap:6px;padding:18px 0;margin:10px 0}
+.pic canvas{width:52px;height:52px;image-rendering:pixelated}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border:1.5px solid var(--line);background:#fbfdf5;white-space:nowrap}
+.tag.ok{background:#a9d3a6}.tag.role{background:#fbeeb8}
+.gain{font-size:15px;padding:3px 0}
+.hint{text-align:center;font-size:12.5px;color:#566b5c;margin-top:10px}
+.ate{position:absolute;right:14px;bottom:60px;width:92px;height:92px;border:3px solid #2f7a4f;border-radius:50%;color:#2f7a4f;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);font:400 16px var(--display);background:rgba(251,253,245,.55);line-height:1.2;pointer-events:none}
+.ate small{font-size:11px}
+.back h3{font-size:16px;margin-top:10px}
+.ing{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #a9d3a6;font-size:14.5px;flex-wrap:wrap}
+.ing canvas{width:22px;height:22px;image-rendering:pixelated}
+.ing .tx{flex:1;min-width:0}.ing .tx small{color:#566b5c;margin-left:4px}
+.swapbtn{border:1.5px solid var(--line);background:#fbfdf5;font-size:12px;padding:0 6px}
+.swaps{flex-basis:100%;background:#fbeeb8;padding:6px 8px;font-size:13px;margin-top:4px}
+.swaps div+div{margin-top:4px;padding-top:4px;border-top:1px dashed #d8c784}
+.steps{margin:4px 0 0 20px;font-size:14.5px}.steps li{margin:3px 0}
+.why{font-size:13px;color:#566b5c;padding:2px 0 4px 26px}
+.gainb{background:none;border:0;text-align:left;padding:3px 0;font-size:15px;width:100%;color:#1f2f25}
+.watch{background:#f8d2d2;padding:6px 8px;font-size:13.5px;margin-top:8px}
+.notes{font-size:13.5px;margin:4px 0 0 18px}
+.btn{display:block;width:100%;text-align:center;padding:10px;border:2px solid var(--line);clip-path:var(--cut);background:#fbfdf5;font-size:15px;margin-top:10px;text-decoration:none;color:#1f2f25}
+.btn.p{background:#2f7a4f;color:#fbfdf5}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:4px}.dots i{width:8px;height:8px;background:var(--band)}.dots i.on{background:var(--nori)}
+.card{background:var(--surface);border:2px solid var(--line);clip-path:var(--cut);padding:12px 14px;margin-top:14px;box-shadow:0 3px 0 var(--edge)}
+.harv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.harv div{background:var(--soft);padding:8px;font-size:13px}.harv b{font:400 20px var(--display);display:block}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+#manor-handle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:9;width:30px;height:64px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:rgba(20,35,28,.78);color:#fff;font:13px system-ui;border-radius:0 10px 10px 0;text-decoration:none}
+</style>
+</head>
+<body>
+<a id="manor-handle" href="../" aria-label="回莊園">莊園</a>
+<div class="row between"><h1>🍳 廚房</h1><span id="season" class="chip" hidden></span></div>
+<div class="shelf" id="shelf"></div>
+<div class="deck" id="deck"></div>
+<div class="dots" id="dots"></div>
+<div id="harvest"></div>
+<p class="muted" style="margin-top:16px">新食譜：把食譜貼給 Claude，說「整理成廚房的食譜卡」，整理好就會出現在這裡。</p>
+<script type="module">
+import { seasonOn, now, ymd } from "../lib/season.js";
+const LS = window.__ls, $ = id => document.getElementById(id);
+const FOOD = "https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL";
+const SEASONS = [["冬", "🌙"], ["春", "🌱"], ["夏", "☀️"], ["秋", "🍂"]];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const jget = k => { try { return JSON.parse(LS.getItem(k)) } catch (e) { return null } };
+const recipes = () => (jget("recipes") || []).filter(r => r && r.id && r.name).sort((a, b) => (a.no || 0) - (b.no || 0));
+const ateLog = () => jget("ate") || [];
+const today = ymd(now());
+const md = d => Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
+
+// 食材像素小圖（12×12）。之後 Amelie 畫好的會換上去
+const PX = {
+  tomato: p => { p("#4fa85a",5,0,2,2);p("#4fa85a",3,1,6,1);p("#c94a3c",2,2,8,8);p("#c94a3c",1,4,10,4);p("#e8665a",3,3,2,2) },
+  egg: p => { p("#2c4d39",3,1,6,1);p("#2c4d39",2,2,1,8);p("#2c4d39",9,2,1,8);p("#2c4d39",3,10,6,1);p("#fdfdf2",3,2,6,8);p("#f6c945",4,5,4,3);p("#ffffff",4,3,1,1) },
+  onion: p => { p("#7a9a3a",5,0,2,3);p("#c98fb8",3,3,6,1);p("#b0679a",2,4,8,6);p("#c98fb8",3,4,2,5);p("#8a4a78",3,10,6,1);p("#e6c2da",6,5,1,4) },
+  pork: p => { p("#2c4d39",1,2,10,1);p("#2c4d39",1,9,10,1);p("#e88a8a",1,3,10,6);p("#fbe0e0",2,4,8,1);p("#fbe0e0",3,6,6,1);p("#c95f5f",1,8,10,1) },
+  enoki: p => { for (const x of [2,4,6,8]) { p("#f6f2dc",x,3,1,7);p("#e8e0b8",x-1,2,3,2) } p("#c9b98a",1,10,9,1) },
+  udon: p => { p("#2c4d39",1,6,10,1);p("#f6f0d4",2,2,8,4);p("#e2d6a8",3,3,1,3);p("#e2d6a8",6,2,1,4);p("#8fb8d8",2,7,8,3);p("#5d8ab0",3,10,6,1) },
+  salmon: p => { p("#f0846a",1,3,9,5);p("#f8b49a",2,4,7,1);p("#f8b49a",2,6,7,1);p("#e06a50",10,4,1,3) },
+  rice: p => { p("#2c4d39",1,5,10,1);p("#fdfdf2",2,2,8,3);p("#fdfdf2",3,1,6,1);p("#8fb8d8",2,6,8,3);p("#5d8ab0",3,9,6,1) },
+};
+function pxCanvas(k) {
+  const c = document.createElement("canvas"); c.width = 12; c.height = 12;
+  const g = c.getContext("2d"), f = PX[k]; if (f) f((col, x, y, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h) });
+  return c;
+}
+const pic = (k) => `<canvas data-px="${esc(k)}"></canvas>`;
+function paintPx(root) { root.querySelectorAll("canvas[data-px]").forEach(c => { const n = pxCanvas(c.dataset.px); c.width = 12; c.height = 12; c.getContext("2d").drawImage(n, 0, 0) }) }
+
+const ph = seasonOn();
+const cur = ph ? ph.season : null;
+let box = cur || "全部";
+const flipped = new Set(), openSwap = new Set(), openWhy = new Set();
+
+function draw() {
+  if (cur) { const s = SEASONS.find(x => x[0] === cur); $("season").hidden = false; $("season").textContent = `${s[1]} ${cur}・${cur === "冬" ? "月經期" : cur === "春" ? "經期後" : cur === "夏" ? "排卵期" : "經前"}` }
+  $("shelf").innerHTML = [...SEASONS.map(([n, e]) => [n, e + " " + n]), ["全部", "全部"]].map(([k, t]) => `<button type="button" data-box="${k}" aria-pressed="${box === k}">${t}</button>`).join("");
+  const all = recipes(), list = box === "全部" ? all : all.filter(r => (r.season || []).includes(box));
+  const log = ateLog();
+  if (!all.length) { $("deck").innerHTML = `<div class="empty">食譜盒還是空的。<br>等雲端的食譜同步下來，或貼一道食譜給 Claude。</div>`; $("dots").innerHTML = ""; }
+  else if (!list.length) { $("deck").innerHTML = `<div class="empty">${box}之盒還沒有卡片。<br>整理食譜時 Claude 會幫你判斷適合哪一季。</div>`; $("dots").innerHTML = ""; }
+  else {
+    $("deck").innerHTML = list.map((r, i) => {
+      const mine = log.filter(x => x.id === r.id), ateToday = mine.some(x => x.d === today);
+      const icons = (r.ingredients || []).filter(x => x.icon && x.role !== "可省").slice(0, 4).map(x => pic(x.icon)).join("");
+      const s = (r.season || [])[0];
+      const front = `<div class="no">No.${String(r.no || i + 1).padStart(2, "0")} ・ ${box === "全部" ? "全部" : box + "之盒"} ${i + 1}/${list.length}</div>
+        ${s ? `<div class="stampS">${s}<small>${esc(r.seasonNote || "")}</small></div>` : ""}
+        <h2>${esc(r.name)}</h2><div class="pic">${icons}</div>
+        <div class="tags"><span class="tag">🔪 備料 ${r.prepMin ?? "?"} 分</span><span class="tag">🔥 烹煮 ${r.cookMin ?? "?"} 分</span>${r.kcal ? `<span class="tag">約 ${r.kcal} 大卡</span>` : ""}${r.protein ? `<span class="tag">蛋白質 ${r.protein}g</span>` : ""}</div>
+        <div style="margin-top:10px">${(r.gains || []).slice(0, 3).map(g => `<div class="gain">${esc(g.e)} ${esc(g.t)}</div>`).join("")}</div>
+        <div class="hint">點卡片翻到背面看做法 ↻</div>
+        ${mine.length ? `<div class="ate">吃過了<small>${md(mine[mine.length - 1].d)}</small><small>第 ${mine.length} 次</small></div>` : ""}`;
+      const back = `<div class="no">No.${String(r.no || i + 1).padStart(2, "0")} ・ ${esc(r.name)}（背面）</div>
+        <h3>材料・${esc(r.serves || "")}</h3>
+        ${(r.ingredients || []).map((x, j) => { const key = r.id + ":" + j, sw = x.swaps || []; return `<div class="ing">${x.icon ? pic(x.icon) : `<span style="width:22px"></span>`}<span class="tx">${esc(x.n)} <small>${esc(x.q || "")}</small></span>${x.role === "主角" ? `<span class="tag role">主角</span>` : x.role === "可省" ? `<span class="tag">可省</span>` : ""}${sw.length ? `<button type="button" class="swapbtn" data-swap="${key}">↻ 可換</button>` : ""}
+          ${sw.length && openSwap.has(key) ? `<div class="swaps">${sw.map(w => `<div><b>→ ${esc(w.to)}</b>：${esc(w.how || "")}<br><span style="color:#566b5c">${esc(w.diff || "")}</span></div>`).join("")}</div>` : ""}</div>` }).join("")}
+        <h3>做法</h3><ol class="steps">${(r.steps || []).map(t => `<li>${esc(t)}</li>`).join("")}</ol>
+        <h3>這道菜對你的好</h3>${(r.gains || []).map((g, j) => { const key = r.id + ":" + j; return `<button type="button" class="gainb" data-why="${key}">${esc(g.e)} ${esc(g.t)} ${g.why ? `<span style="color:#566b5c;font-size:12px">${openWhy.has(key) ? "▾" : "▸ 為什麼"}</span>` : ""}</button>${openWhy.has(key) && g.why ? `<div class="why">${esc(g.why)}</div>` : ""}` }).join("")}
+        ${r.watch ? `<div class="watch">⚠️ ${esc(r.watch)}</div>` : ""}
+        ${(r.notes || []).length ? `<h3>小筆記</h3><ul class="notes">${r.notes.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+        ${ateToday ? `<button type="button" class="btn" data-unate="${r.id}">今天吃過了 ✓（按錯了？取消）</button>` : `<button type="button" class="btn p" data-ate="${r.id}">🍽 我吃了！</button>`}
+        <a class="btn" href="${FOOD}" target="_blank" rel="noopener">📷 記到吃飯簿（在「常吃的」點這道菜）</a>
+        <div class="hint">點空白處翻回正面 ↻</div>`;
+      return `<div class="slot"><div class="rcard${flipped.has(r.id) ? " back" : ""}" data-card="${r.id}">${flipped.has(r.id) ? back : front}</div></div>`;
+    }).join("");
+    $("dots").innerHTML = list.length > 1 ? list.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("") : "";
+  }
+  paintPx($("deck"));
+  drawHarvest(all, log);
+}
+
+function drawHarvest(all, log) {
+  const ym = today.slice(0, 7), month = log.filter(x => x.d.startsWith(ym));
+  if (!all.length) { $("harvest").innerHTML = ""; return }
+  const tally = {};
+  for (const a of month) { const r = all.find(x => x.id === a.id); if (!r) continue; for (const g of r.gains || []) { const k = g.e + " " + g.t; tally[k] = (tally[k] || 0) + 1 } }
+  const protein = month.reduce((s, a) => s + ((all.find(x => x.id === a.id) || {}).protein || 0), 0);
+  const inBox = box === "全部" ? all : all.filter(r => (r.season || []).includes(box));
+  const got = new Set(log.map(x => x.id)), collected = inBox.filter(r => got.has(r.id)).length;
+  const top = Object.entries(tally).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  $("harvest").innerHTML = `<div class="card"><div class="row between"><h3>🧺 這個月的收穫</h3><span class="muted">吃了 ${month.length} 張卡</span></div>
+    ${month.length ? `<div class="harv">${protein ? `<div><b>${protein}g</b>💪 蛋白質（食譜卡的）</div>` : ""}${top.map(([k, n]) => `<div><b>${n} 次</b>${esc(k)}</div>`).join("")}</div>` : `<p class="muted" style="margin-top:6px">翻到卡片背面按「我吃了」，好處就會收進這裡。</p>`}
+    <div class="muted" style="margin-top:8px">${box === "全部" ? "食譜盒" : box + "之盒"}已經收集 ${collected} / ${inBox.length} 張</div></div>`;
+}
+
+$("shelf").addEventListener("click", e => { const b = e.target.closest("[data-box]"); if (!b) return; box = b.dataset.box; draw(); $("deck").scrollLeft = 0 });
+$("deck").addEventListener("click", e => {
+  const t = e.target;
+  const sw = t.closest("[data-swap]"); if (sw) { const k = sw.dataset.swap; openSwap.has(k) ? openSwap.delete(k) : openSwap.add(k); draw(); return }
+  const wy = t.closest("[data-why]"); if (wy) { const k = wy.dataset.why; openWhy.has(k) ? openWhy.delete(k) : openWhy.add(k); draw(); return }
+  const a = t.closest("[data-ate]"); if (a) { LS.setItem("ate", JSON.stringify([...ateLog(), { id: a.dataset.ate, d: today, at: Date.now() }])); flipped.delete(a.dataset.ate); draw(); return }
+  const u = t.closest("[data-unate]"); if (u) { const l = ateLog(); const i = l.map(x => x.id === u.dataset.unate && x.d === today).lastIndexOf(true); if (i >= 0) l.splice(i, 1); LS.setItem("ate", JSON.stringify(l)); draw(); return }
+  if (t.closest("a,button,input")) return;
+  const c = t.closest("[data-card]"); if (!c) return;
+  const id = c.dataset.card; flipped.has(id) ? flipped.delete(id) : flipped.add(id); draw();
+});
+$("deck").addEventListener("scroll", () => { const w = $("deck").clientWidth, i = Math.round($("deck").scrollLeft / (w)); $("dots").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === i)) }, { passive: true });
+addEventListener("storage", e => { if (e.key && e.key.startsWith("kitchen:")) draw() });
+draw();
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{})</script>
+</body>
+</html>
