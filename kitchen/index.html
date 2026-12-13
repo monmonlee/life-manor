@@ -136,7 +136,7 @@ h3 small{font-size:12px;font-weight:500;color:var(--slate)}
 import { seasonOn, now, ymd } from "../lib/season.js";
 import { sb } from "../lib/sb.js";
 const LS = window.__ls, $ = id => document.getElementById(id);
-const FOOD = "https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL";
+const FOOD = "https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL", CAM = "https://claude.ai/artifact/2AAqEYnoYXpvohPqgnMuhx";
 const SEASONS = [["冬", "🌙"], ["春", "🌱"], ["夏", "☀️"], ["秋", "🍂"]];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const jget = k => { try { return JSON.parse(LS.getItem(k)) } catch (e) { return null } };
@@ -239,8 +239,9 @@ function takeInbox() {
   const ib = (jget("inbox") || []).filter(x => x && x.n); if (!ib.length) return;
   const st = stockL(); let n = 0;
   for (const x of ib) { const nm = String(x.n).slice(0, 30), ex = st.find(s => s.where !== "現成" && same(s.n, nm));
-    if (ex) { ex.left = 3; ex.at = Date.now() } else { st.push({ id: uid(), n: nm, where: whereOf(secOf(nm)), left: 3, exp: null, at: Date.now() }); n++ } }
-  setJ("stock", st); setJ("inbox", []); toast(`從吃飯簿的好食材收進 ${ib.length} 樣到庫存`);
+    const exp = /^\d{4}-\d{2}-\d{2}$/.test(x.exp || "") ? x.exp : null, wh = ["冰箱", "冷凍", "櫃子"].includes(x.where) ? x.where : null;
+    if (ex) { ex.left = 3; ex.at = Date.now(); if (exp) ex.exp = exp; if (wh) ex.where = wh } else { st.push({ id: uid(), n: nm, where: wh || whereOf(secOf(nm)), left: 3, exp, at: Date.now() }); n++ } }
+  setJ("stock", st); setJ("inbox", []); toast(`從廚房相機收進 ${ib.length} 樣到庫存`);
 }
 function drawAll() {
   takeInbox();
@@ -359,7 +360,7 @@ function drawStock() {
     <form class="add" id="readyAdd"><input id="readyIn" placeholder="例如 餐廳剩的牛肉" maxlength="30" autocomplete="off"><select id="readyQ" aria-label="份量">${PORT.map(t => `<option${t === "一份" ? " selected" : ""}>${t}</option>`).join("")}</select><button>加入</button></form>
     ${ready.map(rrow).join("")}
     <h3>🥕 食材</h3>
-    <a class="rec" href="${FOOD}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;background:#fff;border-radius:16px;padding:10px 12px"><span style="font-size:26px">📷</span><div><b>拍包裝食材</b><p>到吃飯簿「好食材」拍照，Claude 會讀營養標示；勾「也放進廚房庫存」就會出現在這裡</p></div></a>
+    <a class="rec" href="${CAM}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;background:#fff;border-radius:16px;padding:10px 12px"><span style="font-size:26px">📷</span><div><b>廚房相機：拍包裝</b><p>Claude 讀營養標示和保存期限，存好就放進這裡，快過期會提醒你</p></div></a>
     <form class="add" id="stockAdd"><input id="stockIn" placeholder="家裡有什麼？" maxlength="30" autocomplete="off"><select id="stockWh" aria-label="放哪裡"><option>冰箱</option><option>冷凍</option><option>櫃子</option></select><button>加入</button></form>
     ${soon.length ? `<div class="soonc"><b>⏰ 快要吃完</b>${soon.map(s => `<div class="r"><span>${s.where === "現成" ? "🍲 " : ""}${esc(s.n)}</span><span class="exp soon">${expTxt(s.exp)}</span></div>`).join("")}${cook.length ? `<p style="font-size:12.5px;opacity:.8;margin-top:4px">可以煮：${cook.map(r => esc(r.name)).join("、")}</p>` : ""}</div>` : ""}
     ${st.length ? ["冰箱", "冷凍", "櫃子"].map(w => { const its = st.filter(s => (s.where || "櫃子") === w).sort((a, b) => sortK(a).localeCompare(sortK(b))); return its.length ? `<h3>${{ 冰箱: "🧊", 冷凍: "❄️", 櫃子: "🗄" }[w]} ${w}<small>${its.length} 樣</small></h3>${its.map(row).join("")}` : "" }).join("")
