@@ -23,7 +23,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" id="tcLight" content="#F2F7F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" id="tcDark" content="#132019" media="(prefers-color-scheme: dark)">
-<script>try{const t=JSON.parse(__ls.getItem('theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+// 一天從凌晨 4 點開始（莊園各 app、OB 首頁、吃飯簿都一樣）：4 點前還算前一天
+const now=()=>new Date(Date.now()-4*36e5);try{const t=JSON.parse(__ls.getItem('theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600;700&display=swap">
@@ -631,10 +633,10 @@ const pad=n=>String(n).padStart(2,'0');
 function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x}
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
-const todayMD=()=>md(new Date());
+const todayMD=()=>md(now());
 const parseKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 
-let menus=null, wk=keyOf(monday(new Date())), week=null, mtab='back', mdraft=null, lastCount=-1;
+let menus=null, wk=keyOf(monday(now())), week=null, mtab='back', mdraft=null, lastCount=-1;
 
 /* storage: this device's browser */
 const local={get(k){try{return JSON.parse(__ls.getItem(k))}catch(e){return null}},set(k,v){try{__ls.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -721,8 +723,8 @@ function phaseOn(d){
   const day=dayDiff(d,parseKey(cur.start))+1;
   if(day>len+20) return null;
   /* no end date yet: treat it as ongoing for a few days past the usual length, then assume the usual length */
-  const open=!cur.end&&dayDiff(new Date(),parseKey(cur.start))+1<=plen+3;
-  const inPeriod=cur.end?k<=cur.end:(open?k<=keyOf(new Date()):day<=plen);
+  const open=!cur.end&&dayDiff(now(),parseKey(cur.start))+1<=plen+3;
+  const inPeriod=cur.end?k<=cur.end:(open?k<=keyOf(now()):day<=plen);
   const ov=len-14; let season;
   if(inPeriod) season='winter'; else if(day<ov-1) season='spring'; else if(day<=ov+1) season='summer'; else season='autumn';
   return{season,day,len,open:open&&inPeriod,late:season==='autumn'&&day>len,next:(()=>{const n=parseKey(cur.start);n.setDate(n.getDate()+len);return n})()};
@@ -730,7 +732,7 @@ function phaseOn(d){
 function saveCycle(){cycle.periods.sort((a,b)=>a.start<b.start?-1:1);local.set('cycle',cycle)}
 function renderCycle(){
   $('#cycle').hidden=!SET.cycle; if(!SET.cycle) return;
-  const today=new Date(), ph=phaseOn(today), S=ph&&SEASONS[ph.season];
+  const today=now(), ph=phaseOn(today), S=ph&&SEASONS[ph.season];
   const head=S?`<div class="cycle-top"><span class="season s-${ph.season}">${S.e} ${S.n}・${S.ph}</span>
       <span class="cycle-sub">${ph.season==='winter'?`經期第 ${ph.day} 天`:`週期第 ${ph.day} 天 · 預計下次 ${md(ph.next)}`}</span></div>
       <p>${ph.late?'比預計晚了幾天，月經來了的話記得按下面的按鈕。':S.tip}</p>`
@@ -757,7 +759,7 @@ const weekTotal=w=>Math.min(GOAL,Math.min(LIFT_GOAL,liftsDone(w).length)+w.climb
 function count(){if(!week)return 0;return weekTotal(week)}
 const WINTER_MSG=['冬天來了，好好休息也是訓練的一部分','冬天還有去，這顆很珍貴','有去就很棒，記得多喝溫水','練輕一點也算數，累了就回家','身體在辛苦的時候你還在動，很了不起','差一點點，但休息比裝滿籃子重要','冬天也裝滿了，記得好好犒賞自己'];
 function message(n){
-  const ph=wk===keyOf(monday(new Date()))?phaseOn(new Date()):null;
+  const ph=wk===keyOf(monday(now()))?phaseOn(now()):null;
   /* seven stages from empty to full, scaled to her own goal */
   const i=n<=0?0:n>=GOAL?6:Math.min(5,1+Math.floor((n-1)*5/Math.max(1,GOAL-1)));
   if(ph&&ph.season==='winter') return WINTER_MSG[i];
@@ -821,7 +823,7 @@ setInterval(()=>{if(view==='week'&&!sheet&&document.visibilityState==='visible'&
 function renderNav(){
   const m=parseKey(wk), e=new Date(m); e.setDate(m.getDate()+6);
   $('#range').textContent=`${md(m)} – ${md(e)}`;
-  const cur=keyOf(monday(new Date())), t=$('#tag');
+  const cur=keyOf(monday(now())), t=$('#tag');
   t.textContent= wk===cur?'本週':(wk<cur?'過去的週':'未來的週'); t.className='tag'+(wk===cur?' now':'');
 }
 function stepper(f,label,val){
@@ -833,15 +835,15 @@ function stepper(f,label,val){
 const hm=iso=>{const d=new Date(iso);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const mins=(a,b)=>Math.max(0,Math.round((new Date(b)-new Date(a))/60000));
 const dur=m=>m>=60?`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分`:''}`:`${m} 分鐘`;
-const isThisWeek=()=>wk===keyOf(monday(new Date()));
+const isThisWeek=()=>wk===keyOf(monday(now()));
 /* a session's day must fall inside the week on screen and not in the future */
 const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
-function dayBounds(){const lo=wk,hi=[addDays(wk,6),keyOf(new Date())].sort()[0];return{lo,hi:hi<lo?lo:hi}}
-function defaultDay(){const {lo,hi}=dayBounds(),t=keyOf(new Date());return t>=lo&&t<=hi?t:hi}
+function dayBounds(){const lo=wk,hi=[addDays(wk,6),keyOf(now())].sort()[0];return{lo,hi:hi<lo?lo:hi}}
+function defaultDay(){const {lo,hi}=dayBounds(),t=keyOf(now());return t>=lo&&t<=hi?t:hi}
 function keyOfMD(m){for(let i=0;i<7;i++){const k=addDays(wk,i);if(md(parseKey(k))===m)return k}return null}
 let pickDay=null;
 function datePicker(cur){
-  const {lo,hi}=dayBounds(), t=keyOf(new Date()), y=addDays(t,-1), inW=k=>k>=lo&&k<=hi;
+  const {lo,hi}=dayBounds(), t=keyOf(now()), y=addDays(t,-1), inW=k=>k>=lo&&k<=hi;
   const chip=(k,n)=>inW(k)?`<button data-act="dchip" data-k="${k}" aria-pressed="${cur===k}">${n}</button>`:'';
   return `<div class="dpick"><span>算在哪天</span>${chip(t,'今天')}${chip(y,'昨天')}
     <input type="date" id="dpick" aria-label="選日期" min="${lo}" max="${hi}" value="${cur}" class="${cur!==t&&cur!==y?'on':''}"></div>`;
@@ -850,7 +852,7 @@ function setDay(k){const {lo,hi}=dayBounds();if(!k||k<lo||k>hi){toast('只能選
   const s=cur();if(s&&s.done){s.date=md(parseKey(k));render();queueSave()}else{pickDay=k;renderSheet()}}
 document.addEventListener('change',e=>{if(e.target.id==='dpick')setDay(e.target.value)});
 
-function liftOrder(){const ph=isThisWeek()?phaseOn(new Date()):null;return ph&&ph.season==='winter'?[...PARTS.filter(p=>p.k==='period'),...PARTS.filter(p=>p.k!=='period')]:PARTS}
+function liftOrder(){const ph=isThisWeek()?phaseOn(now()):null;return ph&&ph.season==='winter'?[...PARTS.filter(p=>p.k==='period'),...PARTS.filter(p=>p.k!=='period')]:PARTS}
 function status(s){return s.done?['done','✓ '+s.date]:s.departAt?['going','出門中']:s.planAt?['going','打算去']:['','']}
 
 /* ---------- weekly goal: first-run setup and later edits ---------- */
@@ -1071,8 +1073,8 @@ document.addEventListener('click',e=>{
   const act=b.dataset.act, i=+b.dataset.i;
   if(act==='close'){closeSheet();return}
   if(act==='deck'){openDeck();return}
-  if(act==='jarmonth'||act==='jargo'){mcur=new Date(+b.dataset.y,+b.dataset.m,1);if(act==='jargo'){const n=new Date(),p=new Date(n.getFullYear(),n.getMonth()-1,1);local.set('jarSeen',`${p.getFullYear()}-${p.getMonth()+1}`);play('jam')}setView('month');renderNudge();window.scrollTo(0,0);return}
-  if(act==='jarlater'){const n=new Date(),p=new Date(n.getFullYear(),n.getMonth()-1,1);local.set('jarSeen',`${p.getFullYear()}-${p.getMonth()+1}`);renderNudge();return}
+  if(act==='jarmonth'||act==='jargo'){mcur=new Date(+b.dataset.y,+b.dataset.m,1);if(act==='jargo'){const n=now(),p=new Date(n.getFullYear(),n.getMonth()-1,1);local.set('jarSeen',`${p.getFullYear()}-${p.getMonth()+1}`);play('jam')}setView('month');renderNudge();window.scrollTo(0,0);return}
+  if(act==='jarlater'){const n=now(),p=new Date(n.getFullYear(),n.getMonth()-1,1);local.set('jarSeen',`${p.getFullYear()}-${p.getMonth()+1}`);renderNudge();return}
   if(act==='opensettings'){sdraft=JSON.parse(JSON.stringify(SET));openSheet({t:'goal'});return}
   if(act==='stog'){const k=b.dataset.k;if(k==='cycle')sdraft.cycle=!sdraft.cycle;else if(k==='pain')sdraft.pain=!sdraft.pain;else sdraft.parts[k].on=!sdraft.parts[k].on;renderSheet();return}
   if(act==='scardio'){sdraft.cardio=Math.max(0,Math.min(7,sdraft.cardio+(+b.dataset.d)));renderSheet();return}
@@ -1084,9 +1086,9 @@ document.addEventListener('click',e=>{
   if(act==='snooze'){local.set('backupSnooze',Date.now()+3*864e5);renderNudge();return}
   if(act==='mtab'){mtab=b.dataset.p;renderMenu();return}
   if(act==='mdel'){mdraft[mtab].splice(i,1);renderMenu();return}
-  if(act==='pstart'){const k=keyOf(new Date());if(!cycle.periods.some(x=>x.start===k))cycle.periods.push({start:k,end:null});saveCycle();toast('記下了，這幾天對自己好一點');render();return}
-  if(act==='pend'){const k=keyOf(new Date()),o=[...cycle.periods].sort((a,b)=>a.start<b.start?-1:1).reverse().find(x=>!x.end);if(o){o.end=k;saveCycle()}toast('辛苦了，春天要來了');render();return}
-  if(act==='padd'){const d=new Date();d.setDate(d.getDate()-28);cycle.periods.push({start:keyOf(d),end:null});saveCycle();pdetOpen=true;render();return}
+  if(act==='pstart'){const k=keyOf(now());if(!cycle.periods.some(x=>x.start===k))cycle.periods.push({start:k,end:null});saveCycle();toast('記下了，這幾天對自己好一點');render();return}
+  if(act==='pend'){const k=keyOf(now()),o=[...cycle.periods].sort((a,b)=>a.start<b.start?-1:1).reverse().find(x=>!x.end);if(o){o.end=k;saveCycle()}toast('辛苦了，春天要來了');render();return}
+  if(act==='padd'){const d=now();d.setDate(d.getDate()-28);cycle.periods.push({start:keyOf(d),end:null});saveCycle();pdetOpen=true;render();return}
   if(act==='pdel'){cycle.periods.splice(i,1);saveCycle();render();return}
   if(!week) return;
   if(act==='tile'){const v=b.dataset.s;
@@ -1135,7 +1137,7 @@ document.addEventListener('click',e=>{
     else toast(`${PARTS.find(x=>x.k===sheet.k).n}日打卡！`);
     closeSheet();render();return}
   if(act==='done'){s.done=!s.done;s.date=s.done?md(parseKey(pickDay)):'';if(s.done&&sameDayCount(s.date)>1)comboNext=true;
-    if(s.done){toast(`${sheet.t==='lift'?PARTS.find(x=>x.k===sheet.k).n+'日':CN()}打卡！${sheet.t==='climb'&&cardioTier(s)>=0?'摘到'+TIERS[cardioTier(s)].n+'！':''}${pickDay!==keyOf(new Date())?'（算在 '+md(parseKey(pickDay))+'）':''}`);closeSheet()}}
+    if(s.done){toast(`${sheet.t==='lift'?PARTS.find(x=>x.k===sheet.k).n+'日':CN()}打卡！${sheet.t==='climb'&&cardioTier(s)>=0?'摘到'+TIERS[cardioTier(s)].n+'！':''}${pickDay!==keyOf(new Date(Date.now()-4*36e5))?'（算在 '+md(parseKey(pickDay))+'）':''}`);closeSheet()}}
   if(act==='xsave'){const t=String(xdraft.type).trim();if(!t||t==='其他'){toast('先寫下是什麼運動');return}
     week.extras.push({type:t,min:String(xdraft.min).trim(),note:String(xdraft.note).trim(),date:md(parseKey(pickDay))});if(sameDayCount(md(parseKey(pickDay)))>1)comboNext=true;closeSheet();toast('櫻桃 +1！')}
   if(act==='xdel'){week.extras.splice(i,1)}
@@ -1171,7 +1173,7 @@ $('#next').addEventListener('click',()=>go(1));
 let tt=null;function toast(msg){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1800)}
 
 /* ---------- month view ---------- */
-let view='week', allWeeks={}, mcur=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})();
+let view='week', allWeeks={}, mcur=(()=>{const d=now();return new Date(d.getFullYear(),d.getMonth(),1)})();
 function weekWithLive(id){return id===wk&&week?week:allWeeks[id]}
 function eventsByDay(){
   const ev={}, ids=new Set(Object.keys(allWeeks)); if(week) ids.add(wk);
@@ -1187,7 +1189,7 @@ function eventsByDay(){
 }
 function weekCount(id){const w=weekWithLive(id);if(!w)return 0;return weekTotal(normalize(w))}
 function renderMonth(){
-  const y=mcur.getFullYear(), mo=mcur.getMonth(), now=new Date();
+  const y=mcur.getFullYear(), mo=mcur.getMonth(), now=new Date(Date.now()-4*36e5);
   $('#mrange').textContent=`${y} 年 ${mo+1} 月`;
   const isCur=y===now.getFullYear()&&mo===now.getMonth();
   $('#mtag').textContent=isCur?'本月':' '; $('#mtag').className='tag'+(isCur?' now':'');
@@ -1231,7 +1233,7 @@ $('#exportBtn').addEventListener('click',async()=>{
   await flush();
   local.set('lastBackup',Date.now());renderNudge();
   const blob=new Blob([JSON.stringify(backupData(),null,1)],{type:'application/json'});
-  const name=`水果籃備份-${keyOf(new Date())}.json`;
+  const name=`水果籃備份-${keyOf(now())}.json`;
   const file=new File([blob],name,{type:'application/json'});
   try{ if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return} }catch(e){ if(e.name==='AbortError')return }
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -1317,7 +1319,7 @@ function jarSVG(t,id,label,live){
     <rect x="16" y="46" width="28" height="16" rx="3" fill="#FFFDF6" stroke="var(--line)"/><text x="30" y="58" text-anchor="middle" font-size="10" font-family="var(--num)" fill="#3A2B20">${label}</text></svg>`;
 }
 function renderShelf(){
-  const now=new Date(), months=[];
+  const now=new Date(Date.now()-4*36e5), months=[];
   for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(d)}
   const cells=months.map((d,i)=>{const t=monthTally(d.getFullYear(),d.getMonth()),cur=i===months.length-1;
     if(!t.total&&!cur)return '';
@@ -1327,7 +1329,7 @@ function renderShelf(){
   const sh=$('#shelf');sh.scrollLeft=sh.scrollWidth;
 }
 /* last month's jar is ready: invite her to the shelf once */
-function jarReady(){const n=new Date(),p=new Date(n.getFullYear(),n.getMonth()-1,1),k=`${p.getFullYear()}-${p.getMonth()+1}`;
+function jarReady(){const n=now(),p=new Date(n.getFullYear(),n.getMonth()-1,1),k=`${p.getFullYear()}-${p.getMonth()+1}`;
   if(local.get('jarSeen')===k)return null;const t=monthTally(p.getFullYear(),p.getMonth());return t.total?{k,t,m:p.getMonth()+1,y:p.getFullYear(),mo:p.getMonth()}:null}
 
 /* ---------- "今天真的很不想運動" decision cards ----------

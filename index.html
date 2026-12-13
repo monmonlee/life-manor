@@ -142,7 +142,7 @@ button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:lef
 </div></div>
 <script type="module">
 import { tick, SCENES, BUSH } from "./lib/scene.js";
-import { seasonOn, ymd } from "./lib/season.js";
+import { seasonOn, ymd, now } from "./lib/season.js";
 import { thisWeek } from "./lib/budget.js";
 import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, days, returns, WEATHER, WX_SVG, TAGS, weatherOn, lanternMin, jget, restOn, mondayOf, weekNote } from "./lib/care.js";
 const $ = id => document.getElementById(id);
@@ -150,7 +150,7 @@ const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) 
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const FOOD = "https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL";
-const TODAY = ymd(new Date());
+const TODAY = ymd(now());
 const vine = pos => `<svg class="vine" viewBox="0 0 30 30" style="${pos}"><path d="M3 27C3 14 10 6 27 3" stroke="#4b6b3a" stroke-width="1.6" fill="none"/><path d="M8 17q-5-1-4-6q5 1 4 6zM14 10q-1-5 4-6q1 5-4 6zM21 6q2-4 6-2q-2 4-6 2z" fill="#86a85e" stroke="#2b2622" stroke-width=".8"/></svg>`;
 const orn = flip => `<svg viewBox="0 0 46 12" style="${flip ? "transform:scaleX(-1)" : ""}"><path d="M2 6h30" stroke="#2b2622" stroke-width="1"/><path d="M34 6q4-5 9-2q-4 1-9 2q4 3 9 2q-5 3-9-2z" fill="#86a85e" stroke="#2b2622" stroke-width=".7"/><circle cx="6" cy="6" r="1.6" fill="#2b2622"/></svg>`;
 $("v1").remove();
@@ -174,7 +174,7 @@ function drawScene() {
   $("tint").style.background = w && WEATHER[w.sky] ? WEATHER[w.sky].tint : "transparent";
   $("tint").className = "tint" + (w && (w.sky === "rain" || w.sky === "storm") ? " rain" : "");
 }
-$("date").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+$("date").textContent = now().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 function tickClock() {
   const n = new Date(), h = n.getHours();
   $("time").textContent = String(h).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
@@ -211,7 +211,7 @@ function readLocal() {
   else if (r && r.status === "splash") V.fishing = { sub: "Up on time, the fish got away" };
   else if (r && r.late && r.late.doneAt) V.fishing = { sub: "Late, but the route is done" };
   else V.fishing = (t ? hm < t : now.getHours() < 12) ? { value: t || "–", sub: t ? `Alarm at ${t}` : "" } : { sub: "Missed today. Tomorrow is new.", miss: true };
-  const m = new Date(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
+  const m = now(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
   const w = get("fruit:week:" + ymd(m)), set = get("fruit:settings") || {};
   const parts = set.parts ? Object.values(set.parts).filter(p => p.on).length : 3, cardio = set.cardio || 3;
   const lifts = w && w.lifts ? Object.values(w.lifts).filter(x => x && x.done).length : 0, climbs = w && w.climbs ? w.climbs.filter(x => x && x.done).length : 0;
@@ -219,7 +219,7 @@ function readLocal() {
   V.food = V.food.value ? V.food : { value: "–" };
   const cache = get("market:spend-cache"); if (Array.isArray(cache)) money(cache); else V.market = { value: "–", sub: "Sign in at the market first" };
 }
-function money(rows) { const w = thisWeek(rows), d = 7 - ((new Date().getDay() + 6) % 7); V.market = { value: (w.left < 0 ? "−" : "") + "NT$" + fmt(Math.abs(w.left)), sub: `${d} day${d > 1 ? "s" : ""} left this week` } }
+function money(rows) { const w = thisWeek(rows), d = 7 - ((now().getDay() + 6) % 7); V.market = { value: (w.left < 0 ? "−" : "") + "NT$" + fmt(Math.abs(w.left)), sub: `${d} day${d > 1 ? "s" : ""} left this week` } }
 const HREF = { fishing: "fishing/", fruit: "fruit/", food: FOOD, market: "market/" };
 function drawList() {
   const fr = focusRules(), sf = soft();
@@ -240,7 +240,7 @@ function drawList() {
   const first = [...$("list").children].find(el => !el.classList.contains("miss") && !el.querySelector(".tick")); if (first) first.classList.add("now");
   $("cnt").textContent = `${fr.filter(r => kept(r, TODAY) === true).length} / ${fr.length}`;
   const w = weatherOn(TODAY);
-  const dow = new Date().getDay(), lastMon = mondayOf(ymd(new Date(Date.now() - 864e5 * (dow === 1 ? 1 : 0))));
+  const dow = now().getDay(), lastMon = mondayOf(ymd(new Date(+now() - 864e5 * (dow === 1 ? 1 : 0))));
   const reflect = (dow === 0 || dow === 1) && !(getK("week:" + lastMon) || {}).text;
   $("askBox").innerHTML = !w && new Date().getHours() < 15 ? `<button class="ask" id="ask"><svg viewBox="0 0 34 28" width="28" height="24">${WX_SVG.cloudy}</svg>How's your body weather today?</button>`
     : reflect ? `<button class="ask" id="askw">✎ One line for this week: what did you notice about yourself?</button>` : "";

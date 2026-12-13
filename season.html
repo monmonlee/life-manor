@@ -52,11 +52,11 @@
 </div>
 <script type="module">
 import { rules, kept, days, returns, currentCycle, cycles, loadCloud, letter, specimen, getK, setK, pull, ruleIcon, addDays } from "./lib/care.js";
-import { parse, ymd } from "./lib/season.js";
+import { parse, ymd, now } from "./lib/season.js";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const nice = d => parse(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-const today = ymd(new Date());
+const today = ymd(now());
 
 function tab() {
   const t = (location.hash || "#cycle").slice(1);
@@ -102,7 +102,7 @@ function drawLetters() {
 const draw = () => { drawCycle(); drawAlbum(); drawLetters() };
 tab(); draw();
 const oldest = cycles().slice(-7)[0];
-await loadCloud(oldest ? oldest.start : ymd(addDays(new Date(), -60)));
+await loadCloud(oldest ? oldest.start : ymd(addDays(now(), -60)));
 const ch = await pull(); draw();
 </script>
 </body>

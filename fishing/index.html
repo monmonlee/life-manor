@@ -1165,7 +1165,7 @@ function saveSleep(ts){
 const DIARY_TAGS=['有作夢','半夜醒來','很難睡著','太晚放下手機','賴床'];
 const SCORE_WORD=['','累爆','很累','普通','還不錯','精神飽滿'];
 const diaryDone=r=>!!(r&&(r.sleepNote||r.sleepTags?.length||r.sleepScore));
-function diaryDay(now){const t=new Date(now);return t.getHours()<6?ymd(addDays(t,-1)):ymd(t)}
+function diaryDay(now){const t=new Date(now);return t.getHours()<4?ymd(addDays(t,-1)):ymd(t)}
 function diaryBlock(now){
   const d0=diaryDay(now), r=getDay(d0), tags=r?.sleepTags||[], h=new Date(now).getHours(), done=diaryDone(r);
   const open=!done&&h>=6&&h<18;
