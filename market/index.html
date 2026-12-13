@@ -231,7 +231,11 @@ function renderNews(info,today){
     for(const e of events(d,info)) if(!sn.includes(e.id)) out.push({...e,i});}
   $("news").innerHTML=out.map(e=>`<div class="nw"><div class="h"><span>${e.t}</span><small>${e.i===0?"今天":e.i>0?e.i+" 天後":-e.i+" 天前"}</small></div><p>${e.b}</p>${e.list?e.list.map(([n,v])=>`<div class="li"><span>${n}</span><span>${fmt(v)}</span></div>`).join(""):""}<button type="button" data-seen="${e.id}">✓ 做好了</button></div>`).join("");
 }
-$("news").addEventListener("click",e=>{const b=e.target.closest("button[data-seen]");if(!b)return;try{localStorage.setItem(SEEN,JSON.stringify([...seen(),b.dataset.seen]))}catch(x){}render()});
+// 「做好了」存在雲端（kv app=market key=seen），手機按掉、電腦也不會再出現
+const setSeen=a=>{try{localStorage.setItem(SEEN,JSON.stringify(a))}catch(x){}};
+async function pushSeen(){const v=JSON.stringify(seen().slice(-200));await sb.from("kv").upsert({app:"market",key:"seen",value:v,updated_at:new Date().toISOString()},{onConflict:"user_id,app,key"})}
+async function pullSeen(){const {data}=await sb.from("kv").select("value").eq("app","market").eq("key","seen").maybeSingle();if(!data||!data.value)return;let c=[];try{c=JSON.parse(data.value)}catch(x){return}const m=[...new Set([...seen(),...c])];if(m.length!==seen().length){setSeen(m);render()}if(m.length!==c.length)pushSeen()}
+$("news").addEventListener("click",e=>{const b=e.target.closest("button[data-seen]");if(!b)return;setSeen([...new Set([...seen(),b.dataset.seen])]);render();pushSeen()});
 
 // 沒網路時記的帳先放這裡，有網路再補送
 const OUT="market:outbox";
@@ -311,10 +315,10 @@ if(ymd(now())>="2027-03-01")$("firstPay").hidden=true;
 let shown=false;
 sb.auth.onAuthStateChange((ev,session)=>{
   document.body.classList.toggle("need-login",!session);
-  if(session&&!shown){shown=true;render();load()}
+  if(session&&!shown){shown=true;render();load();pullSeen()}
   if(!session) shown=false;
 });
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shown)load()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shown){load();pullSeen()}});
 setInterval(render,60000);
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{})</script>
