@@ -79,6 +79,14 @@ body.need-login #login{display:block}
 .li{display:flex;justify-content:space-between;font-size:15px;padding:3px 0}.li.t{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-weight:700}
 .cn{font-size:13px;color:var(--dusk);margin-top:8px}.cn b{color:var(--ink)}
 .pay{border-color:#5a3a4a}
+#news:empty{display:none}
+#news{margin-bottom:16px;display:grid;gap:8px}
+.nw{background:var(--card);border:1px solid #5a3a4a;border-radius:14px;padding:11px 14px}
+.nw .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;font-size:15px}
+.nw .h small{font-weight:400;color:var(--rose);font-size:12px;white-space:nowrap}
+.nw p{margin:4px 0 0;font-size:13.5px;color:var(--dim);line-height:1.55}
+.nw .li{font-size:14px;padding:1px 0;color:#e8def0}
+.nw button{margin-top:8px;min-height:32px;font-size:13px;border-radius:9px;background:none;border:1px solid var(--line);color:var(--dim);padding:0 12px}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
 </head>
@@ -100,6 +108,7 @@ body.need-login #login{display:block}
  <section id="app">
   <div class="tabs" role="tablist"><button type="button" data-v="week" class="on">本週</button><button type="button" data-v="month">每月</button></div>
   <div id="vWeek">
+  <div id="news"></div>
   <h1>🐿️ 這週還能花</h1>
   <div class="wk" id="wk"></div>
   <div class="big" id="big">—</div>
@@ -190,8 +199,35 @@ function render(){
   const tk=ymd(today);
   $("list").innerHTML=byDay.length?byDay.map(g=>{const isT=g.d===tk, op=isT||openDays.has(g.d);return `<div class="day${isT?"":" past"}${op?" op":""}" data-d="${g.d}"><span>${isT?"":`<i>${op?"▾":"▸"}</i> `}${dayName(g.d)}${isT?"":` · ${g.its.length} 筆`}</span><span>${fmt(g.its.reduce((s,r)=>s+(+r.amt||0),0))}</span></div>`+(op?g.its.map(r=>`<div class="row" data-r="${esc(r.id)}"><div class="t">${esc(r.item)}</div><div class="a">${fmt(r.amt)}</div><button data-id="${esc(r.id)}" aria-label="刪除">×</button></div>`).join(""):"")}).join(""):'<div class="empty">這週還沒有記帳。</div>';
   const past=info.slice(0,-1).reverse();
+  renderNews(info,today);
   $("past").innerHTML=past.length?past.map(p=>`<div class="row"><div class="t">${md(p.m)}–${md(p.end)}<span>額度 ${fmt(p.cap)}</span></div><div class="a">花 ${fmt(p.spent)}｜${p.left<0?"超過 "+fmt(-p.left):"剩 "+fmt(p.left)}</div></div>`).join(""):'<div class="empty">這是第一週。</div>';
 }
+
+// ---- 最新消息：錢要動的日子（一個月只在薪水那天撥款一次）----
+const SEEN="market:seen";
+const seen=()=>{try{return JSON.parse(localStorage.getItem(SEEN)||"[]")}catch(e){return[]}};
+const PLAN=[["想要基金",5000,1],["旅遊",5000,0],["帶媽媽去紐西蘭",8000,0],["存起來",21000,1]];
+function events(d,info){
+  const k=ymd(d), ym=k.slice(0,7), dd=d.getDate(), last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(), ev=[];
+  if(dd===7) ev.push({id:"stmt-"+ym,t:"💳 信用卡結帳日",b:"這期帳單出來了，看一下金額，22 號會自動扣款。"});
+  if(dd===20) ev.push(k==="2027-01-20"
+    ?{id:"card-"+ym,t:"🔁 從緊急金轉 4 萬到活存",b:"1/22 會自動扣卡費，但薪水 1/31 才進來。出國刷的那部分從出國帳戶轉。"}
+    :{id:"card-"+ym,t:"💳 後天（22 號）扣卡費",b:"確認活存夠付這期帳單，不夠才從緊急金轉。"});
+  if(dd===last&&k==="2027-01-31") ev.push({id:"pay-"+ym,t:"💌 第一筆薪水（約 5 萬）",b:"留 34,000 當 2 月生活費，其餘約 16,000 轉回緊急金。基金從 2/28 才開始分。"});
+  else if(dd===last&&k>"2027-01-31"){
+    const sur=info.filter(w=>ymd(w.end).slice(0,7)===ym&&w.left>0).reduce((s,w)=>s+w.left,0), half=Math.floor(sur/2);
+    ev.push({id:"pay-"+ym,t:"💌 薪水入帳，一次撥款",b:(sur?`這個月生活費結餘 ${fmt(sur)}，一半 ${fmt(half)} 加進想要、一半加進存起來。`:"這個月生活費沒有結餘，照原本的撥。"),
+      list:PLAN.map(([n,v,h])=>[n,v+(h?(n==="想要基金"?half:sur-half):0)])});
+  }
+  return ev;
+}
+function renderNews(info,today){
+  const sn=seen(), out=[];
+  for(let i=-3;i<=2;i++){const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);
+    for(const e of events(d,info)) if(!sn.includes(e.id)) out.push({...e,i});}
+  $("news").innerHTML=out.map(e=>`<div class="nw"><div class="h"><span>${e.t}</span><small>${e.i===0?"今天":e.i>0?e.i+" 天後":-e.i+" 天前"}</small></div><p>${e.b}</p>${e.list?e.list.map(([n,v])=>`<div class="li"><span>${n}</span><span>${fmt(v)}</span></div>`).join(""):""}<button type="button" data-seen="${e.id}">✓ 做好了</button></div>`).join("");
+}
+$("news").addEventListener("click",e=>{const b=e.target.closest("button[data-seen]");if(!b)return;try{localStorage.setItem(SEEN,JSON.stringify([...seen(),b.dataset.seen]))}catch(x){}render()});
 
 // 沒網路時記的帳先放這裡，有網路再補送
 const OUT="market:outbox";
