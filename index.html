@@ -141,7 +141,6 @@ import { drawManor, BUILDINGS, VW, VH, THEME } from "./lib/village.js";
 import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 import { thisWeek } from "./lib/budget.js";
 import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, returns, WEATHER, WX_SVG, TAGS, TAG_ZH, weatherOn, restOn, mondayOf } from "./lib/care.js";
-import { COMBOS, loadItems, comboToday, due as ldue, doneToday as ldone } from "./laundry/data.js";
 const $ = id => document.getElementById(id);
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -227,6 +226,8 @@ function money(rows) { const w = thisWeek(rows), d = 7 - ((now().getDay() + 6) %
 const HREF = { fishing: "fishing/", fruit: "fruit/", food: "garden/", market: "market/" };
 // ---- 「現在」條：看時間，只給這個時段該做的；點一下展開全部 ----
 const lget = k => get("laundry:" + k);
+// 洗衣房的資料檔讀不到（例如網站正在更新）也不能讓首頁整片白：先跳過洗衣房那幾項
+let L = null; try { L = await import("./laundry/data.js") } catch (e) { console.warn("洗衣房資料檔讀不到", e) }
 function nowTasks() {
   const h = new Date().getHours(), slot = h >= 4 && h < 11 ? 0 : h >= 11 && h < 16 ? 1 : 2;
   const rs = rules(), T = [];
@@ -234,9 +235,9 @@ function nowTasks() {
   if (slot === 0) R("fishing", 0, "🎣", "晨釣打卡", "準時起床", "fishing/");
   T.push({ s: 0, ic: "🧺", name: "5 分鐘歸位", sub: "衣服・化妝品・棉被・書包", href: "laundry/#go", done: tidyDone() });
   R("food", 1, "📷", "吃飯拍一張", "記到吃飯簿", "garden/");
-  const its = loadItems(lget);
-  for (const [c, ic, name] of COMBOS) { if (c === "none") continue; const { its: x, done } = comboToday(its, c); if (x.length) T.push({ s: 2, ic, name, sub: x.filter(i => !ldone(i)).map(i => i.name).join("・") || "做好了", href: "laundry/#c=" + c, done: done === x.length }) }
-  const late = its.filter(i => i.combo === "none" && ldue(i)); if (late.length) T.push({ s: 2, ic: "⏰", name: "到期了：" + late[0].name, sub: late.length > 1 ? `還有 ${late.length - 1} 件` : "", href: "laundry/", done: false });
+  const its = L ? L.loadItems(lget) : [];
+  if (L) for (const [c, ic, name] of L.COMBOS) { if (c === "none") continue; const { its: x, done } = L.comboToday(its, c); if (x.length) T.push({ s: 2, ic, name, sub: x.filter(i => !L.doneToday(i)).map(i => i.name).join("・") || "做好了", href: "laundry/#c=" + c, done: done === x.length }) }
+  const late = L ? its.filter(i => i.combo === "none" && L.due(i)) : []; if (late.length) T.push({ s: 2, ic: "⏰", name: "到期了：" + late[0].name, sub: late.length > 1 ? `還有 ${late.length - 1} 件` : "", href: "laundry/", done: false });
   R("market", 2, "✏️", "記帳", "今天花了什麼", "market/");
   return { slot, list: T.filter(t => t.s <= slot) };
 }
