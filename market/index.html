@@ -23,6 +23,7 @@ h1{font-size:17px;font-weight:500;color:var(--dim);margin:0 0 4px}
 .sub{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin-top:8px}
 .sub b{color:var(--ink);font-weight:500}
 form{display:grid;grid-template-columns:minmax(0,1fr) 5.2em 46px;gap:8px;margin:20px 0 6px}
+form[hidden]{display:none}
 input,button{font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
 input:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
 button.add{background:var(--rose);color:#2a0e18;border:0;font-weight:700;font-size:24px;padding:0;line-height:1}
@@ -134,7 +135,12 @@ body.need-login #login{display:block}
    <div class="li"><span>補回緊急金（1/20 借的）</span><span>約 19,000</span></div>
    <div class="cn">基金從 2/28 全薪才開始分</div></div>
  </section>
-  <p class="note"><button class="out" id="out" type="button">登出</button></p>
+  <p class="note"><button class="out" id="out" type="button">登出</button>　<button class="out" id="pwBtn" type="button">改密碼</button></p>
+  <form id="pwf" hidden style="grid-template-columns:1fr 5em;margin-top:8px">
+    <input id="pw2" type="password" autocomplete="new-password" minlength="10" placeholder="新密碼（至少 10 個字）" required>
+    <button type="submit" class="add" style="font-size:16px">改</button>
+  </form>
+  <div class="msg" id="pwmsg"></div>
  </section>
 </main>
 <script type="module">
@@ -245,6 +251,15 @@ async function auth(kind){
 $("lf").addEventListener("submit",e=>{e.preventDefault();auth("in")});
 $("signup").addEventListener("click",()=>auth("up"));
 $("out").addEventListener("click",()=>sb.auth.signOut());
+$("pwBtn").addEventListener("click",()=>{$("pwf").hidden=!$("pwf").hidden;if(!$("pwf").hidden)$("pw2").focus()});
+$("pwf").addEventListener("submit",async e=>{
+  e.preventDefault(); const password=$("pw2").value;
+  if(password.length<10){$("pwmsg").textContent="至少 10 個字";return}
+  $("pwmsg").textContent="處理中…";
+  const {error}=await sb.auth.updateUser({password});
+  if(error){$("pwmsg").textContent="沒改成功："+error.message;return}
+  $("pw2").value="";$("pwf").hidden=true;$("pwmsg").textContent="改好了。下次登入用新密碼 🐿️";
+});
 
 // 本週｜每月
 function view(v){$("vWeek").hidden=v!=="week";$("vMonth").hidden=v!=="month";document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));if(location.hash!=="#"+v)history.replaceState(null,"",v==="week"?location.pathname:"#month")}
