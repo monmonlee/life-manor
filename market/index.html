@@ -261,5 +261,6 @@ sb.auth.onAuthStateChange((ev,session)=>{
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&shown)load()});
 setInterval(render,60000);
 </script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{})</script>
 </body>
 </html>
