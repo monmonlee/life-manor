@@ -103,7 +103,9 @@ button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:lef
 .scene .area canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .scene .top{top:calc(14px + env(safe-area-inset-top));left:16px;right:14px;z-index:2}
 .hi h1{font-weight:400;font-size:clamp(24px,7.4vw,32px);line-height:1.15;text-shadow:0 1px 0 rgba(255,255,255,.55)}
-.scene.night .hi h1,.scene.night .dt{color:#f3ecff;text-shadow:none}
+.scene.night .hi h1,.scene.night .dt{color:#fff;text-shadow:0 2px 0 rgba(26,34,53,.55)}
+/* 紙紋只蓋在下面的清單，不蓋小鎮和標題（不然整個上半部霧霧的） */
+.scene{z-index:3;isolation:isolate}
 .chip{display:inline-block;margin-top:9px;padding:4px 13px;background:rgba(255,248,232,.94);border:2px solid #4a2f1c;font-size:16px;box-shadow:0 2px 0 #2b1a0e;color:#3a2414;text-decoration:none}
 .dt{font-size:13px;margin-top:6px;opacity:.85}
 .tools{display:flex;flex-direction:column;gap:8px}
