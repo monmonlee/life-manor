@@ -32,6 +32,14 @@ body{font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 .lbl{position:absolute;transform:translate(-50%,0);background:var(--pp);color:var(--ink);border:2px solid var(--ink);font-size:13.5px;padding:0 7px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink);text-decoration:none;z-index:1}
 .lbl::before{content:"";position:absolute;left:-14px;right:-14px;bottom:100%;height:62px}
 .lbl.done{background:var(--ink);color:var(--pp);border-color:var(--pp)}.lbl.done::after{content:" ✦"}
+.lbl .ex{position:absolute;right:-10px;top:-12px;width:18px;height:18px;background:#d8433a;color:#fff;border:2px solid var(--ink);font-size:12px;line-height:14px;text-align:center}
+.pop{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(10,10,20,.35)}
+.pop[hidden]{display:none}
+.pop .win{width:min(84%,360px);box-shadow:4px 4px 0 #7a1a14;border-color:#7a1a14}
+.pop .bar{background:#d8433a;color:#fff}.pop .bar button{background:none;border:0;color:#fff;font:inherit;font-size:16px;cursor:pointer;padding:0 4px}
+.pop .in{padding:12px;text-align:center;font-size:16px}
+.pop .go{display:inline-block;margin-top:10px;background:#d8433a;color:#fff;padding:4px 18px;border:2px solid #7a1a14;text-decoration:none;font-size:17px}
+.blink{font-size:30px;line-height:1;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:.2}}
 .bub{position:fixed;left:50%;transform:translateX(-50%);width:calc(min(100%,480px) - 24px);bottom:calc(80px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;font-size:15px;color:var(--ink);text-decoration:none}
 .sq{display:flex;gap:3px}.sq s{width:14px;height:10px;border:2px solid var(--ink);text-decoration:none}.sq s.k{background:var(--ink)}
 /* 今天 */
@@ -99,6 +107,9 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
   </section>
   <p id="toast" role="status"></p>
 </div>
+<div class="pop" id="pop" hidden><div class="win" role="alertdialog" aria-labelledby="popt"><div class="bar"><span>緊急插播.exe</span><button id="popx" aria-label="先關掉">✕</button></div><div class="in">
+  <div class="blink" aria-hidden="true">!</div><p id="popt">今天還沒做 5 分鐘歸位</p><small>衣服・化妝品・棉被・書包</small><br><a class="go" href="laundry/#go">現在收 ›</a>
+</div></div></div>
 <div class="ov" id="wxo" hidden><div class="card win" role="dialog" aria-labelledby="wxt"><div class="bar"><span id="wxt">身體天氣</span><i>▫✕</i></div><div class="in">
   <div class="sub">今天身體感覺如何？莊園的天空會跟著你。</div>
   <div class="wx" id="wxs"></div>
@@ -168,14 +179,23 @@ function drawScene() {
   if (location.hash === "#today") cloudsBg(S, 3);
 }
 
-// ---- 小鎮：建築上的木牌就是入口 ----
+// ---- 莊園：建築上的木牌就是入口；每天該記的還沒記 → 紅色小「!」（運動不是每天，所以果園沒有）----
+const NEED = new Set(["fishing", "food", "market", "laundry"]);
+const tidyDone = () => !!((getK("check:" + TODAY, {}) || {}).tidy || get("laundry:tidy:" + TODAY));
+// 緊急插播：10:00 還沒收就跳出來；按 ✕ 先關掉，22:00 還沒收會再跳一次；收好了就不再出現
+function popCheck() {
+  const h = new Date().getHours(), slot = h >= 22 || h < 4 ? "pm" : h >= 10 ? "am" : null;
+  $("pop").hidden = !(slot && !tidyDone() && getK("popx", "") !== TODAY + slot);
+}
+$("popx").onclick = () => { const h = new Date().getHours(); setK("popx", TODAY + (h >= 22 || h < 4 ? "pm" : "am")); $("pop").hidden = true };
 let litHome = false;
 function drawPins() {
   const rs = rules();
   $("area").querySelectorAll(".lbl").forEach(p => p.remove());
   $("area").insertAdjacentHTML("beforeend", BUILDINGS.map(([k, label, x, yb, , , href]) => {
-    const today = k !== "home" && rs.some(r => r.how === k && kept(r, TODAY) === true);
-    return `<a class="lbl${today || (k === "home" && litHome) ? " done" : ""}" href="${href}" style="left:${(x / VW * 100).toFixed(1)}%;top:${((yb + 2) / VH * 100).toFixed(1)}%">${label}</a>`;
+    const today = k === "laundry" ? tidyDone() : k !== "home" && rs.some(r => r.how === k && kept(r, TODAY) === true);
+    const ex = NEED.has(k) && !today ? '<span class="ex" aria-label="今天還沒記">!</span>' : "";
+    return `<a class="lbl${today || (k === "home" && litHome) ? " done" : ""}" href="${href}" style="left:${(x / VW * 100).toFixed(1)}%;top:${((yb + 2) / VH * 100).toFixed(1)}%">${label}${ex}</a>`;
   }).join(""));
 }
 
@@ -264,7 +284,7 @@ function checkReturn() {
 $("welk").onclick = () => { setK("welcomed:" + TODAY, true); $("wel").hidden = true };
 
 // ---- 開始 ----
-readLocal(); drawScene(); drawList(); view();
+readLocal(); drawScene(); drawList(); view(); popCheck();
 (async () => {
   try {
     const { sb } = await import("./lib/sb.js");
@@ -279,7 +299,8 @@ readLocal(); drawScene(); drawList(); view();
   } catch (e) {}
   await pull();
   const c = currentCycle(); await loadCloud(ymd(new Date(Math.min(new Date(c.start), Date.now() - 12 * 864e5))));
-  readLocal(); checkReturn(); treeImg = null; drawScene(); drawList();
+  readLocal(); checkReturn(); treeImg = null; drawScene(); drawList(); popCheck();
+  setInterval(popCheck, 60000); addEventListener("visibilitychange", () => { if (!document.hidden) { drawList(); popCheck() } });
 })();
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
