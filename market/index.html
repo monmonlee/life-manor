@@ -57,6 +57,27 @@ h2{font-size:15px;font-weight:500;color:var(--dim);margin:28px 0 6px}
 body.need-login #app{display:none}
 body.need-login #login{display:block}
 .handle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:99;width:30px;height:64px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:rgba(20,35,28,.78);color:#fff;font:13px/1 -apple-system,'PingFang TC',sans-serif;text-decoration:none;border-radius:0 10px 10px 0}
+
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px}
+.tabs button{flex:1;min-height:36px;border:0;background:none;color:var(--dim);font-size:15px;border-radius:9px;padding:0}
+.tabs button.on{background:var(--rose);color:#2a0e18;font-weight:700}
+.donut{position:relative;width:210px;margin:10px auto 6px}.donut svg{width:210px;height:210px;display:block}
+.donut .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut .c b{font:300 32px/1 -apple-system,"SF Pro Display",system-ui,sans-serif;font-variant-numeric:tabular-nums}.donut .c span{font-size:12px;color:var(--dim);margin-top:4px}
+.lg{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px;border-bottom:1px solid var(--line)}
+.lg .dot{width:11px;height:11px;border-radius:50%;flex:none}.lg .n{flex:1}.lg .n i{display:block;font-style:normal;font-size:12px;color:var(--dusk)}
+.lg .a{font-variant-numeric:tabular-nums}.lg .p{width:36px;text-align:right;color:var(--dusk);font-size:13px}
+.yb{margin:12px 0}.yt{display:flex;justify-content:space-between;font-size:15px}.yt b{font-weight:500;font-variant-numeric:tabular-nums}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:5px 0 3px}.track i{display:block;height:100%;border-radius:6px}
+.yn{font-size:12px;color:var(--dusk)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:18px}
+.card h3{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--dim)}
+.fx{display:grid;grid-template-columns:7.2em 1fr 3.2em;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+.ft{height:9px;background:var(--line);border-radius:5px;overflow:hidden}.ft i{display:block;height:100%;background:linear-gradient(90deg,var(--dusk),var(--rose));border-radius:5px}
+.fa{text-align:right;font-variant-numeric:tabular-nums}
+.li{display:flex;justify-content:space-between;font-size:15px;padding:3px 0}.li.t{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-weight:700}
+.cn{font-size:13px;color:var(--dusk);margin-top:8px}.cn b{color:var(--ink)}
+.pay{border-color:#5a3a4a}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
 </head>
@@ -76,6 +97,8 @@ body.need-login #login{display:block}
  </section>
 
  <section id="app">
+  <div class="tabs" role="tablist"><button type="button" data-v="week" class="on">本週</button><button type="button" data-v="month">每月</button></div>
+  <div id="vWeek">
   <h1>🐿️ 這週還能花</h1>
   <div class="wk" id="wk"></div>
   <div class="big" id="big">—</div>
@@ -94,6 +117,23 @@ body.need-login #login{display:block}
   <div id="past"></div>
 
   <p class="note">每週一到週日，額度 5,000。固定訂閱和出國專款不算在內。<br>這週超過的金額會從下週的額度扣掉，沒有花完的不累積。<br>單筆 3,000 以上，先問自己「這筆錢從哪來？」</p>
+  </div>
+
+ <section id="vMonth" hidden>
+  <h1>🐿️ 每月薪水怎麼分</h1>
+  <div class="wk">2/28 第一份全薪起 · 12/10 版</div>
+  <div class="donut"><svg viewBox="0 0 200 200" aria-hidden="true"><circle r="70" cx="100" cy="100" fill="none" stroke="#8f7aa8" stroke-width="26" stroke-dasharray="178.75 261.07" stroke-dashoffset="0.00" transform="rotate(-90 100 100)"/><circle r="70" cx="100" cy="100" fill="none" stroke="#ff8fa3" stroke-width="26" stroke-dasharray="28.12 411.70" stroke-dashoffset="-180.75" transform="rotate(-90 100 100)"/><circle r="70" cx="100" cy="100" fill="none" stroke="#f3c27a" stroke-width="26" stroke-dasharray="28.12 411.70" stroke-dashoffset="-210.87" transform="rotate(-90 100 100)"/><circle r="70" cx="100" cy="100" fill="none" stroke="#8fd0c0" stroke-width="26" stroke-dasharray="46.20 393.62" stroke-dashoffset="-241.00" transform="rotate(-90 100 100)"/><circle r="70" cx="100" cy="100" fill="none" stroke="#cfe8d8" stroke-width="26" stroke-dasharray="148.62 291.20" stroke-dashoffset="-289.20" transform="rotate(-90 100 100)"/></svg><div class="c"><b>73,000</b><span>每月實領（約）</span></div></div>
+  <div class="lg"><span class="dot" style="background:#8f7aa8"></span><span class="n">生活費<i>封頂，加薪也不變</i></span><span class="a">30,000</span><span class="p">41%</span></div><div class="lg"><span class="dot" style="background:#ff8fa3"></span><span class="n">想要基金<i>為喜歡的東西存</i></span><span class="a">5,000</span><span class="p">7%</span></div><div class="lg"><span class="dot" style="background:#f3c27a"></span><span class="n">旅遊<i>一年兩次，6 萬一包</i></span><span class="a">5,000</span><span class="p">7%</span></div><div class="lg"><span class="dot" style="background:#8fd0c0"></span><span class="n">帶媽媽去紐西蘭<i>目標金額待定</i></span><span class="a">8,000</span><span class="p">11%</span></div><div class="lg"><span class="dot" style="background:#cfe8d8"></span><span class="n">存起來<i>緊急金 20 萬 → 搬家基金</i></span><span class="a">25,000</span><span class="p">34%</span></div>
+  <h2>🌱 照這樣存一年</h2>
+  <div class="yb"><div class="yt"><span>想要基金</span><b>6 萬</b></div><div class="track"><i style="width:20.0%;background:#ff8fa3"></i></div><div class=yn>可以鄭重買一件 6 萬的想要</div></div><div class="yb"><div class="yt"><span>旅遊</span><b>6 萬</b></div><div class="track"><i style="width:20.0%;background:#f3c27a"></i></div><div class=yn>剛好一包 ✈️</div></div><div class="yb"><div class="yt"><span>帶媽媽去紐西蘭</span><b>9.6 萬</b></div><div class="track"><i style="width:32.0%;background:#8fd0c0"></i></div></div><div class="yb"><div class="yt"><span>存起來</span><b>30 萬</b></div><div class="track"><i style="width:100.0%;background:#cfe8d8"></i></div><div class=yn>先補滿緊急金 20 萬，再進搬家基金</div></div>
+  <div class="card"><h3>生活費裡的固定花費（每月自動扣）</h3><div class="fx"><span>🤖 Claude Max</span><span class="ft"><i style="width:100.0%"></i></span><span class="fa">3,145</span></div><div class="fx"><span>💪 健身工廠</span><span class="ft"><i style="width:41.0%"></i></span><span class="fa">1,288</span></div><div class="fx"><span>📞 中華電信</span><span class="ft"><i style="width:21.9%"></i></span><span class="fa">688</span></div><div class="fx"><span>📝 Obsidian</span><span class="ft"><i style="width:5.1%"></i></span><span class="fa">160</span></div><div class="fx"><span>☁️ iCloud</span><span class="ft"><i style="width:2.9%"></i></span><span class="fa">90</span></div>
+   <div class="li t"><span>合計</span><span>5,371</span></div>
+   <div class="cn">3 萬扣掉 5,371，剩 24,629 → <b>每週可花約 5,700</b></div></div>
+  <div class="card pay" id="firstPay"><h3>💌 1/31 第一筆（約 2/3 個月，實領約 4.9 萬）</h3>
+   <div class="li"><span>2 月生活費</span><span>30,000</span></div>
+   <div class="li"><span>補回緊急金（1/20 借的）</span><span>約 19,000</span></div>
+   <div class="cn">基金從 2/28 全薪才開始分</div></div>
+ </section>
   <p class="note"><button class="out" id="out" type="button">登出</button></p>
  </section>
 </main>
@@ -205,6 +245,12 @@ async function auth(kind){
 $("lf").addEventListener("submit",e=>{e.preventDefault();auth("in")});
 $("signup").addEventListener("click",()=>auth("up"));
 $("out").addEventListener("click",()=>sb.auth.signOut());
+
+// 本週｜每月
+function view(v){$("vWeek").hidden=v!=="week";$("vMonth").hidden=v!=="month";document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));if(location.hash!=="#"+v)history.replaceState(null,"",v==="week"?location.pathname:"#month")}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b){view(b.dataset.v);window.scrollTo(0,0)}});
+view(location.hash==="#month"?"month":"week");
+if(ymd(now())>="2027-03-01")$("firstPay").hidden=true;
 
 let shown=false;
 sb.auth.onAuthStateChange((ev,session)=>{
