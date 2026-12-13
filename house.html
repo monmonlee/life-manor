@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Manor House</title>
+<meta name="claude:search" content="The manor house of a personal self-care app: a parchment rulebook of the owner's house rules grouped by life area, each marked as recorded automatically or ticked by hand, with up to five starred as this season's focus, plus letters from past seasons.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#22301f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap">
+<link rel="stylesheet" href="lib/manor.css">
+<style>
+.dept{margin-top:14px}
+.dept h2{font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:5px;opacity:.75}
+.dept h2::after{content:"";flex:1;border-bottom:1px dashed rgba(43,38,34,.4)}
+.rule{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:baseline;padding:7px 9px;border-radius:5px;cursor:pointer;border:1px solid transparent}
+.rule.focus{background:rgba(169,192,127,.55);border-color:rgba(43,38,34,.4)}
+.rule .st{color:var(--gold);text-align:center}
+.rule p{font-size:15px;line-height:1.3}
+.rule small{font-size:12px;opacity:.7}
+.add{margin-top:16px;text-align:center}
+.foc{font-size:12.5px;text-align:center;margin-top:4px;opacity:.75}
+.switch{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px}
+.switch input{width:22px;height:22px;accent-color:#86a85e}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">‹ The manor</a>
+  <div class="tabs"><a class="on" href="house.html">House rules</a><a href="season.html#letters">Letters</a></div>
+  <section class="page ink">
+    <h1>House Rules</h1>
+    <div class="sub">Kept in the manor house · <span style="color:var(--gold)">✦</span> this season's focus</div>
+    <div id="list"></div>
+    <p class="foc" id="foc"></p>
+    <div class="add"><button class="btn" id="new">+ Write a new rule</button></div>
+  </section>
+</div>
+<div class="sheet-bg" id="bg" hidden><form class="sheet-card ink" id="f">
+  <h1 style="font-weight:400;font-size:20px" id="ft">Rule</h1>
+  <label for="fn">Short name</label><input id="fn" maxlength="24" required placeholder="Tidy room">
+  <label for="fx">The rule, in your words</label><textarea id="fx" maxlength="140" required placeholder="I …"></textarea>
+  <label for="fd">Department</label><select id="fd"></select>
+  <p class="note" id="fh" style="font-style:normal"></p>
+  <label class="switch"><input type="checkbox" id="ff"> Show on the home page this season</label>
+  <div class="row"><button type="button" class="btn plain" id="fdel">Delete</button><span class="sp"></span><button type="button" class="btn plain" id="fc">Cancel</button><button class="btn">Save</button></div>
+</form></div>
+<script type="module">
+import { rules, saveRules, DEPTS, HOW, pull } from "./lib/care.js";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+$("fd").innerHTML = DEPTS.map(d => `<option>${d}</option>`).join("");
+let edit = null;
+function draw() {
+  const rs = rules(), n = rs.filter(r => r.focus).length;
+  $("list").innerHTML = DEPTS.filter(d => rs.some(r => r.dept === d)).map(d => `<div class="dept"><h2>${d}</h2>${rs.filter(r => r.dept === d).map(r =>
+    `<div class="rule${r.focus ? " focus" : ""}" data-id="${esc(r.id)}" role="button" tabindex="0"><span class="st">${r.focus ? "✦" : "·"}</span><div><p>${esc(r.text)}</p><small>${esc(r.name)} · ${HOW[r.how] || HOW.manual}</small></div></div>`).join("")}</div>`).join("");
+  $("foc").textContent = `${n} of 5 focus rules chosen. Tap a rule to edit it.`;
+}
+function open(r) {
+  edit = r; const isNew = !r;
+  $("ft").textContent = isNew ? "A new rule" : "Edit rule";
+  $("fn").value = r ? r.name : ""; $("fx").value = r ? r.text : ""; $("fd").value = r ? r.dept : "Living"; $("ff").checked = r ? r.focus : false;
+  $("fh").textContent = r && r.how !== "manual" ? `Recorded automatically ${HOW[r.how]}.` : "You tick this one by hand on the home page.";
+  $("fdel").hidden = isNew || r.how !== "manual";
+  $("bg").hidden = false; $("fn").focus();
+}
+$("list").onclick = e => { const el = e.target.closest(".rule"); if (el) open(rules().find(r => r.id === el.dataset.id)) };
+$("list").onkeydown = e => { if (e.key === "Enter") $("list").onclick(e) };
+$("new").onclick = () => open(null);
+$("fc").onclick = () => { $("bg").hidden = true };
+$("bg").onclick = e => { if (e.target === $("bg")) $("bg").hidden = true };
+$("fdel").onclick = () => { if (!edit) return; saveRules(rules().filter(r => r.id !== edit.id)); $("bg").hidden = true; draw() };
+$("f").onsubmit = e => {
+  e.preventDefault();
+  const rs = rules(), want = $("ff").checked;
+  const v = { name: $("fn").value.trim(), text: $("fx").value.trim(), dept: $("fd").value, focus: want };
+  if (want && !(edit && edit.focus) && rs.filter(r => r.focus).length >= 5) { $("fh").textContent = "Five focus rules already. Take the star off one first, so home stays light."; return }
+  if (edit) Object.assign(rs.find(r => r.id === edit.id), v); else rs.push({ id: "r" + Date.now().toString(36), how: "manual", ...v });
+  saveRules(rs); $("bg").hidden = true; draw();
+};
+draw();
+if (await pull()) draw();
+</script>
+</body>
+</html>

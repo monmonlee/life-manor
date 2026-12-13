@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>This Season</title>
+<meta name="claude:search" content="The season pages of a personal self-care manor: an evidence ledger of which house rules were kept each day of the current cycle, with rest days counted and quiet days left neutral; a pressed album that turns every kept rule into a flower, fish or leaf specimen; and letters the manor writes at the end of each cycle, with space to write back.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#22301f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap">
+<link rel="stylesheet" href="lib/manor.css">
+<style>
+.big{display:flex;justify-content:space-around;text-align:center;margin:4px 0 12px}
+.big b{font-weight:400;font-size:32px;display:block;line-height:1}
+.big span{font-size:12px;opacity:.75}
+.lrow{display:grid;grid-template-columns:34px 1fr;gap:9px;align-items:center;margin-top:11px}
+.lrow b{font-weight:400;font-size:14.5px;display:flex;justify-content:space-between}
+.dots{display:grid;gap:2px;margin-top:4px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--quiet)}
+.dots i.k{background:var(--kept);box-shadow:inset 0 0 0 .8px var(--ink)}
+.dots i.r{background:var(--rest)}
+.dots i.t{outline:1.5px solid var(--ink);outline-offset:1px}
+.legend{font-size:12px;opacity:.8;margin-top:12px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.sp{aspect-ratio:3/4;background:#f6efdc;border:1.2px solid rgba(43,38,34,.5);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;box-shadow:1px 2px 0 rgba(0,0,0,.15);padding:4px}
+.sp svg{width:52%;height:auto}
+.sp small{font-size:11px;opacity:.75;text-align:center;line-height:1.2}
+.sp::before{content:"";position:absolute;top:-4px;width:24px;height:9px;background:rgba(169,192,127,.7);transform:rotate(-4deg)}
+.sp.rare{background:#fbfaf2;box-shadow:0 0 0 2px #e3d9a6,1px 2px 0 rgba(0,0,0,.15)}
+.sp.empty{background:transparent;border-style:dashed;box-shadow:none}.sp.empty::before{display:none}
+.letter{font-size:15px;line-height:1.6;margin-top:6px}
+.letter p+p{margin-top:9px}
+.sig{text-align:right;font-style:italic;margin-top:8px}
+.lt+.lt{margin-top:22px;padding-top:16px;border-top:1.5px solid rgba(43,38,34,.35)}
+.lt h2{font-weight:400;font-size:17px}
+.lt .when{font-size:12.5px;opacity:.7}
+.saved{font-size:12px;opacity:.7;margin-left:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">‹ The manor</a>
+  <div class="tabs"><a href="#cycle" data-t="cycle">This season</a><a href="#album" data-t="album">Album</a><a href="#letters" data-t="letters">Letters</a></div>
+  <section class="page ink" id="cycle"></section>
+  <section class="page ink" id="album" hidden></section>
+  <section class="page ink" id="letters" hidden></section>
+</div>
+<script type="module">
+import { rules, kept, days, returns, currentCycle, cycles, loadCloud, letter, specimen, getK, setK, pull, ruleIcon, addDays } from "./lib/care.js";
+import { parse, ymd } from "./lib/season.js";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nice = d => parse(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const today = ymd(new Date());
+
+function tab() {
+  const t = (location.hash || "#cycle").slice(1);
+  for (const id of ["cycle", "album", "letters"]) { $(id).hidden = id !== t; document.querySelector(`[data-t=${id}]`).classList.toggle("on", id === t) }
+}
+addEventListener("hashchange", tab);
+
+function drawCycle() {
+  const c = currentCycle(), ds = days(c.start, c.end), rs = rules(), back = returns(c.start, c.end);
+  const rows = rs.map(r => ({ r, m: ds.map(d => kept(r, d)) })).filter(x => x.r.focus || x.m.some(Boolean));
+  const total = rows.reduce((a, x) => a + x.m.filter(v => v === true).length, 0);
+  const cols = Math.min(Math.max(ds.length, 28), 35);
+  $("cycle").innerHTML = `<h1>This Season</h1><div class="sub">${nice(c.start)} – ${nice(c.end)} · day ${ds.length} of this cycle</div>
+   <div class="big"><div><b>${total}</b><span>times you kept<br>your rules</span></div><div><b>${back.length}</b><span>times you<br>came back</span></div></div>
+   ${rows.map(({ r, m }) => `<div class="lrow"><div class="ico">${ruleIcon(r)}</div><div><b>${esc(r.name)}<span>${m.filter(v => v === true).length}</span></b>
+     <div class="dots" style="grid-template-columns:repeat(${cols},1fr)">${m.slice(-cols).map((v, i) => `<i class="${v === true ? "k" : v === "rest" ? "r" : ""}${ds.slice(-cols)[i] === today ? " t" : ""}" title="${ds.slice(-cols)[i]}"></i>`).join("")}</div></div></div>`).join("")}
+   <div class="legend"><span><i style="background:var(--kept)"></i>kept</span><span><i style="background:var(--rest)"></i>rest (counts)</span><span><i style="background:var(--quiet)"></i>quiet day</span></div>
+   ${back.map(b => `<div class="note">${nice(b.from)}–${nice(ymd(addDays(parse(b.d), -1)))} were quiet. You came back on ${nice(b.d)}.</div>`).join("") || `<div class="note">Quiet days are just quiet. Nothing here ever goes backwards.</div>`}`;
+}
+
+function drawAlbum() {
+  const c = currentCycle(), ds = days(c.start, c.end), rs = rules(), back = new Set(returns(c.start, c.end).map(b => b.d)), items = [];
+  for (const d of ds) {
+    if (back.has(d)) items.push(`<div class="sp rare">${specimen(null, d, "return")}<small>${nice(d)}<br>came back</small></div>`);
+    for (const r of rs) { const k = kept(r, d); if (k) items.push(`<div class="sp">${specimen(r, d, k === "rest" ? "rest" : "")}<small>${nice(d)}<br>${k === "rest" ? "rest" : esc(r.name.toLowerCase())}</small></div>`) }
+  }
+  $("album").innerHTML = `<h1>Pressed Album</h1><div class="sub">This season · one specimen for each kept rule</div>
+   <div class="album">${items.join("")}<div class="sp empty"><small>today's<br>page</small></div></div>
+   <div class="note">Rare specimen: a snow lily, for each time you come back after being away.</div>`;
+}
+
+function drawLetters() {
+  const done = cycles().filter(c => c.end && c.end < today).slice(-6).reverse();
+  if (!done.length) { $("letters").innerHTML = `<h1>Letters</h1><div class="sub">From the manor, at the end of each season</div><div class="note">The first letter arrives when this season ends, on the first day of your next period.</div>`; return }
+  $("letters").innerHTML = `<h1>Letters</h1><div class="sub">From the manor, at the end of each season</div>` + done.map(c => {
+    const reply = getK("reply:" + c.start, "");
+    return `<div class="lt"><h2>A letter for ${nice(c.start)} – ${nice(c.end)}</h2><div class="when">Written on ${nice(ymd(addDays(parse(c.end), 1)))}</div>
+     <div class="letter"><p>Dear Monmon,</p>${letter(c).map(p => `<p>${esc(p)}</p>`).join("")}<div class="sig">— the Manor</div></div>
+     <label for="re-${c.start}">Your reply to next season's you</label><textarea id="re-${c.start}" data-c="${c.start}">${esc(reply)}</textarea><span class="saved" id="sv-${c.start}"></span></div>`;
+  }).join("");
+  $("letters").querySelectorAll("textarea").forEach(t => t.oninput = () => { clearTimeout(t._t); t._t = setTimeout(() => { setK("reply:" + t.dataset.c, t.value); $("sv-" + t.dataset.c).textContent = "Saved" }, 600) });
+}
+const draw = () => { drawCycle(); drawAlbum(); drawLetters() };
+tab(); draw();
+const oldest = cycles().slice(-7)[0];
+await loadCloud(oldest ? oldest.start : ymd(addDays(new Date(), -60)));
+const ch = await pull(); draw();
+</script>
+</body>
+</html>
