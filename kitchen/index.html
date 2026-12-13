@@ -177,7 +177,7 @@ function same(a, b) {
   return sh.length >= 2 ? lo.includes(sh) : lo.endsWith(sh);
 }
 const toks = s => String(s || "").split(/[、或／\/，,＋+]/).map(norm).filter(t => t && t !== "省略");
-const haveOf = n => stockL().find(s => same(s.n, n));
+const haveOf = n => stockL().find(s => s.where !== "現成" && same(s.n, n));
 function ingState(x) {
   if (BASIC.includes(norm(x.n))) return { basic: true, ok: true };
   const s = haveOf(x.n); if (s) return { ok: true, s };
@@ -231,7 +231,7 @@ if (!["recipe", "shop", "stock"].includes(view)) view = "recipe";
 const openSwap = new Set(), openWhy = new Set(), openStock = new Set();
 
 function drawNav() {
-  const nShop = shopL().filter(s => !s.done).length, soon = stockL().filter(s => s.exp && daysTo(s.exp) <= 2).length;
+  const nShop = shopL().filter(s => !s.done).length, soon = stockL().filter(s => s.exp && daysTo(s.exp) <= (s.where === "現成" ? 1 : 2)).length;
   $("nav").innerHTML = [["recipe", "📖", "食譜", 0], ["shop", "🛒", "買菜", nShop], ["stock", "📦", "庫存", soon]].map(([k, e, t, n]) => `<button type="button" data-view="${k}" aria-pressed="${view === k}"><i>${e}</i>${t}${n ? `<span class="badge">${n}</span>` : ""}</button>`).join("") + `<a href="${FOOD}" target="_blank" rel="noopener"><i>📷</i>吃飯簿</a>`;
 }
 function drawAll() {
@@ -323,26 +323,32 @@ async function checkout(amt) {
     msg = ok ? `記到市集 ${rec.amt} 元，` : `市集先暫存 ${rec.amt} 元（打開市集會補送），`;
   }
   const st = stockL();
-  for (const s of cart) { const ex = st.find(x => same(x.n, s.n)); if (ex) { ex.left = 3; ex.at = Date.now() } else st.push({ id: uid(), n: s.n, where: whereOf(s.sec), left: 3, exp: null, at: Date.now() }) }
+  for (const s of cart) { const ex = st.find(x => x.where !== "現成" && same(x.n, s.n)); if (ex) { ex.left = 3; ex.at = Date.now() } else st.push({ id: uid(), n: s.n, where: whereOf(s.sec), left: 3, exp: null, at: Date.now() }) }
   setJ("stock", st); setJ("shop", l.filter(s => !s.done));
   toast(msg + `${cart.length} 樣放進庫存了`); drawAll();
 }
 
 // ---- 📦 庫存 ----
 function drawStock() {
-  const st = stockL(), soon = st.filter(s => s.exp && daysTo(s.exp) <= 3).sort((a, b) => a.exp.localeCompare(b.exp));
+  const all = stockL(), ready = all.filter(s => s.where === "現成").sort((a, b) => (a.exp || "9999").localeCompare(b.exp || "9999")), st = all.filter(s => s.where !== "現成");
+  const rrow = s => `<div class="ci"><span class="img">🍲</span><div class="nm">${esc(s.n)}<small>${s.exp ? `<span class="exp${daysTo(s.exp) <= 1 ? " soon" : ""}">${expTxt(s.exp)}</span>` : ""}</small></div><button type="button" class="pill" style="background:var(--ink);color:#fff" data-eat="${s.id}">吃掉了</button></div>`;
+  const allSoon = all, soon = allSoon.filter(s => s.where !== "現成" && s.exp && daysTo(s.exp) <= 3).sort((a, b) => a.exp.localeCompare(b.exp));
   const sortK = s => (s.exp || "9999") + s.n;
   const row = s => `<div class="ci"><button type="button" class="img" data-kid="${s.id}">${iconOf(s.n) ? pic(iconOf(s.n)) : SECEMO[secOf(s.n)]}</button><button type="button" class="nm" data-kid="${s.id}" style="text-align:left">${esc(s.n)}<small>${s.exp ? `<span class="exp${daysTo(s.exp) <= 2 ? " soon" : ""}">${expTxt(s.exp)}</span>` : "點一下可以改"}</small></button><span class="pips">${[1, 2, 3].map(n => `<i class="${s.left >= n ? "on" : ""}"></i>`).join("")}</span></div>
     ${openStock.has(s.id) ? `<div class="ed" data-ed="${s.id}"><span class="muted">還剩多少</span><div class="seg">${LEFT.map(([n, t]) => `<button type="button" data-left="${n}" aria-pressed="${s.left === n}">${t}</button>`).join("")}</div>
       <span class="muted">放哪裡</span><div class="seg">${["冰箱", "冷凍", "櫃子"].map(w => `<button type="button" data-where="${w}" aria-pressed="${s.where === w}">${w}</button>`).join("")}</div>
       <span class="muted">什麼時候要吃完（可不填）</span><div class="seg"><input type="date" data-exp value="${s.exp || ""}">${s.exp ? `<button type="button" data-noexp>不填</button>` : ""}</div>
       <button type="button" class="mini r" data-used>用完了 → 加進買菜清單</button><button type="button" class="mini" data-drop>拿掉</button></div>` : ""}`;
-  const cook = soon.length ? recipes().filter(r => (r.ingredients || []).some(x => soon.some(s => same(s.n, x.n) || (x.swaps || []).some(w => toks(w.to).some(t => same(t, s.n)))))) : [];
+  const cook = soon.filter(s => s.where !== "現成").length ? recipes().filter(r => (r.ingredients || []).some(x => soon.some(s => same(s.n, x.n) || (x.swaps || []).some(w => toks(w.to).some(t => same(t, s.n)))))) : [];
   $("main").innerHTML = `<h2>庫存</h2>
+    <h3>🍲 現成的<small>剩菜、家人煮的</small></h3>
+    <form class="add" id="readyAdd"><input id="readyIn" placeholder="例如 餐廳剩的牛肉" maxlength="30" autocomplete="off"><button>加入</button></form>
+    ${ready.map(rrow).join("")}
+    <h3>🥕 食材</h3>
     <form class="add" id="stockAdd"><input id="stockIn" placeholder="家裡有什麼？" maxlength="30" autocomplete="off"><select id="stockWh" aria-label="放哪裡"><option>冰箱</option><option>冷凍</option><option>櫃子</option></select><button>加入</button></form>
-    ${soon.length ? `<div class="soonc"><b>⏰ 快要吃完</b>${soon.map(s => `<div class="r"><span>${esc(s.n)}</span><span class="exp soon">${expTxt(s.exp)}</span></div>`).join("")}${cook.length ? `<p style="font-size:12.5px;opacity:.8;margin-top:4px">可以煮：${cook.map(r => esc(r.name)).join("、")}</p>` : ""}</div>` : ""}
+    ${soon.length ? `<div class="soonc"><b>⏰ 快要吃完</b>${soon.map(s => `<div class="r"><span>${s.where === "現成" ? "🍲 " : ""}${esc(s.n)}</span><span class="exp soon">${expTxt(s.exp)}</span></div>`).join("")}${cook.length ? `<p style="font-size:12.5px;opacity:.8;margin-top:4px">可以煮：${cook.map(r => esc(r.name)).join("、")}</p>` : ""}</div>` : ""}
     ${st.length ? ["冰箱", "冷凍", "櫃子"].map(w => { const its = st.filter(s => (s.where || "櫃子") === w).sort((a, b) => sortK(a).localeCompare(sortK(b))); return its.length ? `<h3>${{ 冰箱: "🧊", 冷凍: "❄️", 櫃子: "🗄" }[w]} ${w}<small>${its.length} 樣</small></h3>${its.map(row).join("")}` : "" }).join("")
-      : `<div class="empty">庫存還是空的。<br>上面直接加，或買菜結帳後自動放進來。</div>`}`;
+      : `<div class="empty">食材還是空的。<br>上面直接加，或買菜結帳後自動放進來。</div>`}`;
 }
 function editStock(id, f) { const st = stockL(), s = st.find(x => x.id === id); if (!s) return; if (f(s) === "del") st.splice(st.indexOf(s), 1); setJ("stock", st); drawAll() }
 
@@ -389,6 +395,7 @@ document.addEventListener("click", e => {
   const sd = t.closest("[data-sid]"); if (sd) { const l = shopL(), s = l.find(x => x.id === sd.dataset.sid); if (s) { s.done = !s.done; setJ("shop", l); drawAll() } return }
   const q = t.closest("[data-q]"); if (q) { const l = shopL(), s = l.find(x => x.id === q.dataset.qid); if (s) { const n = (s.qty || 1) + Number(q.dataset.q); if (n < 1) l.splice(l.indexOf(s), 1); else s.qty = Math.min(n, 99); setJ("shop", l); drawAll() } return }
   if (t.id === "noPay") { checkout(0); return }
+  const ea = t.closest("[data-eat]"); if (ea) { const s = stockL().find(x => x.id === ea.dataset.eat); setJ("stock", stockL().filter(x => x.id !== ea.dataset.eat)); toast(s ? `${s.n} 吃掉了，記得在吃飯簿記這餐` : ""); drawAll(); return }
   const ed = t.closest("[data-ed]");
   if (ed) { const id = ed.dataset.ed;
     const l = t.closest("[data-left]"); if (l) return editStock(id, s => { s.left = +l.dataset.left });
@@ -403,7 +410,9 @@ document.addEventListener("submit", e => {
   e.preventDefault();
   if (e.target.id === "shopAdd") { const v = $("shopIn").value.trim(); if (v) { addShop(v); drawAll(); $("shopIn").focus() } }
   if (e.target.id === "paid") { const a = +$("amt").value; if (a > 0) checkout(a); else $("amt").focus() }
-  if (e.target.id === "stockAdd") { const v = $("stockIn").value.trim().slice(0, 30); if (!v) return; const st = stockL(), ex = st.find(x => same(x.n, v));
+  if (e.target.id === "readyAdd") { const v = $("readyIn").value.trim().slice(0, 30); if (!v) return; const d = new Date(today + "T12:00"); d.setDate(d.getDate() + 2);
+    setJ("stock", [...stockL(), { id: uid(), n: v, where: "現成", left: 3, exp: ymd(d), at: Date.now() }]); drawAll(); return }
+  if (e.target.id === "stockAdd") { const v = $("stockIn").value.trim().slice(0, 30); if (!v) return; const st = stockL(), ex = st.find(x => x.where !== "現成" && same(x.n, v));
     if (ex) { ex.left = 3; ex.where = $("stockWh").value } else st.push({ id: uid(), n: v, where: $("stockWh").value, left: 3, exp: null, at: Date.now() });
     setJ("stock", st); drawAll(); $("stockIn").focus() }
 });
