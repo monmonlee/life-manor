@@ -206,11 +206,11 @@ function drawPins() {
 // ---- 今天的照顧（這一季的重點守則）----
 const V = { fishing: {}, fruit: {}, food: {}, market: {} };
 function readLocal() {
-  const r = get("fishing:day:" + TODAY), t = r && r.target, now = new Date(), hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  const r = get("fishing:day:" + TODAY), t = r && r.target, clk = new Date(), hm = String(clk.getHours()).padStart(2, "0") + ":" + String(clk.getMinutes()).padStart(2, "0");
   if (r && r.status === "caught") V.fishing = { sub: `Caught ${(r.fish || []).length} fish` };
   else if (r && r.status === "splash") V.fishing = { sub: "Up on time, the fish got away" };
   else if (r && r.late && r.late.doneAt) V.fishing = { sub: "Late, but the route is done" };
-  else V.fishing = (t ? hm < t : now.getHours() < 12) ? { value: t || "–", sub: t ? `Alarm at ${t}` : "" } : { sub: "Missed today. Tomorrow is new.", miss: true };
+  else V.fishing = (t ? hm < t : clk.getHours() < 12) ? { value: t || "–", sub: t ? `Alarm at ${t}` : "" } : { sub: "Missed today. Tomorrow is new.", miss: true };
   const m = now(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
   const w = get("fruit:week:" + ymd(m)), set = get("fruit:settings") || {};
   const parts = set.parts ? Object.values(set.parts).filter(p => p.on).length : 3, cardio = set.cardio || 3;
