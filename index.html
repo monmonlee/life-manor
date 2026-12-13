@@ -1,275 +1,231 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The Manor</title>
+<title>莊園</title>
 <meta name="claude:search" content="A personal life manor home screen in a cozy storybook game style. An inked seasonal landscape doubles as a map with pins for each app, under a parchment card with the date and season, and a parchment sheet listing today's quests: morning catch, workouts, meals and weekly budget.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#22301f">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap">
+<link rel="stylesheet" href="lib/pixel.css">
 <style>
-/* VOICE everyday, cozy storybook game
-   IDEA a hand-inked field journal: parchment panels over an inked season landscape
-   PICTURE a framed area map over the season landscape; each place opens an app
-   COLOUR parchment #ece0c2, ink #2b2622, sage #a9c07f, gold #c9932f
-   TYPE Young Serif throughout, caps for panel headings
-   LAYOUT one column: landscape with date card on top, quest sheet below */
 *{box-sizing:border-box;margin:0;min-width:0}
-:root{--ink:#2b2622;--paper:#ece0c2;--paper2:#ddcca6;--row:#f1e7cf;--sage:#a9c07f;--gold:#c9932f}
-html,body{height:100%}
-body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,serif;-webkit-tap-highlight-color:transparent}
-.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;display:grid;grid-template-rows:1fr auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-.app::after{content:"";position:fixed;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.33;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-.scene{position:relative;width:100%;min-height:calc(min(100vw,480px) * 380 / 320)}
-.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.scene .l path,.scene .l rect,.scene .l ellipse{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
-.ink{background:var(--paper);border:2px solid var(--ink);border-radius:7px;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(43,38,34,.55),0 2px 0 rgba(0,0,0,.35)}
-.vine{position:absolute;width:30px;height:30px;pointer-events:none}
-.top{position:absolute;left:10px;right:10px;top:calc(18px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.day{position:relative;padding:9px 12px 10px}
-.day h1{font-size:19px;font-weight:400;line-height:1.1}
-.day p{font-size:13px;margin-top:3px}
-.clock{position:relative;padding:7px 10px 8px;text-align:center;min-width:92px}
-.clock b{display:block;font-weight:400;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid rgba(43,38,34,.4);padding-bottom:3px;margin-bottom:3px}
-.clock span{font-size:17px;font-variant-numeric:tabular-nums}
-.map{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 104px);height:calc(min(100vw,480px) - 24px + 18px);max-height:calc(100% - env(safe-area-inset-top) - 170px);padding:8px}
-.map h5{font-weight:400;text-align:center;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;height:20px}
-.area{position:absolute;inset:30px 10px 10px;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
-.area svg{position:absolute;inset:0;width:100%;height:100%}
-.area .tree{position:absolute;width:11%;transform:translate(-50%,-100%);image-rendering:pixelated;pointer-events:none}
-.pin{position:absolute;width:44px;height:44px;border-radius:11px;overflow:hidden;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:var(--paper);border:2px solid var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.4);cursor:pointer;padding:0;font:inherit;color:inherit}
-.pin img,.ico img{width:100%;height:100%;display:block;image-rendering:pixelated}
-.pin{overflow:visible}.pin img{border-radius:9px}.pin.done::after{content:"✦";position:absolute;right:-9px;top:-12px;font-size:16px;color:var(--gold);text-shadow:0 0 2px var(--paper),0 0 2px var(--paper)}
-.pin:active{transform:translate(-50%,-50%) scale(.94)}
-.sheet{position:relative;margin:-28px 8px 0;padding:0 0 10px}
-.tab{position:absolute;top:-27px;left:12px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:4px 14px 8px;border:2px solid var(--ink);border-bottom:0;border-radius:7px 7px 0 0;background:var(--sage)}
-.sheet h2{font-weight:400;font-size:15px;letter-spacing:.08em;text-transform:uppercase;padding:12px 14px 8px;display:flex;justify-content:center;align-items:center;gap:8px}
-.sheet h2 svg{width:46px;height:12px}
-.cnt{position:absolute;right:30px;top:14px;font-size:13px}
-.list{margin:0 10px;border:1.5px solid rgba(43,38,34,.6);border-radius:4px;overflow:hidden}
-.q{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px 9px 9px;background:var(--row);border-bottom:1.2px solid rgba(43,38,34,.35);color:inherit;text-decoration:none}
-.q:last-child{border-bottom:0}
-.q:active{background:var(--sage)}
-.q.miss b,.q.miss span,.q.miss em{opacity:.55}
-.q.now{background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)}
-.ico{width:40px;height:40px;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden;background:#f8f1de}
-
-.q b{display:block;font-weight:400;font-size:16px;line-height:1.15}
-.q span{font-size:13px;line-height:1.25;display:block;margin-top:2px}
-.q em{font-style:normal;font-size:15px;line-height:1.2;white-space:nowrap;text-align:right}.q em small{font-size:12px}
-.tick{width:22px;height:22px}
-#toast{position:fixed;left:0;right:0;bottom:calc(4px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--paper);pointer-events:none}
-.pin span{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;letter-spacing:.03em;padding:0 6px 1px;background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.35)}
-.tabs{position:absolute;top:-27px;left:12px;display:flex;gap:3px}
-.tabs a{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;padding:4px 11px 8px;border:2px solid var(--ink);border-bottom:0;border-radius:7px 7px 0 0;background:var(--paper2);color:var(--ink);text-decoration:none}
-.tabs a.on{background:var(--sage)}
-.q.chk{cursor:pointer}
-.box{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:5px;background:#fffaf0;display:block}
-.q span i{font-style:italic}
-.more{display:block;text-align:center;font-size:13px;margin:9px 0 0;color:var(--ink)}
-.ask{display:flex;align-items:center;gap:8px;justify-content:center;margin:0 10px 8px;padding:7px;border:1.5px dashed rgba(43,38,34,.55);border-radius:5px;font-size:14px;cursor:pointer;background:transparent;width:calc(100% - 20px);font-family:inherit;color:inherit}
-button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:left}button.clock{text-align:center}
+body{font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+/* 小鎮 */
+.scene{position:relative;width:100%;aspect-ratio:130/250;overflow:hidden}
+.scene .area{position:absolute;inset:0}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .tint{position:absolute;inset:0;pointer-events:none;transition:background .4s}
 .tint.rain{background-image:repeating-linear-gradient(105deg,transparent 0 14px,rgba(220,230,255,.35) 14px 15px)}
-.pin.lit{box-shadow:0 0 0 4px rgba(243,212,122,.55),0 0 22px 8px rgba(243,212,122,.6)}
-.pin b{position:absolute;right:-12px;top:-11px;font-weight:400;font-size:11px;color:#7a5a1a;background:var(--paper);border:1.2px solid var(--ink);border-radius:9px;padding:0 4px;line-height:1.4}
-.ov{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,18,30,.55)}
+.top{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:2}
+.hiwin{width:min(56%,230px)}
+.hiwin .in{padding:6px 10px 9px}
+.hi{font-size:clamp(22px,6.6vw,28px);line-height:1.2;font-weight:400}
+.chip{display:inline-block;margin-top:6px;border:2px solid var(--ink);padding:0 8px;font-size:14px;color:var(--ink);text-decoration:none}
+.dt{font-size:12.5px;margin-top:5px}
+.tbtn{width:56px;text-align:center;font:inherit;font-size:12px;padding:3px 0 4px;cursor:pointer}
+.tbtn span{display:block;font-size:20px;line-height:1.2}
+.lbl{position:absolute;transform:translate(-50%,0);background:var(--pp);color:var(--ink);border:2px solid var(--ink);font-size:13.5px;padding:0 7px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink);text-decoration:none;z-index:1}
+.lbl::before{content:"";position:absolute;left:-14px;right:-14px;bottom:100%;height:62px}
+.lbl.done{background:var(--ink);color:var(--pp);border-color:var(--pp)}.lbl.done::after{content:" ✦"}
+.bub{position:fixed;left:50%;transform:translateX(-50%);width:calc(min(100%,480px) - 24px);bottom:calc(80px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;font-size:15px;color:var(--ink);text-decoration:none}
+.sq{display:flex;gap:3px}.sq s{width:14px;height:10px;border:2px solid var(--ink);text-decoration:none}.sq s.k{background:var(--ink)}
+/* 今天 */
+.todaypg{padding:calc(16px + env(safe-area-inset-top)) 12px 16px}
+.dl{display:table;background:var(--ink);color:var(--pp);font-size:14px;padding:0 10px;margin:8px 0 2px}
+.todaypg .win{margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .win{margin-top:14px;padding:8px 10px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.two .win b{font-weight:400;display:block;font-size:15.5px}
+.list{padding:2px 10px 4px}
+.q{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:2px dotted var(--ink);color:inherit;text-decoration:none}
+.q:last-child{border-bottom:0}
+.q.now{background:var(--ink);color:var(--pp);margin:0 -10px;padding:9px 10px}
+.q.miss{opacity:.55}
+.ico{width:38px;height:38px;border:2px solid var(--ink);overflow:hidden;background:var(--pp)}
+.ico img,.ico svg{width:100%;height:100%;display:block;image-rendering:pixelated}
+.q b{display:block;font-weight:400;font-size:16px;line-height:1.2}
+.q span{font-size:13px;line-height:1.3;display:block;margin-top:2px}
+.q em{font-style:normal;font-size:14px;line-height:1.25;white-space:nowrap;text-align:right}.q em small{font-size:11px}
+.q.chk{cursor:pointer}
+.box{width:22px;height:22px;border:2px solid currentColor;display:block}
+.tick{width:24px;height:24px}
+.ask{display:block;width:100%;text-align:left;font:inherit;font-size:15px;color:var(--ink);padding:9px 12px;cursor:pointer}
+.more{display:table;margin:16px auto 0;background:var(--ink);color:var(--pp);border:2px solid var(--pp);padding:2px 12px;text-decoration:none;font-size:14px}
+#toast{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;z-index:40}
+#toast:not(:empty){display:table;margin:0 auto;left:50%;right:auto;transform:translateX(-50%);background:var(--ink);color:var(--pp);border:2px solid var(--pp);padding:3px 12px;font-size:14px}
+/* 跳出視窗 */
+.ov{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,20,.55)}
 .ov[hidden]{display:none}
-.card{width:100%;max-width:470px;margin:0 8px calc(10px + env(safe-area-inset-bottom));padding:16px 14px 14px;position:relative}
-.card h3{font-weight:400;font-size:21px;text-align:center}
-.card .sub{text-align:center;font-size:12.5px;opacity:.75;margin-top:2px}
+.card{width:100%;max-width:470px;margin:0 10px calc(12px + env(safe-area-inset-bottom))}
+.card .in{padding:12px 14px 14px}
+.card .sub{font-size:13px;margin-top:2px}
 .wx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.wx button{font:inherit;font-size:13px;color:inherit;border:1.5px solid var(--ink);border-radius:6px;background:var(--row);padding:8px 4px 6px;cursor:pointer}
-.wx button.on{background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.wx button,.chips button{font:inherit;color:var(--ink);background:var(--pp);border:2px solid var(--ink);cursor:pointer}
+.wx button{font-size:14px;padding:8px 4px 6px}
+.wx button.on,.chips button.on{background:var(--ink);color:var(--pp)}
 .wx svg{width:36px;height:30px;display:block;margin:0 auto 3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chips button{font:inherit;font-size:13px;color:inherit;padding:3px 10px;border:1.2px solid var(--ink);border-radius:20px;background:var(--row);cursor:pointer}
-.chips button.on{background:#b7b3d6}
+.chips button{font-size:13.5px;padding:2px 10px}
 .btns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
-.bt{font:inherit;font-size:14px;color:var(--ink);padding:7px 14px;border:1.5px solid var(--ink);border-radius:6px;background:var(--sage);cursor:pointer}
-.bt.plain{background:var(--row)}
+.bt{font:inherit;font-size:15px;color:var(--pp);padding:5px 16px;border:2px solid var(--ink);background:var(--ink);cursor:pointer}
+.bt.plain{background:var(--pp);color:var(--ink)}
+textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
 .lamp{display:block;margin:0 auto 4px;width:64px;height:72px}
-/* 12/14 像素小鎮首頁 */
-.scene{min-height:0;aspect-ratio:130/250;overflow:hidden}
-.scene .area{position:absolute;inset:0;border:0;border-radius:0}
-.scene .area canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.scene .top{top:calc(14px + env(safe-area-inset-top));left:16px;right:14px;z-index:2}
-.hi h1{font-weight:400;font-size:clamp(24px,7.4vw,32px);line-height:1.15;text-shadow:0 1px 0 rgba(255,255,255,.55)}
-.scene.night .hi h1,.scene.night .dt{color:#fff;text-shadow:0 2px 0 rgba(26,34,53,.55)}
-/* 紙紋只蓋在下面的清單，不蓋小鎮和標題（不然整個上半部霧霧的） */
-.scene{z-index:3;isolation:isolate}
-.chip{display:inline-block;margin-top:9px;padding:4px 13px;background:rgba(255,248,232,.94);border:2px solid #4a2f1c;font-size:16px;box-shadow:0 2px 0 #2b1a0e;color:#3a2414;text-decoration:none}
-.dt{font-size:13px;margin-top:6px;opacity:.85}
-.tools{display:flex;flex-direction:column;gap:8px}
-.tbtn{display:flex;flex-direction:column;align-items:center;gap:1px;width:58px;padding:5px 0 4px;background:rgba(255,248,232,.94);border:2px solid #4a2f1c;box-shadow:0 2px 0 #2b1a0e;font:inherit;color:#3a2414;cursor:pointer}
-.tbtn span{font-size:20px;line-height:1.1}.tbtn small{font-size:11px}
-.lbl{position:absolute;transform:translate(-50%,0);background:#fff8e6;border:2px solid #4a2f1c;font-size:13.5px;padding:0 8px;white-space:nowrap;box-shadow:0 2px 0 #2b1a0e;color:#3a2414;text-decoration:none;z-index:1}
-.lbl::before{content:"";position:absolute;left:-14px;right:-14px;bottom:100%;height:62px}
-.lbl.done{background:#f6c945}.lbl.done::after{content:" ✦"}
-.note{position:absolute;left:12px;right:12px;bottom:14px;z-index:2;background:rgba(255,248,232,.96);border:2px solid #4a2f1c;box-shadow:0 3px 0 #2b1a0e;padding:9px 12px;display:flex;gap:10px;align-items:center;color:#3a2414;text-decoration:none}
-.note i{font-style:normal;font-size:22px}.note b{font-weight:400;font-size:17px;display:block}.note small{font-size:13.5px;opacity:.8;display:block}.note em{margin-left:auto;font-style:normal;font-size:18px}
-.note .bar{display:flex;gap:3px;margin-top:4px}.note .bar s{width:14px;height:6px;background:#d9c79c;text-decoration:none}.note .bar s.k{background:#7aa85a}
-.bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;z-index:5;background:#fff8e6;border-top:3px solid #4a2f1c;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.bnav a{display:flex;flex-direction:column;align-items:center;font-size:12.5px;color:#7a6248;text-decoration:none;padding:3px 0}.bnav a.on{color:#3a2414;background:#f3e2b8}.bnav i{font-style:normal;font-size:18px}
-.app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div style="position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#1A2235;z-index:99;pointer-events:none" aria-hidden="true"></div>
 <div class="app">
-  <div class="scene" id="scene">
+  <section class="scene" id="scene">
     <div class="area" id="area"><canvas id="vcv" aria-hidden="true"></canvas></div>
     <div class="tint" id="tint"></div>
     <div class="top">
-      <div class="hi"><h1 id="hi">Hello,<br>Amelie ♡</h1><a class="chip" href="season.html" id="season">&nbsp;</a><p id="date" class="dt"></p></div>
-      <div class="tools">
-        <button class="tbtn" id="dayBtn" aria-label="Body weather"><span id="wxi">☁️</span><small>Weather</small></button>
-      </div>
+      <div class="win hiwin"><div class="bar"><span>小鎮.exe</span><i>▫✕</i></div><div class="in"><h1 class="hi" id="hi">你好，<br>Amelie</h1><a class="chip" href="season.html" id="season">&nbsp;</a><p class="dt" id="date"></p></div></div>
+      <button class="win tbtn" id="dayBtn" aria-label="身體天氣"><span id="wxi">☁️</span>天氣</button>
     </div>
-    <a class="note" id="note" href="#care"><i id="noteI">🌿</i><div><b id="noteT">Today's Care</b><small id="noteS"></small><span class="bar" id="noteBar"></span></div><em>›</em></a>
-    <span id="v1" hidden></span><span id="v5" hidden></span><span id="v6" hidden></span>
-  </div>
-  <section class="sheet ink" id="care">
-    <nav class="tabs"><a class="on" href="./">Today</a><a href="season.html">Season</a><a href="season.html#album">Album</a></nav>
-    <h2><span id="o1"></span>Today's care<span id="o2"></span></h2><span class="cnt" id="cnt"></span>
-    <div id="askBox"></div>
-    <div class="list" id="list"></div>
-    <a class="more" href="house.html">All house rules ›</a>
-    <span id="v3"></span><span id="v4"></span>
+    <a class="win bub" id="bub" href="#today"><span id="bubT">☀ 今天要顧的</span><span class="sq" id="bubSq"></span><span>›</span></a>
   </section>
-  <p id="toast"></p>
+  <section class="todaypg" id="today" hidden>
+    <h1 class="ttl">今天</h1><p class="dl" id="tdate"></p>
+    <div class="two"><button class="win" id="wxBtn2"><b><span id="wxi2">☁️</span> 身體天氣</b><small id="wxs2">今天身體怎麼樣？</small></button><a class="win" href="season.html" style="margin-top:14px;padding:8px 10px;color:var(--ink);text-decoration:none"><b style="font-weight:400;display:block;font-size:15.5px" id="seaB">🌙 週期</b><small id="seaS"></small></a></div>
+    <div class="win"><div class="bar"><span>今天要顧的.txt</span><i id="cnt"></i></div><div class="list" id="list"></div></div>
+    <div id="askBox"></div>
+    <a class="more" href="house.html">所有守則 ›</a>
+  </section>
+  <p id="toast" role="status"></p>
 </div>
-<nav class="bnav"><a class="on" href="./"><i>🏡</i>Home</a><a href="season.html"><i>🌙</i>Cycle</a><a href="season.html#letters"><i>✉️</i>Journal</a><a href="house.html"><i>📜</i>Rules</a></nav>
-<div class="ov" id="wxo" hidden><div class="card ink" role="dialog" aria-labelledby="wxt">
-  <h3 id="wxt">Body Weather</h3><div class="sub">How does your body feel today? The manor's sky follows you.</div>
+<div class="ov" id="wxo" hidden><div class="card win" role="dialog" aria-labelledby="wxt"><div class="bar"><span id="wxt">身體天氣</span><i>▫✕</i></div><div class="in">
+  <div class="sub">今天身體感覺如何？小鎮的天空會跟著你。</div>
   <div class="wx" id="wxs"></div>
-  <p style="font-size:14px;margin-top:12px">What's in the weather?</p><div class="chips" id="wxc"></div>
-  <div class="btns"><button class="bt plain" id="wxx">Close</button><button class="bt" id="wxk">Save</button></div>
-</div></div>
-<div class="ov" id="nto" hidden><div class="card ink" role="dialog" aria-labelledby="ntt">
-  <h3 id="ntt">This week, in one line</h3><div class="sub" id="ntw"></div>
-  <p style="font-size:14px;margin:12px 0 6px">What did you notice about yourself?</p>
-  <textarea id="ntx" maxlength="200" style="width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;border:1.5px solid rgba(43,38,34,.6);border-radius:5px;background:#fbf6e9;color:inherit"></textarea>
-  <div class="btns"><button class="bt plain" id="ntx_close">Later</button><button class="bt" id="ntk">Keep it</button></div>
-</div></div>
-<div class="ov" id="wel" hidden><div class="card ink" role="dialog" aria-labelledby="welt" style="text-align:center">
+  <p style="font-size:14px;margin-top:12px">還有什麼？</p><div class="chips" id="wxc"></div>
+  <div class="btns"><button class="bt plain" id="wxx">關閉</button><button class="bt" id="wxk">存好</button></div>
+</div></div></div>
+<div class="ov" id="nto" hidden><div class="card win" role="dialog" aria-labelledby="ntt"><div class="bar"><span id="ntt">這週一句話</span><i id="ntw"></i></div><div class="in">
+  <p style="font-size:15px;margin:2px 0 8px">這週有發現自己什麼嗎？</p>
+  <textarea id="ntx" maxlength="200"></textarea>
+  <div class="btns"><button class="bt plain" id="ntx_close">等等再寫</button><button class="bt" id="ntk">存起來</button></div>
+</div></div></div>
+<div class="ov" id="wel" hidden><div class="card win" role="dialog" aria-labelledby="welt" style="text-align:center"><div class="bar"><span>歸來.txt</span><i>▫✕</i></div><div class="in">
   <svg class="lamp" viewBox="0 0 60 70"><circle cx="30" cy="34" r="26" fill="#f3d47a" opacity=".35"/><path d="M22 18h16l4 8H18z" fill="#8a4a4a" stroke="#2b2622" stroke-width="1.5"/><rect x="20" y="26" width="20" height="22" rx="3" fill="#f6dd8a" stroke="#2b2622" stroke-width="1.5"/><path d="M30 31q-4 6 0 11q4-5 0-11z" fill="#e58a3a"/><rect x="24" y="48" width="12" height="5" fill="#8a4a4a" stroke="#2b2622" stroke-width="1.5"/><path d="M30 8v10" stroke="#2b2622" stroke-width="1.5"/></svg>
-  <h3 id="welt">Welcome home</h3><p id="welp" style="font-size:14.5px;line-height:1.5;margin-top:8px"></p>
-  <p style="font-size:14.5px;line-height:1.5;margin-top:8px">Your first care today lit a lamp at the house.</p>
-  <div class="btns"><button class="bt" id="welk">Back to the manor</button></div>
-</div></div>
+  <h3 id="welt" style="font-weight:400;font-size:21px">歡迎回家</h3><p id="welp" style="font-size:15px;line-height:1.5;margin-top:8px"></p>
+  <p style="font-size:15px;line-height:1.5;margin-top:8px">今天的第一件照顧，讓主屋亮了一盞燈。</p>
+  <div class="btns"><button class="bt" id="welk">回小鎮</button></div>
+</div></div></div>
 <script type="module">
-import { tick, SCENES, BUSH } from "./lib/scene.js";
+import { tick } from "./lib/scene.js";
 import { seasonOn, ymd, now } from "./lib/season.js";
-import { drawVillage, BUILDINGS, VW, VH } from "./lib/village.js";
+import { drawManor, BUILDINGS, VW, VH, THEME } from "./lib/village.js";
+import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 import { thisWeek } from "./lib/budget.js";
-import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, days, returns, WEATHER, WX_SVG, TAGS, weatherOn, jget, restOn, mondayOf, weekNote } from "./lib/care.js";
+import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, returns, WEATHER, WX_SVG, TAGS, TAG_ZH, weatherOn, restOn, mondayOf } from "./lib/care.js";
 const $ = id => document.getElementById(id);
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const FOOD = "https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL";
 const TODAY = ymd(now());
-const vine = pos => `<svg class="vine" viewBox="0 0 30 30" style="${pos}"><path d="M3 27C3 14 10 6 27 3" stroke="#4b6b3a" stroke-width="1.6" fill="none"/><path d="M8 17q-5-1-4-6q5 1 4 6zM14 10q-1-5 4-6q1 5-4 6zM21 6q2-4 6-2q-2 4-6 2z" fill="#86a85e" stroke="#2b2622" stroke-width=".8"/></svg>`;
-const orn = flip => `<svg viewBox="0 0 46 12" style="${flip ? "transform:scaleX(-1)" : ""}"><path d="M2 6h30" stroke="#2b2622" stroke-width="1"/><path d="M34 6q4-5 9-2q-4 1-9 2q4 3 9 2q-5 3-9-2z" fill="#86a85e" stroke="#2b2622" stroke-width=".7"/><circle cx="6" cy="6" r="1.6" fill="#2b2622"/></svg>`;
-$("v1").remove();
-$("v5").remove(); $("v6").remove();
-$("v3").outerHTML = vine("right:-5px;top:-6px;transform:rotate(180deg)"); $("v4").outerHTML = vine("left:-5px;bottom:-6px");
-$("o1").outerHTML = orn(false); $("o2").outerHTML = orn(true);
 const toast = t => { $("toast").textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").textContent = "", 3500) };
 
 // ---- 季節：跟著經期紀錄走 ----
-const EN = { 冬: ["Winter", "Period"], 春: ["Spring", "Follicular"], 夏: ["Summer", "Ovulation"], 秋: ["Autumn", "Luteal"] };
+const EN = { 冬: ["Winter", "月經期"], 春: ["Spring", "濾泡期"], 夏: ["Summer", "排卵期"], 秋: ["Autumn", "黃體期"] };
 let ph = seasonOn(), S = ph ? EN[ph.season][0] : (localStorage.getItem("manor:seasonEN") || "Autumn");
-const TIP = { Winter: "A walk counts. Resting? Tell the body weather.", Spring: "Good week to try a new lift.", Summer: "Peak energy. Go heavy if it feels good.", Autumn: "Hold your weights steady." };
+const TIP = { Winter: "散步也算數，累了就跟身體天氣說", Spring: "這週適合試試新的重量", Summer: "精神最好的時候，想拚就拚", Autumn: "重量維持就好，不用硬拚" };
 const soft = () => { const w = weatherOn(TODAY); return w && WEATHER[w.sky] && WEATHER[w.sky].soft };
-
-const SEMO = { Winter: "🌙", Spring: "🌱", Summer: "☀️", Autumn: "🍂" };
+const WXI = { clear: "☀️", cloudy: "☁️", rain: "🌧", storm: "⛈", fog: "🌫", sleepy: "🌙" };
 const isNight = () => { const h = new Date().getHours(); return h >= 19 || h < 5 };
+const WD = "日一二三四五六", dstr = d => `${d.getMonth() + 1} 月 ${d.getDate()} 日 星期${WD[d.getDay()]}`;
+
+// ---- 小鎮／今天 兩個畫面（網址 #today 就是今天）----
+function view() {
+  const t = location.hash === "#today";
+  $("scene").hidden = t; $("today").hidden = !t;
+  nav(t ? "today" : "home");
+  if (t) { cloudsBg(S, 3); scrollTo(0, 0) } else document.querySelector("canvas.pxbg")?.remove();
+}
+addEventListener("hashchange", view);
+
 let treeImg = null;
 function drawScene() {
+  applyTheme(S);
   const night = isNight();
-  $("scene").classList.toggle("night", night);
-  const paint = () => drawVillage($("vcv"), S, night, treeImg);
+  const paint = () => drawManor($("vcv"), S, night, treeImg);
   if (!treeImg) { const im = new Image(); im.onload = () => { treeImg = im; paint() }; im.src = `art/tree-${S}.png` }
   paint();
   const h = new Date().getHours();
-  $("hi").innerHTML = (h < 5 ? "Good night," : h < 12 ? "Good morning," : h < 17 ? "Good afternoon," : "Good evening,") + "<br>Amelie ♡";
-  const w = weatherOn(TODAY);
-  $("season").textContent = `${SEMO[S] || ""} ${S}` + (ph ? ` · Day ${ph.day}` : "") + " ›";
-  $("wxi").textContent = w && WEATHER[w.sky] ? ({ clear: "☀️", cloudy: "☁️", rain: "🌧", storm: "⛈", fog: "🌫" }[w.sky] || "☁️") : "☁️";
+  $("hi").innerHTML = (h < 5 ? "晚安" : h < 11 ? "早安" : h < 17 ? "午安" : "晚安") + "，<br>Amelie";
+  const w = weatherOn(TODAY), z = THEME[S].zh;
+  $("season").textContent = z + (ph ? `・第 ${ph.day} 天` : "") + " ›";
+  $("date").textContent = $("tdate").textContent = dstr(now()) + (ph ? "・" + EN[ph.season][1] : "");
+  $("seaB").textContent = ph ? `🌙 ${z}・第 ${ph.day} 天` : "🌙 週期"; $("seaS").textContent = ph ? EN[ph.season][1] + " ›" : "記經期 ›";
+  $("wxi").textContent = $("wxi2").textContent = w && WEATHER[w.sky] ? WXI[w.sky] || "☁️" : "☁️";
+  $("wxs2").textContent = w && WEATHER[w.sky] ? "今天：" + WEATHER[w.sky].name : "今天身體怎麼樣？";
   $("tint").style.background = w && WEATHER[w.sky] ? WEATHER[w.sky].tint : "transparent";
   $("tint").className = "tint" + (w && (w.sky === "rain" || w.sky === "storm") ? " rain" : "");
+  if (location.hash === "#today") cloudsBg(S, 3);
 }
-$("date").textContent = now().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) + (ph ? " · " + EN[ph.season][1] : "");
 
-// ---- 莊園小鎮：建築上的木牌就是入口 ----
+// ---- 小鎮：建築上的木牌就是入口 ----
 let litHome = false;
 function drawPins() {
   const rs = rules();
   $("area").querySelectorAll(".lbl").forEach(p => p.remove());
-  $("area").insertAdjacentHTML("beforeend", BUILDINGS.map(([k, label, x, yb, kind, , href]) => {
+  $("area").insertAdjacentHTML("beforeend", BUILDINGS.map(([k, label, x, yb, , , href]) => {
     const today = k !== "home" && rs.some(r => r.how === k && kept(r, TODAY) === true);
     return `<a class="lbl${today || (k === "home" && litHome) ? " done" : ""}" href="${href}" style="left:${(x / VW * 100).toFixed(1)}%;top:${((yb + 2) / VH * 100).toFixed(1)}%">${label}</a>`;
   }).join(""));
 }
 
-// ---- 今天的照顧（這一季的重點守則）----
+// ---- 今天要顧的（這一季的重點守則）----
 const V = { fishing: {}, fruit: {}, food: {}, market: {} };
 function readLocal() {
   const r = get("fishing:day:" + TODAY), t = r && r.target, clk = new Date(), hm = String(clk.getHours()).padStart(2, "0") + ":" + String(clk.getMinutes()).padStart(2, "0");
-  if (r && r.status === "caught") V.fishing = { sub: `Caught ${(r.fish || []).length} fish` };
-  else if (r && r.status === "splash") V.fishing = { sub: "Up on time, the fish got away" };
-  else if (r && r.late && r.late.doneAt) V.fishing = { sub: "Late, but the route is done" };
-  else V.fishing = (t ? hm < t : clk.getHours() < 12) ? { value: t || "–", sub: t ? `Alarm at ${t}` : "" } : { sub: "Missed today. Tomorrow is new.", miss: true };
+  if (r && r.status === "caught") V.fishing = { sub: `釣到 ${(r.fish || []).length} 條魚` };
+  else if (r && r.status === "splash") V.fishing = { sub: "準時起床了，魚跑掉了" };
+  else if (r && r.late && r.late.doneAt) V.fishing = { sub: "晚了一點，但路線走完了" };
+  else V.fishing = (t ? hm < t : clk.getHours() < 12) ? { value: t || "–", sub: t ? `鬧鐘 ${t}` : "" } : { sub: "今天錯過了，明天又是新的一天", miss: true };
   const m = now(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
   const w = get("fruit:week:" + ymd(m)), set = get("fruit:settings") || {};
   const parts = set.parts ? Object.values(set.parts).filter(p => p.on).length : 3, cardio = set.cardio || 3;
   const lifts = w && w.lifts ? Object.values(w.lifts).filter(x => x && x.done).length : 0, climbs = w && w.climbs ? w.climbs.filter(x => x && x.done).length : 0;
-  V.fruit = { value: `Lift ${lifts}/${parts}<br>Cardio ${climbs}/${cardio}` };
+  V.fruit = { value: `重訓 ${lifts}/${parts}<br>有氧 ${climbs}/${cardio}` };
   V.food = V.food.value ? V.food : { value: "–" };
-  const cache = get("market:spend-cache"); if (Array.isArray(cache)) money(cache); else V.market = { value: "–", sub: "Sign in at the market first" };
+  const cache = get("market:spend-cache"); if (Array.isArray(cache)) money(cache); else V.market = { value: "–", sub: "先到市集登入一次" };
 }
-function money(rows) { const w = thisWeek(rows), d = 7 - ((now().getDay() + 6) % 7); V.market = { value: (w.left < 0 ? "−" : "") + "NT$" + fmt(Math.abs(w.left)), sub: `${d} day${d > 1 ? "s" : ""} left this week` } }
+function money(rows) { const w = thisWeek(rows), d = 7 - ((now().getDay() + 6) % 7); V.market = { value: (w.left < 0 ? "−" : "") + "NT$" + fmt(Math.abs(w.left)), sub: `這週還剩 ${d} 天` } }
 const HREF = { fishing: "fishing/", fruit: "fruit/", food: "garden/", market: "market/" };
 function drawList() {
   const fr = focusRules(), sf = soft();
   const html = fr.map(r => {
     const k = kept(r, TODAY), v = V[r.how] || {};
-    let sub = v.sub || "", line = esc(r.text);
-    if (r.how === "fruit") sub = restOn(TODAY) ? "Resting today. That counts." : TIP[S];
-    if (r.how === "food" && sf) sub = "Warm food, and enough of it.";
-    const subHtml = `<i>${line}</i>${sub ? `<br>${esc(sub)}` : ""}`;
-    const right = k === true ? tick("#86a85e") : k === "rest" && !v.value ? `<em>rest</em>` : r.how === "manual" ? `<span class="box" aria-hidden="true"></span>` : `<em>${v.value ?? "–"}</em>`;
+    let sub = v.sub || "";
+    if (r.how === "fruit") sub = restOn(TODAY) ? "今天休息，這樣也很好" : TIP[S];
+    if (r.how === "food" && sf) sub = "熱熱的，吃夠就好";
+    const subHtml = esc(r.text) + (sub ? `<br>${esc(sub)}` : "");
+    const right = k === true ? tick("currentColor") : k === "rest" && !v.value ? `<em>休息</em>` : r.how === "manual" ? `<span class="box" aria-hidden="true"></span>` : `<em>${v.value ?? "–"}</em>`;
     const icon = `<div class="ico">${ruleIcon(r)}</div>`;
-    if (r.how === "manual") return `<div class="q chk${v.miss ? " miss" : ""}" role="checkbox" aria-checked="${k === true}" tabindex="0" data-id="${esc(r.id)}">${icon}<div><b>${esc(r.name)}</b><span>${subHtml}</span></div>${right}</div>`;
-    const href = HREF[r.how], ext = href.startsWith("http") ? ' target="_blank" rel="noopener"' : "";
-    return `<a class="q${r.how === "fishing" && V.fishing.miss && k !== true ? " miss" : ""}" href="${href}"${ext}>${icon}<div><b>${esc(r.name)}</b><span>${subHtml}</span></div>${right}</a>`;
+    if (r.how === "manual") return `<div class="q chk" role="checkbox" aria-checked="${k === true}" tabindex="0" data-id="${esc(r.id)}">${icon}<div><b>${esc(r.name)}</b><span>${subHtml}</span></div>${right}</div>`;
+    return `<a class="q${r.how === "fishing" && V.fishing.miss && k !== true ? " miss" : ""}" href="${HREF[r.how]}">${icon}<div><b>${esc(r.name)}</b><span>${subHtml}</span></div>${right}</a>`;
   });
-  $("list").innerHTML = html.join("") || `<div class="q"><div></div><div><b>No focus rules yet</b><span>Star a few in the house.</span></div></div>`;
+  $("list").innerHTML = html.join("") || `<div class="q"><div></div><div><b>還沒有這一季的重點</b><span>到守則頁點 ★ 幾條</span></div></div>`;
   const first = [...$("list").children].find(el => !el.classList.contains("miss") && !el.querySelector(".tick")); if (first) first.classList.add("now");
-  $("cnt").textContent = `${fr.filter(r => kept(r, TODAY) === true).length} / ${fr.length}`;
-  { const k = fr.filter(r => kept(r, TODAY) === true).length, nx = fr.find(r => kept(r, TODAY) !== true);
-    $("noteI").textContent = { Winter: "⭐", Spring: "🌸", Summer: "🌿", Autumn: "🍁" }[S] || "🌿";
-    $("noteT").textContent = k && k === fr.length ? "You're doing great!" : `Today's Care ${k}/${fr.length}`;
-    $("noteS").textContent = k && k === fr.length ? "Everything's cared for today ♡" : nx ? `Next: ${nx.name}` : TIP[S];
-    $("noteBar").innerHTML = fr.map(r => `<s class="${kept(r, TODAY) === true ? "k" : ""}"></s>`).join(""); }
+  const k = fr.filter(r => kept(r, TODAY) === true).length;
+  $("cnt").textContent = `${k}/${fr.length}`;
+  $("bubT").textContent = k && k === fr.length ? "☀ 今天都照顧好了 ♡" : `☀ 今天要顧的 ${k}/${fr.length}`;
+  $("bubSq").innerHTML = fr.map(r => `<s class="${kept(r, TODAY) === true ? "k" : ""}"></s>`).join("");
   const w = weatherOn(TODAY);
   const dow = now().getDay(), lastMon = mondayOf(ymd(new Date(+now() - 864e5 * (dow === 1 ? 1 : 0))));
   const reflect = (dow === 0 || dow === 1) && !(getK("week:" + lastMon) || {}).text;
-  $("askBox").innerHTML = !w && new Date().getHours() < 15 ? `<button class="ask" id="ask"><svg viewBox="0 0 34 28" width="28" height="24">${WX_SVG.cloudy}</svg>How's your body weather today?</button>`
-    : reflect ? `<button class="ask" id="askw">✎ One line for this week: what did you notice about yourself?</button>` : "";
-  if ($("ask")) $("ask").onclick = openWx;
+  $("askBox").innerHTML = reflect ? `<button class="win ask" id="askw" style="margin-top:14px">✎ 這週有發現自己什麼嗎？</button>` : "";
   if ($("askw")) $("askw").onclick = () => openNote(lastMon);
   drawPins();
 }
 $("list").addEventListener("click", e => {
   const el = e.target.closest("[data-id]");
-  if (el) { const c = getK("check:" + TODAY, {}) || {}; c[el.dataset.id] = !c[el.dataset.id]; if (!c[el.dataset.id]) delete c[el.dataset.id]; setK("check:" + TODAY, c); drawList(); if (c[el.dataset.id]) toast("Kept. One more page in your album."); return }
+  if (el) { const c = getK("check:" + TODAY, {}) || {}; c[el.dataset.id] = !c[el.dataset.id]; if (!c[el.dataset.id]) delete c[el.dataset.id]; setK("check:" + TODAY, c); drawList(); if (c[el.dataset.id]) toast("做到了！標本冊多一頁") }
 });
 $("list").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-id]")) { e.preventDefault(); e.target.click() } });
 
@@ -279,40 +235,36 @@ function openWx() {
   wxDraft = JSON.parse(JSON.stringify(weatherOn(TODAY) || { sky: "", tags: [] }));
   const draw = () => {
     $("wxs").innerHTML = Object.entries(WEATHER).map(([k, w]) => `<button class="${wxDraft.sky === k ? "on" : ""}" data-sky="${k}" aria-pressed="${wxDraft.sky === k}"><svg viewBox="0 0 34 28">${WX_SVG[k]}</svg>${w.name}</button>`).join("");
-    $("wxc").innerHTML = `<button class="${wxDraft.rest ? "on" : ""}" data-rest="1" aria-pressed="${!!wxDraft.rest}">resting today</button>` + TAGS.map(t => `<button class="${wxDraft.tags.includes(t) ? "on" : ""}" data-tag="${t}" aria-pressed="${wxDraft.tags.includes(t)}">${t}</button>`).join("");
+    $("wxc").innerHTML = `<button class="${wxDraft.rest ? "on" : ""}" data-rest="1" aria-pressed="${!!wxDraft.rest}">今天休息</button>` + TAGS.map(t => `<button class="${wxDraft.tags.includes(t) ? "on" : ""}" data-tag="${t}" aria-pressed="${wxDraft.tags.includes(t)}">${TAG_ZH[t] || t}</button>`).join("");
   };
   $("wxs").onclick = e => { const b = e.target.closest("[data-sky]"); if (b) { wxDraft.sky = b.dataset.sky; draw() } };
   $("wxc").onclick = e => { if (e.target.closest("[data-rest]")) { wxDraft.rest = !wxDraft.rest; draw(); return } const b = e.target.closest("[data-tag]"); if (b) { const t = b.dataset.tag; wxDraft.tags = wxDraft.tags.includes(t) ? wxDraft.tags.filter(x => x !== t) : [...wxDraft.tags, t]; draw() } };
   draw(); $("wxo").hidden = false;
 }
-$("dayBtn").onclick = openWx;
+$("dayBtn").onclick = $("wxBtn2").onclick = openWx;
 $("wxx").onclick = () => $("wxo").hidden = true;
-$("wxk").onclick = () => { if (wxDraft.sky) { setK("weather:" + TODAY, wxDraft); toast(WEATHER[wxDraft.sky].soft ? "Got it. Today's list is softer." : "Got it. Have a good day.") } $("wxo").hidden = true; drawScene(); drawList() };
+$("wxk").onclick = () => { if (wxDraft.sky) { setK("weather:" + TODAY, wxDraft); toast(WEATHER[wxDraft.sky].soft ? "知道了，今天的清單溫柔一點" : "知道了，祝你今天順利") } $("wxo").hidden = true; drawScene(); drawList() };
 $("wxo").onclick = e => { if (e.target === $("wxo")) $("wxo").hidden = true };
 
 // ---- 每週一句 ----
 function openNote(mon) {
-  const n = getK("week:" + mon) || { text: "" };
-  $("ntw").textContent = "Week of " + new Date(mon + "T00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const n = getK("week:" + mon) || { text: "" }, d = new Date(mon + "T00:00");
+  $("ntw").textContent = `${d.getMonth() + 1}/${d.getDate()} 那週`;
   $("ntx").value = n.text; $("nto").hidden = false; $("ntx").focus();
-  $("ntk").onclick = () => { const t = $("ntx").value.trim(); setK("week:" + mon, t ? { text: t, at: Date.now() } : null); $("nto").hidden = true; if (t) toast("Kept. It will be in this season's letter."); drawList() };
+  $("ntk").onclick = () => { const t = $("ntx").value.trim(); setK("week:" + mon, t ? { text: t, at: Date.now() } : null); $("nto").hidden = true; if (t) toast("存好了，季末的信會提到"); drawList() };
 }
 $("ntx_close").onclick = () => $("nto").hidden = true;
-
 
 // ---- 歸來 ----
 function checkReturn() {
   const r = returns(TODAY, TODAY)[0];
   litHome = !!r;
-  if (r && !getK("welcomed:" + TODAY)) {
-    $("welp").textContent = `You were away for ${r.away} day${r.away > 1 ? "s" : ""}. The manor kept everything just as you left it.`;
-    $("wel").hidden = false;
-  }
+  if (r && !getK("welcomed:" + TODAY)) { $("welp").textContent = `你離開了 ${r.away} 天，莊園都幫你照原樣留著。`; $("wel").hidden = false }
 }
 $("welk").onclick = () => { setK("welcomed:" + TODAY, true); $("wel").hidden = true };
 
 // ---- 開始 ----
-readLocal(); drawScene(); drawList();
+readLocal(); drawScene(); drawList(); view();
 (async () => {
   try {
     const { sb } = await import("./lib/sb.js");
@@ -322,12 +274,12 @@ readLocal(); drawScene(); drawList();
       if (!c.error && c.data) { try { localStorage.setItem("fruit:cycle", c.data.value) } catch (e) {} ph = seasonOn(); if (ph) { S = EN[ph.season][0]; try { localStorage.setItem("manor:seasonEN", S) } catch (e) {} } }
       const fm = await sb.from("food_meal").select("kcal_low,kcal_high").eq("d", ymd(new Date(Date.now() - 4 * 3600000)));
       if (!fm.error && fm.data) { const lo = fm.data.reduce((a, r) => a + r.kcal_low, 0), hi = fm.data.reduce((a, r) => a + r.kcal_high, 0);
-        V.food = fm.data.length ? { value: lo === hi ? `${fmt(lo)} kcal` : `${fmt(lo)}–${fmt(hi)}<br><small>kcal</small>` } : { value: "–", sub: "No meals logged yet" }; }
+        V.food = fm.data.length ? { value: lo === hi ? `${fmt(lo)}<br><small>kcal</small>` : `${fmt(lo)}–${fmt(hi)}<br><small>kcal</small>` } : { value: "–", sub: "還沒記吃的" }; }
     }
   } catch (e) {}
   await pull();
   const c = currentCycle(); await loadCloud(ymd(new Date(Math.min(new Date(c.start), Date.now() - 12 * 864e5))));
-  readLocal(); checkReturn(); drawScene(); drawList();
+  readLocal(); checkReturn(); treeImg = null; drawScene(); drawList();
 })();
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>

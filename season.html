@@ -1,17 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>This Season</title>
+<title>週期</title>
 <meta name="claude:search" content="The season pages of a personal self-care manor: an evidence ledger of which house rules were kept each day of the current cycle, with rest days counted and quiet days left neutral; a pressed album that turns every kept rule into a flower, fish or leaf specimen; and letters the manor writes at the end of each cycle, with space to write back.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#22301f">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap">
 <link rel="stylesheet" href="lib/manor.css">
+<link rel="stylesheet" href="lib/pixel.css">
+<style>
+/* 12/14 像素主題覆蓋 manor.css */
+:root{--paper:var(--pp);--row:var(--pp);--sage:var(--ink);--quiet:transparent}
+.wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.back{display:none}
+.ink{border-radius:0;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink),3px 3px 0 2px var(--pp);background:var(--pp)}
+.page h1{text-align:left;font-size:26px;display:inline-block;background:var(--ink);color:var(--pp);padding:0 10px;margin:-16px 0 0 -14px}
+.sub{text-align:left;opacity:1}
+.tabs{margin:0 0 12px;gap:0;border:2px solid var(--pp);display:flex}
+.tabs a{flex:1;text-align:center;border:0;border-radius:0;background:var(--ink);color:var(--pp);letter-spacing:0;text-transform:none;font-size:14px;padding:4px}
+.tabs a.on{background:var(--pp);color:var(--ink)}
+.btn{border-radius:0;border:2px solid var(--ink);background:var(--ink);color:var(--pp)}
+.btn.plain{background:var(--pp);color:var(--ink)}
+.note{font-style:normal;border-radius:0;border:2px dashed var(--ink)}
+input,textarea,select{border-radius:0;border:2px solid var(--ink);background:#fff}
+.ico{border-radius:0;border:2px solid var(--ink)}
+.sheet-card{border-radius:0}
+</style>
+
 <style>
 .big{display:flex;justify-content:space-around;text-align:center;margin:4px 0 12px}
 .big b{font-weight:400;font-size:32px;display:block;line-height:1}
@@ -51,10 +70,8 @@
 </style>
 </head>
 <body>
-<div style="position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#22301f;z-index:99;pointer-events:none" aria-hidden="true"></div>
 <div class="wrap">
-  <a class="back" href="./">‹ The manor</a>
-  <div class="tabs"><a href="#cycle" data-t="cycle">This season</a><a href="#album" data-t="album">Album</a><a href="#letters" data-t="letters">Letters</a></div>
+    <div class="tabs"><a href="#cycle" data-t="cycle">這一季</a><a href="#album" data-t="album">標本冊</a><a href="#letters" data-t="letters">信</a></div>
   <section class="page ink" id="cycle"></section>
   <section class="page ink" id="album" hidden></section>
   <section class="page ink" id="letters" hidden></section>
@@ -63,19 +80,22 @@
 import { rules, kept, days, returns, currentCycle, cycles, loadCloud, letter, specimen, getK, setK, pull, ruleIcon, addDays } from "./lib/care.js";
 import { parse, ymd, now, seasonOn } from "./lib/season.js";
 import { sb } from "./lib/sb.js";
+import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const nice = d => parse(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const nice = d => { const x = parse(d); return `${x.getMonth() + 1}/${x.getDate()}` };
+const SK = applyTheme(); cloudsBg(SK, 11);
 const today = ymd(now());
 
 function tab() {
   const t = (location.hash || "#cycle").slice(1);
   for (const id of ["cycle", "album", "letters"]) { $(id).hidden = id !== t; document.querySelector(`[data-t=${id}]`).classList.toggle("on", id === t) }
+  nav(t === "letters" ? "letters" : "cycle");
 }
 addEventListener("hashchange", tab);
 
 // ---- 經期：莊園是唯一記錄的地方（存在 kv app=fruit key=cycle，水果籃和吃飯簿都讀這份）----
-const CK = "fruit:cycle", SEASON_EN = { "冬": "Winter", "春": "Spring", "夏": "Summer", "秋": "Autumn" };
+const CK = "fruit:cycle", SEASON_EN = { "冬": "冬", "春": "春", "夏": "夏", "秋": "秋" };
 const cyc = () => { try { return JSON.parse(localStorage.getItem(CK)) || { periods: [] } } catch (e) { return { periods: [] } } };
 let perEdit = false, perMsg = "";
 async function saveCyc(c) {
@@ -84,15 +104,15 @@ async function saveCyc(c) {
   try { const d = JSON.parse(localStorage.getItem("manor:dirty:fruit:") || "[]").filter(k => k !== "cycle"); localStorage.setItem("manor:dirty:fruit:", JSON.stringify(d)) } catch (e) {}
   draw();
   const { error } = await sb.from("kv").upsert({ app: "fruit", key: "cycle", value: v, updated_at: new Date().toISOString() }, { onConflict: "user_id,app,key" });
-  perMsg = error ? "Saved on this phone; will sync later." : "Saved."; draw(); setTimeout(() => { perMsg = ""; draw() }, 2500);
+  perMsg = error ? "先存在手機，等等再同步" : "存好了"; draw(); setTimeout(() => { perMsg = ""; draw() }, 2500);
 }
 function perCard() {
   const c = cyc(), ph = seasonOn(), open = c.periods.find(x => !x.end && x.start <= today && (parse(today) - parse(x.start)) / 864e5 < 10);
-  const state = ph ? `${SEASON_EN[ph.season] || ""} · ${ph.season === "冬" ? "period day " + ph.day : "cycle day " + ph.day}` : "No period logged yet";
-  const rows = c.periods.map((x, i) => ({ x, i })).reverse().map(({ x, i }) => `<div class="prow"><input type="date" data-pi="${i}" data-pf="start" value="${x.start || ""}" aria-label="Start"><input type="date" data-pi="${i}" data-pf="end" value="${x.end || ""}" aria-label="End"><button data-pdel="${i}" aria-label="Delete">✕</button></div>`).join("");
-  return `<div class="per"><div class="top"><span>🌙 ${state}</span>${open ? `<button class="btn plain" data-per="end">Period ended today</button>` : `<button class="btn" data-per="start">Period started today</button>`}</div>
-    <button class="lnk" data-per="edit">${perEdit ? "Done editing" : "Edit dates (" + c.periods.length + ")"}</button>${perMsg ? `<span class="saved">${perMsg}</span>` : ""}
-    ${perEdit ? rows + `<button class="lnk" data-per="add">+ Add a past period</button>` : ""}</div>`;
+  const state = ph ? `${SEASON_EN[ph.season] || ""}・${ph.season === "冬" ? "月經第 " + ph.day + " 天" : "週期第 " + ph.day + " 天"}` : "還沒記過經期";
+  const rows = c.periods.map((x, i) => ({ x, i })).reverse().map(({ x, i }) => `<div class="prow"><input type="date" data-pi="${i}" data-pf="start" value="${x.start || ""}" aria-label="開始"><input type="date" data-pi="${i}" data-pf="end" value="${x.end || ""}" aria-label="結束"><button data-pdel="${i}" aria-label="刪除">✕</button></div>`).join("");
+  return `<div class="per"><div class="top"><span>🌙 ${state}</span>${open ? `<button class="btn plain" data-per="end">今天經期結束了</button>` : `<button class="btn" data-per="start">今天經期來了</button>`}</div>
+    <button class="lnk" data-per="edit">${perEdit ? "改好了" : "改日期（" + c.periods.length + " 次）"}</button>${perMsg ? `<span class="saved">${perMsg}</span>` : ""}
+    ${perEdit ? rows + `<button class="lnk" data-per="add">＋ 補一次以前的經期</button>` : ""}</div>`;
 }
 $("cycle").addEventListener("click", e => {
   const b = e.target.closest("[data-per],[data-pdel]"); if (!b) return;
@@ -114,36 +134,36 @@ function drawCycle() {
   const rows = rs.map(r => ({ r, m: ds.map(d => kept(r, d)) })).filter(x => x.r.focus || x.m.some(Boolean));
   const total = rows.reduce((a, x) => a + x.m.filter(v => v === true).length, 0);
   const cols = Math.min(Math.max(ds.length, 28), 35);
-  $("cycle").innerHTML = `<h1>This Season</h1><div class="sub">${nice(c.start)} – ${nice(c.end)} · day ${ds.length} of this cycle</div>
+  $("cycle").innerHTML = `<h1>這一季</h1><div class="sub">${nice(c.start)} – ${nice(c.end)}・這一季第 ${ds.length} 天</div>
    ${perCard()}
-   <div class="big"><div><b>${total}</b><span>times you kept<br>your rules</span></div><div><b>${back.length}</b><span>times you<br>came back</span></div></div>
+   <div class="big"><div><b>${total}</b><span>守住守則<br>的次數</span></div><div><b>${back.length}</b><span>離開後<br>回來的次數</span></div></div>
    ${rows.map(({ r, m }) => `<div class="lrow"><div class="ico">${ruleIcon(r)}</div><div><b>${esc(r.name)}<span>${m.filter(v => v === true).length}</span></b>
      <div class="dots" style="grid-template-columns:repeat(${cols},1fr)">${m.slice(-cols).map((v, i) => `<i class="${v === true ? "k" : v === "rest" ? "r" : ""}${ds.slice(-cols)[i] === today ? " t" : ""}" title="${ds.slice(-cols)[i]}"></i>`).join("")}</div></div></div>`).join("")}
-   <div class="legend"><span><i style="background:var(--kept)"></i>kept</span><span><i style="background:var(--rest)"></i>rest (counts)</span><span><i style="background:var(--quiet)"></i>quiet day</span></div>
-   ${back.map(b => `<div class="note">${nice(b.from)}–${nice(ymd(addDays(parse(b.d), -1)))} were quiet. You came back on ${nice(b.d)}.</div>`).join("") || `<div class="note">Quiet days are just quiet. Nothing here ever goes backwards.</div>`}`;
+   <div class="legend"><span><i style="background:var(--kept)"></i>有做到</span><span><i style="background:var(--rest)"></i>休息也算</span><span><i style="background:var(--quiet);box-shadow:inset 0 0 0 1px var(--ink)"></i>安靜的日子</span></div>
+   ${back.map(b => `<div class="note">${nice(b.from)}–${nice(ymd(addDays(parse(b.d), -1)))} 比較安靜，${nice(b.d)} 你回來了。</div>`).join("") || `<div class="note">安靜的日子就只是安靜，這裡的東西永遠不會倒退。</div>`}`;
 }
 
 function drawAlbum() {
   const c = currentCycle(), ds = days(c.start, c.end), rs = rules(), back = new Set(returns(c.start, c.end).map(b => b.d)), items = [];
   for (const d of ds) {
-    if (back.has(d)) items.push(`<div class="sp rare">${specimen(null, d, "return")}<small>${nice(d)}<br>came back</small></div>`);
-    for (const r of rs) { const k = kept(r, d); if (k) items.push(`<div class="sp">${specimen(r, d, k === "rest" ? "rest" : "")}<small>${nice(d)}<br>${k === "rest" ? "rest" : esc(r.name.toLowerCase())}</small></div>`) }
+    if (back.has(d)) items.push(`<div class="sp rare">${specimen(null, d, "return")}<small>${nice(d)}<br>回來了</small></div>`);
+    for (const r of rs) { const k = kept(r, d); if (k) items.push(`<div class="sp">${specimen(r, d, k === "rest" ? "rest" : "")}<small>${nice(d)}<br>${k === "rest" ? "休息" : esc(r.name)}</small></div>`) }
   }
-  $("album").innerHTML = `<h1>Pressed Album</h1><div class="sub">This season · one specimen for each kept rule</div>
-   <div class="album">${items.join("")}<div class="sp empty"><small>today's<br>page</small></div></div>
-   <div class="note">Rare specimen: a snow lily, for each time you come back after being away.</div>`;
+  $("album").innerHTML = `<h1>標本冊</h1><div class="sub">這一季・每守住一次，就壓一張標本</div>
+   <div class="album">${items.join("")}<div class="sp empty"><small>今天<br>這一頁</small></div></div>
+   <div class="note">稀有標本：雪百合。每次離開後回來，就會多一朵。</div>`;
 }
 
 function drawLetters() {
   const done = cycles().filter(c => c.end && c.end < today).slice(-6).reverse();
-  if (!done.length) { $("letters").innerHTML = `<h1>Letters</h1><div class="sub">From the manor, at the end of each season</div><div class="note">The first letter arrives when this season ends, on the first day of your next period.</div>`; return }
-  $("letters").innerHTML = `<h1>Letters</h1><div class="sub">From the manor, at the end of each season</div>` + done.map(c => {
+  if (!done.length) { $("letters").innerHTML = `<h1>信</h1><div class="sub">每一季結束時，莊園寫給你的信</div><div class="note">這一季結束時（下次月經第一天），第一封信就會寄到。</div>`; return }
+  $("letters").innerHTML = `<h1>信</h1><div class="sub">每一季結束時，莊園寫給你的信</div>` + done.map(c => {
     const reply = getK("reply:" + c.start, "");
-    return `<div class="lt"><h2>A letter for ${nice(c.start)} – ${nice(c.end)}</h2><div class="when">Written on ${nice(ymd(addDays(parse(c.end), 1)))}</div>
-     <div class="letter"><p>Dear Monmon,</p>${letter(c).map(p => `<p>${esc(p)}</p>`).join("")}<div class="sig">— the Manor</div></div>
-     <label for="re-${c.start}">Your reply to next season's you</label><textarea id="re-${c.start}" data-c="${c.start}">${esc(reply)}</textarea><span class="saved" id="sv-${c.start}"></span></div>`;
+    return `<div class="lt"><h2>${nice(c.start)} – ${nice(c.end)} 的信</h2><div class="when">${nice(ymd(addDays(parse(c.end), 1)))} 寫的</div>
+     <div class="letter"><p>給 Monmon：</p>${letter(c).map(p => `<p>${esc(p)}</p>`).join("")}<div class="sig">── 莊園</div></div>
+     <label for="re-${c.start}">回信給下一季的自己</label><textarea id="re-${c.start}" data-c="${c.start}">${esc(reply)}</textarea><span class="saved" id="sv-${c.start}"></span></div>`;
   }).join("");
-  $("letters").querySelectorAll("textarea").forEach(t => t.oninput = () => { clearTimeout(t._t); t._t = setTimeout(() => { setK("reply:" + t.dataset.c, t.value); $("sv-" + t.dataset.c).textContent = "Saved" }, 600) });
+  $("letters").querySelectorAll("textarea").forEach(t => t.oninput = () => { clearTimeout(t._t); t._t = setTimeout(() => { setK("reply:" + t.dataset.c, t.value); $("sv-" + t.dataset.c).textContent = "存好了" }, 600) });
 }
 const draw = () => { drawCycle(); drawAlbum(); drawLetters() };
 tab(); draw();

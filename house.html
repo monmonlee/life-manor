@@ -1,24 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The Manor House</title>
+<title>守則</title>
 <meta name="claude:search" content="The manor house of a personal self-care app: a parchment rulebook of the owner's house rules grouped by life area, each marked as recorded automatically or ticked by hand, with up to five starred as this season's focus, plus letters from past seasons.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#22301f">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap">
 <link rel="stylesheet" href="lib/manor.css">
+<link rel="stylesheet" href="lib/pixel.css">
+<style>
+/* 12/14 像素主題覆蓋 manor.css */
+:root{--paper:var(--pp);--row:var(--pp);--sage:var(--ink);--quiet:transparent}
+.wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.back{display:none}
+.ink{border-radius:0;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink),3px 3px 0 2px var(--pp);background:var(--pp)}
+.page h1{text-align:left;font-size:26px;display:inline-block;background:var(--ink);color:var(--pp);padding:0 10px;margin:-16px 0 0 -14px}
+.sub{text-align:left;opacity:1}
+.tabs{margin:0 0 12px;gap:0;border:2px solid var(--pp);display:flex}
+.tabs a{flex:1;text-align:center;border:0;border-radius:0;background:var(--ink);color:var(--pp);letter-spacing:0;text-transform:none;font-size:14px;padding:4px}
+.tabs a.on{background:var(--pp);color:var(--ink)}
+.btn{border-radius:0;border:2px solid var(--ink);background:var(--ink);color:var(--pp)}
+.btn.plain{background:var(--pp);color:var(--ink)}
+.note{font-style:normal;border-radius:0;border:2px dashed var(--ink)}
+input,textarea,select{border-radius:0;border:2px solid var(--ink);background:#fff}
+.ico{border-radius:0;border:2px solid var(--ink)}
+.sheet-card{border-radius:0}
+</style>
+
 <style>
 .dept{margin-top:14px}
-.dept h2{font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:5px;opacity:.75}
+.dept h2{font-weight:400;font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:5px;opacity:.75}
 .dept h2::after{content:"";flex:1;border-bottom:1px dashed rgba(43,38,34,.4)}
 .rule{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:baseline;padding:7px 9px;border-radius:5px;cursor:pointer;border:1px solid transparent}
-.rule.focus{background:rgba(169,192,127,.55);border-color:rgba(43,38,34,.4)}
-.rule .st{color:var(--gold);text-align:center}
+.rule.focus{background:var(--ink);color:var(--pp)}.rule{border-radius:0}
+.rule .st{text-align:center}
 .rule p{font-size:15px;line-height:1.3}
 .rule small{font-size:12px;opacity:.7}
 .add{margin-top:16px;text-align:center}
@@ -28,44 +47,43 @@
 </style>
 </head>
 <body>
-<div style="position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#22301f;z-index:99;pointer-events:none" aria-hidden="true"></div>
 <div class="wrap">
-  <a class="back" href="./">‹ The manor</a>
-  <div class="tabs"><a class="on" href="house.html">House rules</a><a href="season.html#letters">Letters</a></div>
-  <section class="page ink">
-    <h1>House Rules</h1>
-    <div class="sub">Kept in the manor house · <span style="color:var(--gold)">✦</span> this season's focus</div>
+    <section class="page ink">
+    <h1>守則</h1>
+    <div class="sub">收在主屋裡・★ 是這一季的重點（最多 5 條）</div>
     <div id="list"></div>
     <p class="foc" id="foc"></p>
-    <div class="add"><button class="btn" id="new">+ Write a new rule</button></div>
+    <div class="add"><button class="btn" id="new">＋ 寫一條新守則</button></div>
   </section>
 </div>
 <div class="sheet-bg" id="bg" hidden><form class="sheet-card ink" id="f">
-  <h1 style="font-weight:400;font-size:20px" id="ft">Rule</h1>
-  <label for="fn">Short name</label><input id="fn" maxlength="24" required placeholder="Tidy room">
-  <label for="fx">The rule, in your words</label><textarea id="fx" maxlength="140" required placeholder="I …"></textarea>
-  <label for="fd">Department</label><select id="fd"></select>
+  <h1 style="font-weight:400;font-size:20px" id="ft">守則</h1>
+  <label for="fn">短短的名字</label><input id="fn" maxlength="24" required placeholder="房間整潔">
+  <label for="fx">用你自己的話寫</label><textarea id="fx" maxlength="140" required placeholder="我…"></textarea>
+  <label for="fd">部門</label><select id="fd"></select>
   <p class="note" id="fh" style="font-style:normal"></p>
-  <label class="switch"><input type="checkbox" id="ff"> Show on the home page this season</label>
-  <div class="row"><button type="button" class="btn plain" id="fdel">Delete</button><span class="sp"></span><button type="button" class="btn plain" id="fc">Cancel</button><button class="btn">Save</button></div>
+  <label class="switch"><input type="checkbox" id="ff"> 這一季放在「今天」</label>
+  <div class="row"><button type="button" class="btn plain" id="fdel">刪除</button><span class="sp"></span><button type="button" class="btn plain" id="fc">取消</button><button class="btn">存好</button></div>
 </form></div>
 <script type="module">
-import { rules, saveRules, DEPTS, HOW, pull } from "./lib/care.js";
+import { rules, saveRules, DEPTS, DEPT_ZH, HOW, pull } from "./lib/care.js";
+import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
+{ const S = applyTheme(); cloudsBg(S, 19); nav("rules") }
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-$("fd").innerHTML = DEPTS.map(d => `<option>${d}</option>`).join("");
+$("fd").innerHTML = DEPTS.map(d => `<option value="${d}">${DEPT_ZH[d]}</option>`).join("");
 let edit = null;
 function draw() {
   const rs = rules(), n = rs.filter(r => r.focus).length;
-  $("list").innerHTML = DEPTS.filter(d => rs.some(r => r.dept === d)).map(d => `<div class="dept"><h2>${d}</h2>${rs.filter(r => r.dept === d).map(r =>
-    `<div class="rule${r.focus ? " focus" : ""}" data-id="${esc(r.id)}" role="button" tabindex="0"><span class="st">${r.focus ? "✦" : "·"}</span><div><p>${esc(r.text)}</p><small>${esc(r.name)} · ${HOW[r.how] || HOW.manual}</small></div></div>`).join("")}</div>`).join("");
-  $("foc").textContent = `${n} of 5 focus rules chosen. Tap a rule to edit it.`;
+  $("list").innerHTML = DEPTS.filter(d => rs.some(r => r.dept === d)).map(d => `<div class="dept"><h2>${DEPT_ZH[d]}</h2>${rs.filter(r => r.dept === d).map(r =>
+    `<div class="rule${r.focus ? " focus" : ""}" data-id="${esc(r.id)}" role="button" tabindex="0"><span class="st">${r.focus ? "★" : "·"}</span><div><p>${esc(r.name)}</p><small>${esc(r.text)}・${HOW[r.how] || HOW.manual}</small></div></div>`).join("")}</div>`).join("");
+  $("foc").textContent = `已選 ${n}/5 條重點。點一條可以改。`;
 }
 function open(r) {
   edit = r; const isNew = !r;
-  $("ft").textContent = isNew ? "A new rule" : "Edit rule";
+  $("ft").textContent = isNew ? "新的守則" : "改守則";
   $("fn").value = r ? r.name : ""; $("fx").value = r ? r.text : ""; $("fd").value = r ? r.dept : "Living"; $("ff").checked = r ? r.focus : false;
-  $("fh").textContent = r && r.how !== "manual" ? `Recorded automatically ${HOW[r.how]}.` : "You tick this one by hand on the home page.";
+  $("fh").textContent = r && r.how !== "manual" ? `這條是${HOW[r.how]}的。` : "這條在「今天」自己打勾。";
   $("fdel").hidden = isNew || r.how !== "manual";
   $("bg").hidden = false; $("fn").focus();
 }
@@ -79,7 +97,7 @@ $("f").onsubmit = e => {
   e.preventDefault();
   const rs = rules(), want = $("ff").checked;
   const v = { name: $("fn").value.trim(), text: $("fx").value.trim(), dept: $("fd").value, focus: want };
-  if (want && !(edit && edit.focus) && rs.filter(r => r.focus).length >= 5) { $("fh").textContent = "Five focus rules already. Take the star off one first, so home stays light."; return }
+  if (want && !(edit && edit.focus) && rs.filter(r => r.focus).length >= 5) { $("fh").textContent = "已經有 5 條重點了，先拿掉一條的 ★，今天才不會太滿。"; return }
   if (edit) Object.assign(rs.find(r => r.id === edit.id), v); else rs.push({ id: "r" + Date.now().toString(36), how: "manual", ...v });
   saveRules(rs); $("bg").hidden = true; draw();
 };
