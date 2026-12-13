@@ -97,19 +97,45 @@ button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:lef
 #lan .card{position:absolute;left:0;right:0;bottom:0;margin:0 auto calc(16px + env(safe-area-inset-bottom));width:calc(100% - 24px);text-align:center}
 #lan .t{font-size:46px;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
 .lamp{display:block;margin:0 auto 4px;width:64px;height:72px}
+/* 12/14 像素小鎮首頁 */
+.scene{min-height:0;aspect-ratio:130/250;overflow:hidden}
+.scene .area{position:absolute;inset:0;border:0;border-radius:0}
+.scene .area canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.scene .top{top:calc(14px + env(safe-area-inset-top));left:16px;right:14px;z-index:2}
+.hi h1{font-weight:400;font-size:clamp(24px,7.4vw,32px);line-height:1.15;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.scene.night .hi h1,.scene.night .dt{color:#f3ecff;text-shadow:none}
+.chip{display:inline-block;margin-top:9px;padding:4px 13px;background:rgba(255,248,232,.94);border:2px solid #4a2f1c;font-size:16px;box-shadow:0 2px 0 #2b1a0e;color:#3a2414;text-decoration:none}
+.dt{font-size:13px;margin-top:6px;opacity:.85}
+.tools{display:flex;flex-direction:column;gap:8px}
+.tbtn{display:flex;flex-direction:column;align-items:center;gap:1px;width:58px;padding:5px 0 4px;background:rgba(255,248,232,.94);border:2px solid #4a2f1c;box-shadow:0 2px 0 #2b1a0e;font:inherit;color:#3a2414;cursor:pointer}
+.tbtn span{font-size:20px;line-height:1.1}.tbtn small{font-size:11px}
+.lbl{position:absolute;transform:translate(-50%,0);background:#fff8e6;border:2px solid #4a2f1c;font-size:13.5px;padding:0 8px;white-space:nowrap;box-shadow:0 2px 0 #2b1a0e;color:#3a2414;text-decoration:none;z-index:1}
+.lbl::before{content:"";position:absolute;left:-14px;right:-14px;bottom:100%;height:62px}
+.lbl.done{background:#f6c945}.lbl.done::after{content:" ✦"}
+.note{position:absolute;left:12px;right:12px;bottom:14px;z-index:2;background:rgba(255,248,232,.96);border:2px solid #4a2f1c;box-shadow:0 3px 0 #2b1a0e;padding:9px 12px;display:flex;gap:10px;align-items:center;color:#3a2414;text-decoration:none}
+.note i{font-style:normal;font-size:22px}.note b{font-weight:400;font-size:17px;display:block}.note small{font-size:13.5px;opacity:.8;display:block}.note em{margin-left:auto;font-style:normal;font-size:18px}
+.note .bar{display:flex;gap:3px;margin-top:4px}.note .bar s{width:14px;height:6px;background:#d9c79c;text-decoration:none}.note .bar s.k{background:#7aa85a}
+.bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;z-index:5;background:#fff8e6;border-top:3px solid #4a2f1c;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav a{display:flex;flex-direction:column;align-items:center;font-size:12.5px;color:#7a6248;text-decoration:none;padding:3px 0}.bnav a.on{color:#3a2414;background:#f3e2b8}.bnav i{font-style:normal;font-size:18px}
+.app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="scene" id="scene">
+    <div class="area" id="area"><canvas id="vcv" aria-hidden="true"></canvas></div>
     <div class="tint" id="tint"></div>
     <div class="top">
-      <button class="day ink" id="dayBtn" aria-label="Body weather"><h1 id="date">Today</h1><p id="season">&nbsp;</p><span id="v1"></span></button>
-      <button class="clock ink" id="clockBtn" aria-label="Lantern hour"><b id="part">Day</b><span id="time">--:--</span></button>
+      <div class="hi"><h1 id="hi">Hello,<br>Amelie ♡</h1><a class="chip" href="season.html" id="season">&nbsp;</a><p id="date" class="dt"></p></div>
+      <div class="tools">
+        <button class="tbtn" id="dayBtn" aria-label="Body weather"><span id="wxi">☁️</span><small>Weather</small></button>
+        <button class="tbtn" id="clockBtn" aria-label="Lantern hour"><span>🏮</span><small id="time">--:--</small><b id="part" hidden>Day</b></button>
+      </div>
     </div>
-    <div class="map ink"><h5>⟡ The Manor ⟡</h5><div class="area" id="area"></div><span id="v5"></span><span id="v6"></span></div>
+    <a class="note" id="note" href="#care"><i id="noteI">🌿</i><div><b id="noteT">Today's Care</b><small id="noteS"></small><span class="bar" id="noteBar"></span></div><em>›</em></a>
+    <span id="v1" hidden></span><span id="v5" hidden></span><span id="v6" hidden></span>
   </div>
-  <section class="sheet ink">
+  <section class="sheet ink" id="care">
     <nav class="tabs"><a class="on" href="./">Today</a><a href="season.html">Season</a><a href="season.html#album">Album</a></nav>
     <h2><span id="o1"></span>Today's care<span id="o2"></span></h2><span class="cnt" id="cnt"></span>
     <div id="askBox"></div>
@@ -119,6 +145,7 @@ button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:lef
   </section>
   <p id="toast"></p>
 </div>
+<nav class="bnav"><a class="on" href="./"><i>🏡</i>Home</a><a href="season.html"><i>🌙</i>Cycle</a><a href="season.html#letters"><i>✉️</i>Journal</a><a href="house.html"><i>📜</i>Rules</a></nav>
 <div class="ov" id="wxo" hidden><div class="card ink" role="dialog" aria-labelledby="wxt">
   <h3 id="wxt">Body Weather</h3><div class="sub">How does your body feel today? The manor's sky follows you.</div>
   <div class="wx" id="wxs"></div>
@@ -144,6 +171,7 @@ button.day,button.clock{cursor:pointer;font:inherit;color:inherit;text-align:lef
 <script type="module">
 import { tick, SCENES, BUSH } from "./lib/scene.js";
 import { seasonOn, ymd, now } from "./lib/season.js";
+import { drawVillage, BUILDINGS, VW, VH } from "./lib/village.js";
 import { thisWeek } from "./lib/budget.js";
 import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, days, returns, WEATHER, WX_SVG, TAGS, weatherOn, lanternMin, jget, restOn, mondayOf, weekNote } from "./lib/care.js";
 const $ = id => document.getElementById(id);
@@ -155,7 +183,7 @@ const TODAY = ymd(now());
 const vine = pos => `<svg class="vine" viewBox="0 0 30 30" style="${pos}"><path d="M3 27C3 14 10 6 27 3" stroke="#4b6b3a" stroke-width="1.6" fill="none"/><path d="M8 17q-5-1-4-6q5 1 4 6zM14 10q-1-5 4-6q1 5-4 6zM21 6q2-4 6-2q-2 4-6 2z" fill="#86a85e" stroke="#2b2622" stroke-width=".8"/></svg>`;
 const orn = flip => `<svg viewBox="0 0 46 12" style="${flip ? "transform:scaleX(-1)" : ""}"><path d="M2 6h30" stroke="#2b2622" stroke-width="1"/><path d="M34 6q4-5 9-2q-4 1-9 2q4 3 9 2q-5 3-9-2z" fill="#86a85e" stroke="#2b2622" stroke-width=".7"/><circle cx="6" cy="6" r="1.6" fill="#2b2622"/></svg>`;
 $("v1").remove();
-$("v5").outerHTML = vine("left:-4px;bottom:-6px"); $("v6").outerHTML = vine("right:-5px;top:-6px;transform:rotate(180deg)");
+$("v5").remove(); $("v6").remove();
 $("v3").outerHTML = vine("right:-5px;top:-6px;transform:rotate(180deg)"); $("v4").outerHTML = vine("left:-5px;bottom:-6px");
 $("o1").outerHTML = orn(false); $("o2").outerHTML = orn(true);
 const toast = t => { $("toast").textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").textContent = "", 3500) };
@@ -166,42 +194,38 @@ let ph = seasonOn(), S = ph ? EN[ph.season][0] : (localStorage.getItem("manor:se
 const TIP = { Winter: "A walk counts. Resting? Tell the body weather.", Spring: "Good week to try a new lift.", Summer: "Peak energy. Go heavy if it feels good.", Autumn: "Hold your weights steady." };
 const soft = () => { const w = weatherOn(TODAY); return w && WEATHER[w.sky] && WEATHER[w.sky].soft };
 
+const SEMO = { Winter: "🌙", Spring: "🌱", Summer: "☀️", Autumn: "🍂" };
+const isNight = () => { const h = new Date().getHours(); return h >= 19 || h < 5 };
+let treeImg = null;
 function drawScene() {
-  const box = $("scene"); box.querySelector(":scope>svg")?.remove();
-  box.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 320 380" preserveAspectRatio="xMidYMax slice"><defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs><g class="l" filter="url(#rough)">${SCENES[S]()}${BUSH[S]()}</g></svg>`);
-  drawMap();
+  const night = isNight();
+  $("scene").classList.toggle("night", night);
+  const paint = () => drawVillage($("vcv"), S, night, treeImg);
+  if (!treeImg) { const im = new Image(); im.onload = () => { treeImg = im; paint() }; im.src = `art/tree-${S}.png` }
+  paint();
+  const h = new Date().getHours();
+  $("hi").innerHTML = (h < 5 ? "Good night," : h < 12 ? "Good morning," : h < 17 ? "Good afternoon," : "Good evening,") + "<br>Amelie ♡";
   const w = weatherOn(TODAY);
-  $("season").textContent = (ph ? `${S} · Day ${ph.day} · ${EN[ph.season][1]}` : S) + (w && WEATHER[w.sky] ? ` · ${WEATHER[w.sky].name}` : "");
+  $("season").textContent = `${SEMO[S] || ""} ${S}` + (ph ? ` · Day ${ph.day}` : "") + " ›";
+  $("wxi").textContent = w && WEATHER[w.sky] ? ({ clear: "☀️", cloudy: "☁️", rain: "🌧", storm: "⛈", fog: "🌫" }[w.sky] || "☁️") : "☁️";
   $("tint").style.background = w && WEATHER[w.sky] ? WEATHER[w.sky].tint : "transparent";
   $("tint").className = "tint" + (w && (w.sky === "rain" || w.sky === "storm") ? " rain" : "");
 }
-$("date").textContent = now().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+$("date").textContent = now().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) + (ph ? " · " + EN[ph.season][1] : "");
 function tickClock() {
   const n = new Date(), h = n.getHours();
   $("time").textContent = String(h).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
   $("part").textContent = lanOn() ? "Lantern" : h < 5 ? "Night" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 21 ? "Evening" : "Night";
 }
 
-// ---- 莊園小地圖 ----
-const PINS = [["fruit", 22, 22, "fruit/", "Orchard"], ["food", 78, 22, "garden/", "Garden"], ["home", 50, 48, "house.html", "Manor"], ["market", 24, 70, "market/", "Market"], ["fishing", 78, 76, "fishing/", "Pier"], ["kitchen", 50, 22, "kitchen/", "Kitchen"]];
-const MAP = { Winter: ["#dfe1e6", "#8fa3b8", "#2f4a3a", "#c4a979", "#f1efe8"], Spring: ["#b9d48f", "#7f9fa0", "#4b6b3a", "#d9c08f", "#e58a8a"],
-  Summer: ["#a3c878", "#5d9a98", "#3f6a3a", "#e3cf9a", "#f1d27a"], Autumn: ["#d2b46a", "#8aa0a6", "#a8482f", "#e0c48a", "#e3b04a"] };
-function drawMap() {
-  const [g, w, t, path, cap] = MAP[S], P = PINS.map(([, x, y]) => [x * 2.52, y * 2.5]), [o, gd, hm, mk, pr, kc] = P;
-  const road = `M${hm[0]} ${hm[1]}L${o[0]} ${o[1]}M${hm[0]} ${hm[1]}L${gd[0]} ${gd[1]}M${hm[0]} ${hm[1]}Q${hm[0] - 20} ${mk[1] - 10} ${mk[0]} ${mk[1]}M${hm[0]} ${hm[1]}Q${hm[0] + 30} ${pr[1] - 20} ${pr[0]} ${pr[1]}M${hm[0]} ${hm[1]}L${kc[0]} ${kc[1]}`;
-  // 樹：Amelie 畫的像素樹（art/tree-<季>.png），用 img 疊在地圖上才不會被拉伸
-  const trees = [[18, 120], [232, 118], [96, 30], [128, 178], [236, 40], [16, 40]].map(([x, y]) => `<img class="tree" src="art/tree-${S}.png" alt="" style="left:${(x / 2.52).toFixed(1)}%;top:${((y + 11) / 2.5).toFixed(1)}%">`).join("");
-  $("area").querySelector("svg")?.remove(); $("area").querySelectorAll(".tree").forEach(t => t.remove());
-  $("area").insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 252 250" preserveAspectRatio="none"><rect width="252" height="250" fill="${g}"/><path d="M0 205q60-22 126 0t126-12V250H0z" fill="${w}" stroke="#2b2622" stroke-width="1.2"/><path d="${road}" stroke="${path}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="${road}" stroke="#2b2622" stroke-width="1" stroke-dasharray="3 4" fill="none"/></svg>${trees}`);
-}
+// ---- 莊園小鎮：建築上的木牌就是入口 ----
 let litHome = false;
 function drawPins() {
-  const c = currentCycle(), ds = days(c.start, c.end), rs = rules();
-  const count = how => { const r = rs.find(x => x.how === how); return r ? ds.filter(d => kept(r, d) === true).length : 0 };
-  $("area").querySelectorAll(".pin").forEach(p => p.remove());
-  $("area").insertAdjacentHTML("beforeend", PINS.map(([k, x, y, href, label]) => {
-    const n = k === "home" ? 0 : count(k), today = k !== "home" && rs.some(r => r.how === k && kept(r, TODAY) === true);
-    return `<a class="pin${today ? " done" : ""}${k === "home" && litHome ? " lit" : ""}" href="${href}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""} aria-label="${label}${n ? `, kept ${n} times this season` : ""}" style="left:${x}%;top:${y}%"><img src="icons/apps/${k}.png" alt="">${n && !today ? `<b>✦${n}</b>` : ""}<span>${label}</span></a>`;
+  const rs = rules();
+  $("area").querySelectorAll(".lbl").forEach(p => p.remove());
+  $("area").insertAdjacentHTML("beforeend", BUILDINGS.map(([k, label, x, yb, kind, , href]) => {
+    const today = k !== "home" && rs.some(r => r.how === k && kept(r, TODAY) === true);
+    return `<a class="lbl${today || (k === "home" && litHome) ? " done" : ""}" href="${href}" style="left:${(x / VW * 100).toFixed(1)}%;top:${((yb + 2) / VH * 100).toFixed(1)}%">${label}</a>`;
   }).join(""));
 }
 
@@ -241,6 +265,11 @@ function drawList() {
   $("list").innerHTML = html.join("") || `<div class="q"><div></div><div><b>No focus rules yet</b><span>Star a few in the house.</span></div></div>`;
   const first = [...$("list").children].find(el => !el.classList.contains("miss") && !el.querySelector(".tick")); if (first) first.classList.add("now");
   $("cnt").textContent = `${fr.filter(r => kept(r, TODAY) === true).length} / ${fr.length}`;
+  { const k = fr.filter(r => kept(r, TODAY) === true).length, nx = fr.find(r => kept(r, TODAY) !== true);
+    $("noteI").textContent = { Winter: "⭐", Spring: "🌸", Summer: "🌿", Autumn: "🍁" }[S] || "🌿";
+    $("noteT").textContent = k && k === fr.length ? "You're doing great!" : `Today's Care ${k}/${fr.length}`;
+    $("noteS").textContent = k && k === fr.length ? "Everything's cared for today ♡" : nx ? `Next: ${nx.name}` : TIP[S];
+    $("noteBar").innerHTML = fr.map(r => `<s class="${kept(r, TODAY) === true ? "k" : ""}"></s>`).join(""); }
   const w = weatherOn(TODAY);
   const dow = now().getDay(), lastMon = mondayOf(ymd(new Date(+now() - 864e5 * (dow === 1 ? 1 : 0))));
   const reflect = (dow === 0 || dow === 1) && !(getK("week:" + lastMon) || {}).text;
