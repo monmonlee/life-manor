@@ -117,7 +117,7 @@ body.need-login #login{display:block}
   <h2>之前幾週</h2>
   <div id="past"></div>
 
-  <p class="note">每週一到週日，額度 5,000。固定訂閱和出國專款不算在內。<br>這週超過的金額會從下週的額度扣掉，沒有花完的不累積。<br>單筆 3,000 以上，先問自己「這筆錢從哪來？」</p>
+  <p class="note">每週一到週日，額度 5,000（2/1 那週起 5,400）。固定花費和出國專款不算在內。<br>這週超過的金額會從下週的額度扣掉，沒有花完的不累積。<br>單筆 3,000 以上，先問自己「這筆錢從哪來？」</p>
   </div>
 
  <section id="vMonth" hidden>
@@ -145,7 +145,8 @@ body.need-login #login{display:block}
 </main>
 <script type="module">
 import { sb } from "../lib/sb.js";
-const CAP=5000, START="2026-12-07";
+// 空窗期每週 5,000；有薪水後（2027/2/1 那週起）每週 5,400
+const START="2026-12-07", capFor=m=>ymd(m)>="2027-02-01"?5400:5000;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Math.round(n).toLocaleString("en-US");
@@ -174,7 +175,7 @@ function render(){
   for(const m of weeks){
     const end=new Date(m.getFullYear(),m.getMonth(),m.getDate()+6);
     const its=rows.filter(r=>{const d=parse(r.d);return d>=m&&d<=end}).sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0));
-    const spent=its.reduce((s,r)=>s+(+r.amt||0),0), cap=CAP+carry, left=cap-spent;
+    const spent=its.reduce((s,r)=>s+(+r.amt||0),0), cap=capFor(m)+carry, left=cap-spent;
     info.push({m,end,its,spent,cap,left});
     carry=Math.min(0,left);
   }
