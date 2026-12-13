@@ -40,6 +40,7 @@ body{background:#22301f;color:var(--ink);font:15px/1.35 "Young Serif",Georgia,se
 .map h5{font-weight:400;text-align:center;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;height:20px}
 .area{position:absolute;inset:30px 10px 10px;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
 .area svg{position:absolute;inset:0;width:100%;height:100%}
+.area .tree{position:absolute;width:11%;transform:translate(-50%,-100%);image-rendering:pixelated;pointer-events:none}
 .pin{position:absolute;width:44px;height:44px;border-radius:11px;overflow:hidden;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:var(--paper);border:2px solid var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.4);cursor:pointer;padding:0;font:inherit;color:inherit}
 .pin img,.ico img{width:100%;height:100%;display:block;image-rendering:pixelated}
 .pin{overflow:visible}.pin img{border-radius:9px}.pin.done::after{content:"✦";position:absolute;right:-9px;top:-12px;font-size:16px;color:var(--gold);text-shadow:0 0 2px var(--paper),0 0 2px var(--paper)}
@@ -188,9 +189,10 @@ const MAP = { Winter: ["#dfe1e6", "#8fa3b8", "#2f4a3a", "#c4a979", "#f1efe8"], S
 function drawMap() {
   const [g, w, t, path, cap] = MAP[S], P = PINS.map(([, x, y]) => [x * 2.52, y * 2.5]), [o, gd, hm, mk, pr] = P;
   const road = `M${hm[0]} ${hm[1]}L${o[0]} ${o[1]}M${hm[0]} ${hm[1]}L${gd[0]} ${gd[1]}M${hm[0]} ${hm[1]}Q${hm[0] - 20} ${mk[1] - 10} ${mk[0]} ${mk[1]}M${hm[0]} ${hm[1]}Q${hm[0] + 30} ${pr[1] - 20} ${pr[0]} ${pr[1]}`;
-  const trees = [[18, 120], [232, 118], [126, 20], [100, 228], [236, 40], [16, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="${t}" stroke="#2b2622" stroke-width="1.2"/>${S === "Winter" ? `<path d="M${x - 10} ${y - 2}q10-10 20 0" fill="${cap}"/>` : `<circle cx="${x + 3}" cy="${y - 3}" r="2" fill="${cap}"/>`}`).join("");
-  $("area").querySelector("svg")?.remove();
-  $("area").insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 252 250" preserveAspectRatio="none"><rect width="252" height="250" fill="${g}"/><path d="M0 205q60-22 126 0t126-12V250H0z" fill="${w}" stroke="#2b2622" stroke-width="1.2"/><path d="${road}" stroke="${path}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="${road}" stroke="#2b2622" stroke-width="1" stroke-dasharray="3 4" fill="none"/>${trees}</svg>`);
+  // 樹：Amelie 畫的像素樹（art/tree-<季>.png），用 img 疊在地圖上才不會被拉伸
+  const trees = [[18, 120], [232, 118], [126, 20], [128, 178], [236, 40], [16, 40]].map(([x, y]) => `<img class="tree" src="art/tree-${S}.png" alt="" style="left:${(x / 2.52).toFixed(1)}%;top:${((y + 11) / 2.5).toFixed(1)}%">`).join("");
+  $("area").querySelector("svg")?.remove(); $("area").querySelectorAll(".tree").forEach(t => t.remove());
+  $("area").insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 252 250" preserveAspectRatio="none"><rect width="252" height="250" fill="${g}"/><path d="M0 205q60-22 126 0t126-12V250H0z" fill="${w}" stroke="#2b2622" stroke-width="1.2"/><path d="${road}" stroke="${path}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="${road}" stroke="#2b2622" stroke-width="1" stroke-dasharray="3 4" fill="none"/></svg>${trees}`);
 }
 let litHome = false;
 function drawPins() {
