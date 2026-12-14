@@ -220,7 +220,7 @@ function readLocal() {
   if (r && r.status === "caught") V.fishing = { sub: `釣到 ${(r.fish || []).length} 條魚` };
   else if (r && r.status === "splash") V.fishing = { sub: "準時起床了，魚跑掉了" };
   else if (r && r.late && r.late.doneAt) V.fishing = { sub: "晚了一點，但路線走完了" };
-  else V.fishing = (t ? hm < t : clk.getHours() < 12) ? { value: t || "–", sub: t ? `鬧鐘 ${t}` : "" } : { sub: "今天錯過了，明天又是新的一天", miss: true };
+  else V.fishing = ymd(clk) === TODAY && (t ? hm < t : clk.getHours() < 12) ? { value: t || "–", sub: t ? `鬧鐘 ${t}` : "" } : { sub: "今天錯過了，明天又是新的一天", miss: true };
   const m = now(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
   const w = get("fruit:week:" + ymd(m)), set = get("fruit:settings") || {};
   const parts = set.parts ? Object.values(set.parts).filter(p => p.on).length : 3, cardio = set.cardio || 3;
@@ -297,7 +297,8 @@ function dayRows() {
 }
 function drawList() {
   const rows = dayRows(), hot = L ? L.ritNow(lget) : null;
-  let nowKey = hot ? "r:" + hot.id : (rows.find(r => !r.done && !r.miss && !r.going && !r.opt && !r.quiet) || {}).key;
+  const hh = new Date().getHours(), late = hh >= 20 || hh < 6; // 晚上：早上那幾件已經過了，不再標「現在」
+  let nowKey = hot ? "r:" + hot.id : late ? null : (rows.find(r => !r.done && !r.miss && !r.going && !r.opt && !r.quiet) || {}).key;
   const html = rows.map(r => {
     const ic = r.icon ? `<div class="ico">${r.icon}</div>` : `<div class="ico emo">${r.ic}</div>`;
     const bar = r.bar !== undefined ? `<i class="fbar">${Array.from({ length: 10 }, (_, i) => `<s class="${i < r.bar ? "k" : ""}"></s>`).join("")}</i>` : "";
