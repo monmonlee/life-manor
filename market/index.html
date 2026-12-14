@@ -31,6 +31,10 @@ button.add{background:var(--rose);color:#2a0e18;border:0;font-weight:700;font-si
 .when{position:relative;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .when input{position:absolute;inset:0;opacity:0;min-height:0;width:100%;padding:0;border:0}
 .bar2 .msg{flex:1;min-height:0}
+.fxt{font-size:13px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:none;min-height:0;white-space:nowrap}
+.fxt.on{color:var(--ink);border-color:var(--dusk);background:rgba(255,255,255,.08)}
+#list .row.fx .t,#list .row.fx .a{color:var(--dim)}
+#list .row.fx .t small{display:block;font-size:12px}
 .list{margin-top:8px}
 .day{display:flex;justify-content:space-between;font-size:13px;color:var(--dusk);margin:14px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .day:first-child{margin-top:4px}
@@ -121,7 +125,7 @@ body.need-login #login{display:block}
     <input id="amt" type="number" inputmode="numeric" min="1" placeholder="金額" required>
     <button class="add" type="submit" aria-label="記一筆">＋</button>
   </form>
-  <div class="bar2"><label class="when">📅 <span id="dl">今天</span> ▾<input id="d" type="date" aria-label="日期"></label><div class="msg" id="msg">同步中…</div></div>
+  <div class="bar2"><label class="when">📅 <span id="dl">今天</span> ▾<input id="d" type="date" aria-label="日期"></label><button type="button" class="fxt" id="fxt" aria-pressed="false">🔒 固定花費</button><div class="msg" id="msg">同步中…</div></div>
 
   <div class="list" id="list"></div>
   <h2>之前幾週</h2>
@@ -170,11 +174,18 @@ const WD="日一二三四五六";
 const now=()=>new Date(Date.now()-6*3600000);
 const openDays=new Set();
 const KEY="market:spend-cache";
+// 固定花費（物理治療、剪頭髮…）：品名前加 🔒，照記但不算進每週額度
+const FX="🔒", isFx=r=>String(r.item||"").startsWith(FX), amtOf=r=>isFx(r)?0:(+r.amt||0);
+const FXRE=/物理治療|復健|剪頭髮|剪髮|燙髮|染髮/;
+let fxOn=false;const setFx=v=>{fxOn=v;$("fxt").classList.toggle("on",v);$("fxt").setAttribute("aria-pressed",v)};
+let fxTouched=false;
 let rows=[];
 try{const c=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(c))rows=c}catch(e){}
 const dayName=s=>{const t=ymd(now()),y=now();y.setDate(y.getDate()-1);if(s===t)return"今天";if(s===ymd(y))return"昨天";const d=parse(s);return md(d)+"（"+WD[d.getDay()]+"）"};
 const setD=v=>{$("d").value=v;$("dl").textContent=dayName(v)};
 setD(ymd(now()));
+$("fxt").addEventListener("click",()=>{fxTouched=true;setFx(!fxOn)});
+$("item").addEventListener("input",()=>{if(!fxTouched)setFx(FXRE.test($("item").value))});
 $("d").addEventListener("change",()=>setD($("d").value||ymd(now())));
 
 function render(){
@@ -185,7 +196,7 @@ function render(){
   for(const m of weeks){
     const end=new Date(m.getFullYear(),m.getMonth(),m.getDate()+6);
     const its=rows.filter(r=>{const d=parse(r.d);return d>=m&&d<=end}).sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0));
-    const spent=its.reduce((s,r)=>s+(+r.amt||0),0), cap=capFor(m)+carry, left=cap-spent;
+    const spent=its.reduce((s,r)=>s+amtOf(r),0), cap=capFor(m)+carry, left=cap-spent;
     info.push({m,end,its,spent,cap,left});
     carry=Math.min(0,left);
   }
@@ -198,7 +209,7 @@ function render(){
   $("perday").textContent=fmt(Math.max(0,w.left)/daysLeft);
   const byDay=[];for(const r of w.its){const g=byDay[byDay.length-1];if(g&&g.d===r.d)g.its.push(r);else byDay.push({d:r.d,its:[r]})}
   const tk=ymd(today);
-  $("list").innerHTML=byDay.length?byDay.map(g=>{const isT=g.d===tk, op=isT||openDays.has(g.d);return `<div class="day${isT?"":" past"}${op?" op":""}" data-d="${g.d}"><span>${isT?"":`<i>${op?"▾":"▸"}</i> `}${dayName(g.d)}${isT?"":` · ${g.its.length} 筆`}</span><span>${fmt(g.its.reduce((s,r)=>s+(+r.amt||0),0))}</span></div>`+(op?g.its.map(r=>`<div class="row" data-r="${esc(r.id)}"><div class="t">${esc(r.item)}</div><div class="a">${fmt(r.amt)}</div><button data-id="${esc(r.id)}" aria-label="刪除">×</button></div>`).join(""):"")}).join(""):'<div class="empty">這週還沒有記帳。</div>';
+  $("list").innerHTML=byDay.length?byDay.map(g=>{const isT=g.d===tk, op=isT||openDays.has(g.d);return `<div class="day${isT?"":" past"}${op?" op":""}" data-d="${g.d}"><span>${isT?"":`<i>${op?"▾":"▸"}</i> `}${dayName(g.d)}${isT?"":` · ${g.its.length} 筆`}</span><span>${fmt(g.its.reduce((s,r)=>s+amtOf(r),0))}</span></div>`+(op?g.its.map(r=>`<div class="row${isFx(r)?" fx":""}" data-r="${esc(r.id)}"><div class="t">${isFx(r)?esc(r.item.slice(FX.length).trim())+"<small>🔒 固定・不算額度</small>":esc(r.item)}</div><div class="a">${fmt(r.amt)}</div><button data-id="${esc(r.id)}" aria-label="刪除">×</button></div>`).join(""):"")}).join(""):'<div class="empty">這週還沒有記帳。</div>';
   const past=info.slice(0,-1).reverse();
   renderNews(info,today);
   $("past").innerHTML=past.length?past.map(p=>`<div class="row"><div class="t">${md(p.m)}–${md(p.end)}<span>額度 ${fmt(p.cap)}</span></div><div class="a">花 ${fmt(p.spent)}｜${p.left<0?"超過 "+fmt(-p.left):"剩 "+fmt(p.left)}</div></div>`).join(""):'<div class="empty">這是第一週。</div>';
@@ -282,17 +293,17 @@ $("list").addEventListener("click",async e=>{
 
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();
-  const item=$("item").value.trim(), amt=Math.round(+$("amt").value), d=$("d").value||ymd(now());
+  const item0=$("item").value.trim(), item=item0&&fxOn?FX+" "+item0:item0, amt=Math.round(+$("amt").value), d=$("d").value||ymd(now());
   if(!item||!(amt>0)) return;
   const id="e"+Date.now()+Math.random().toString(36).slice(2,6);
   const btn=e.submitter; if(btn) btn.disabled=true;
   const rec={id,item,amt,d,ts:Date.now()};
   setOut([...outbox(),rec]); rows.push(rec); render();
-  $("item").value="";$("amt").value="";setD(ymd(now()));
+  const wasFx=fxOn;$("item").value="";$("amt").value="";setD(ymd(now()));setFx(false);fxTouched=false;
   await load();
   if(btn) btn.disabled=false;
   const waiting=outbox().some(x=>x.id===id);
-  $("msg").textContent=(waiting?"先記在手機上，有網路會自動補送。":"記好了 🐿️")+(amt>=3000?"這筆 3,000 以上，錢從哪來想好了嗎？":"");
+  $("msg").textContent=(waiting?"先記在手機上，有網路會自動補送。":"記好了 🐿️")+(wasFx?"固定花費，不算進這週額度。":amt>=3000?"這筆 3,000 以上，錢從哪來想好了嗎？":"");
 });
 
 // 登入
