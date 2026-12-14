@@ -29,6 +29,7 @@
 input,textarea,select{border-radius:0;border:2px solid var(--ink);background:#fff}
 .ico{border-radius:0;border:2px solid var(--ink)}
 .sheet-card{border-radius:0}
+.bk{display:inline-block;background:var(--pp);color:var(--ink);border:2px solid var(--ink);padding:0 8px;font-size:14px;text-decoration:none;margin-bottom:10px}
 </style>
 
 <style>
@@ -71,9 +72,8 @@ input,textarea,select{border-radius:0;border:2px solid var(--ink);background:#ff
 </head>
 <body>
 <div class="wrap">
-    <div class="tabs"><a href="#cycle" data-t="cycle">這一季</a><a href="#album" data-t="album">標本冊</a><a href="#letters" data-t="letters">信</a></div>
+  <a class="bk" id="bk" href="./#today">‹ 今天</a>
   <section class="page ink" id="cycle"></section>
-  <section class="page ink" id="album" hidden></section>
   <section class="page ink" id="letters" hidden></section>
 </div>
 <script type="module">
@@ -89,8 +89,9 @@ const today = ymd(now());
 
 function tab() {
   const t = (location.hash || "#cycle").slice(1);
-  for (const id of ["cycle", "album", "letters"]) { $(id).hidden = id !== t; document.querySelector(`[data-t=${id}]`).classList.toggle("on", id === t) }
-  nav(t === "letters" ? "letters" : "cycle");
+  for (const id of ["cycle", "letters"]) $(id).hidden = id !== (t === "letters" ? "letters" : "cycle");
+  $("bk").hidden = t === "letters";
+  nav(t === "letters" ? "letters" : "today");
 }
 addEventListener("hashchange", tab);
 
@@ -129,29 +130,9 @@ $("cycle").addEventListener("change", e => {
   x[t.dataset.pf] = t.value || (t.dataset.pf === "end" ? null : x.start); saveCyc(c);
 });
 
+// 12/15：方格和標本冊拿掉，這頁只留記經期（從「今天」的 🌙 卡進來）
 function drawCycle() {
-  const c = currentCycle(), ds = days(c.start, c.end), rs = rules(), back = returns(c.start, c.end);
-  const rows = rs.map(r => ({ r, m: ds.map(d => kept(r, d)) })).filter(x => x.r.focus || x.m.some(Boolean));
-  const total = rows.reduce((a, x) => a + x.m.filter(v => v === true).length, 0);
-  const cols = Math.min(Math.max(ds.length, 28), 35);
-  $("cycle").innerHTML = `<h1>這一季</h1><div class="sub">${nice(c.start)} – ${nice(c.end)}・這一季第 ${ds.length} 天</div>
-   ${perCard()}
-   <div class="big"><div><b>${total}</b><span>守住守則<br>的次數</span></div><div><b>${back.length}</b><span>離開後<br>回來的次數</span></div></div>
-   ${rows.map(({ r, m }) => `<div class="lrow"><div class="ico">${ruleIcon(r)}</div><div><b>${esc(r.name)}<span>${m.filter(v => v === true).length}</span></b>
-     <div class="dots">${m.slice(-cols).map((v, i) => `<i class="${v === true ? "k" : v === "rest" ? "r" : ""}${ds.slice(-cols)[i] === today ? " t" : ""}" title="${ds.slice(-cols)[i]}"></i>`).join("")}</div></div></div>`).join("")}
-   <div class="legend"><span><i style="background:var(--kept);box-shadow:inset 0 0 0 2px var(--ink)"></i>有做到</span><span><i style="background:var(--rest);box-shadow:inset 0 0 0 2px var(--ink)"></i>休息也算</span><span><i style="box-shadow:inset 0 0 0 2px rgba(20,24,33,.25)"></i>安靜的日子</span></div>
-   ${back.map(b => `<div class="note">${nice(b.from)}–${nice(ymd(addDays(parse(b.d), -1)))} 比較安靜，${nice(b.d)} 你回來了。</div>`).join("") || `<div class="note">安靜的日子就只是安靜，這裡的東西永遠不會倒退。</div>`}`;
-}
-
-function drawAlbum() {
-  const c = currentCycle(), ds = days(c.start, c.end), rs = rules(), back = new Set(returns(c.start, c.end).map(b => b.d)), items = [];
-  for (const d of ds) {
-    if (back.has(d)) items.push(`<div class="sp rare">${specimen(null, d, "return")}<small>${nice(d)}<br>回來了</small></div>`);
-    for (const r of rs) { const k = kept(r, d); if (k) items.push(`<div class="sp">${specimen(r, d, k === "rest" ? "rest" : "")}<small>${nice(d)}<br>${k === "rest" ? "休息" : esc(r.name)}</small></div>`) }
-  }
-  $("album").innerHTML = `<h1>標本冊</h1><div class="sub">這一季・每守住一次，就壓一張標本</div>
-   <div class="album">${items.join("")}<div class="sp empty"><small>今天<br>這一頁</small></div></div>
-   <div class="note">稀有標本：雪百合。每次離開後回來，就會多一朵。</div>`;
+  $("cycle").innerHTML = `<h1>經期</h1><div class="sub">花園的斷食目標、莊園的季節都照這裡算</div>${perCard()}`;
 }
 
 function drawLetters() {
@@ -165,7 +146,7 @@ function drawLetters() {
   }).join("");
   $("letters").querySelectorAll("textarea").forEach(t => t.oninput = () => { clearTimeout(t._t); t._t = setTimeout(() => { setK("reply:" + t.dataset.c, t.value); $("sv-" + t.dataset.c).textContent = "存好了" }, 600) });
 }
-const draw = () => { drawCycle(); drawAlbum(); drawLetters() };
+const draw = () => { drawCycle(); drawLetters() };
 tab(); draw();
 // 先抓雲端最新的經期（水果籃在別支手機改過、或 Claude 補過日期）
 { const { data } = await sb.from("kv").select("value").eq("app", "fruit").eq("key", "cycle").maybeSingle();
