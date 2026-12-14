@@ -67,6 +67,13 @@ button.bub{font:inherit;cursor:pointer;text-align:left}#bubT{flex:1}
 .q span{font-size:13px;line-height:1.3;display:block;margin-top:2px}
 .q em{font-style:normal;font-size:14px;line-height:1.25;white-space:nowrap;text-align:right}.q em small{font-size:11px}
 .q.chk{cursor:pointer}
+.q.dn{opacity:.45}.q.dn b{text-decoration:line-through}
+.q.now{opacity:1}
+.q em small.to{display:block;font-size:10.5px;border:1.5px solid currentColor;padding:0 3px;margin-top:2px;text-align:center}
+.ico.emo{display:flex;align-items:center;justify-content:center;font-size:20px}
+.q small.rv{font-size:11.5px;opacity:.8}
+.fbar{display:flex;gap:2px;margin-top:4px}.fbar s{flex:1;height:6px;border:1.5px solid currentColor;text-decoration:none}.fbar s.k{background:currentColor}
+.q .nf{font:inherit;font-size:12px;margin-top:4px;background:none;border:1.5px dashed currentColor;color:inherit;padding:0 6px;cursor:pointer}
 .box{width:22px;height:22px;border:2px solid currentColor;display:block}
 .tick{width:24px;height:24px}
 .ask{display:block;width:100%;text-align:left;font:inherit;font-size:15px;color:var(--ink);padding:9px 12px;cursor:pointer}
@@ -108,14 +115,14 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
   <section class="todaypg" id="today" hidden>
     <h1 class="ttl">今天</h1><p class="dl" id="tdate"></p>
     <div class="two"><button class="win" id="wxBtn2"><b><span id="wxi2">☁️</span> 身體天氣</b><small id="wxs2">今天身體怎麼樣？</small></button><a class="win" href="season.html" style="margin-top:14px;padding:8px 10px;color:var(--ink);text-decoration:none"><b style="font-weight:400;display:block;font-size:15.5px" id="seaB">🌙 週期</b><small id="seaS"></small></a></div>
-    <div class="win"><div class="bar"><span>今天要顧的.txt</span><i id="cnt"></i></div><div class="list" id="list"></div></div>
+    <div class="win"><div class="bar"><span>今天要做的.txt</span><i id="cnt"></i></div><div class="list" id="list"></div></div>
     <div id="askBox"></div>
     <a class="more" href="house.html">所有守則 ›</a>
   </section>
   <p id="toast" role="status"></p>
 </div>
 <div class="pop" id="pop" hidden><div class="win" role="alertdialog" aria-labelledby="popt"><div class="bar"><span>緊急插播.exe</span><button id="popx" aria-label="先關掉">✕</button></div><div class="in">
-  <div class="blink" aria-hidden="true">!</div><p id="popt">今天還沒做 5 分鐘歸位</p><small>衣服・化妝品・棉被・書包</small><br><a class="go" href="laundry/#go">現在收 ›</a>
+  <div class="blink" aria-hidden="true">!</div><p id="popt">今天還沒做 5 分鐘歸位</p><small>衣服・化妝品・書包</small><br><a class="go" href="laundry/#go">現在收 ›</a>
 </div></div></div>
 <div class="ov" id="wxo" hidden><div class="card win" role="dialog" aria-labelledby="wxt"><div class="bar"><span id="wxt">身體天氣</span><i>▫✕</i></div><div class="in">
   <div class="sub">今天身體感覺如何？莊園的天空會跟著你。</div>
@@ -232,13 +239,16 @@ function nowTasks() {
   const h = new Date().getHours(), slot = h >= 4 && h < 11 ? 0 : h >= 11 && h < 16 ? 1 : 2;
   const rs = rules(), T = [];
   const R = (how, s, ic, name, sub, href) => { const r = rs.find(x => x.how === how); if (r) T.push({ s, ic, name, sub, href, done: kept(r, TODAY) === true }) };
+  const rit = L ? L.ritsToday(lget) : [], RT = (id, s) => { const r = rit.find(x => x.id === id); if (r) T.push({ s, ic: r.ic, name: r.name + "儀式", sub: r.sub, href: "laundry/#r=" + id, done: r.done }) };
   if (slot === 0) R("fishing", 0, "🎣", "晨釣打卡", "準時起床", "fishing/");
-  T.push({ s: 0, ic: "🧺", name: "5 分鐘歸位", sub: "衣服・化妝品・棉被・書包", href: "laundry/#go", done: tidyDone() });
+  RT("wake", 0);
   R("food", 1, "📷", "吃飯拍一張", "記到吃飯簿", "garden/");
-  const its = L ? L.loadItems(lget) : [];
-  if (L) for (const [c, ic, name] of L.COMBOS) { if (c === "none") continue; const { its: x, done } = L.comboToday(its, c); if (x.length) T.push({ s: 2, ic, name, sub: x.filter(i => !L.doneToday(i)).map(i => i.name).join("・") || "做好了", href: "laundry/#c=" + c, done: done === x.length }) }
-  const late = L ? its.filter(i => i.combo === "none" && L.due(i)) : []; if (late.length) T.push({ s: 2, ic: "⏰", name: "到期了：" + late[0].name, sub: late.length > 1 ? `還有 ${late.length - 1} 件` : "", href: "laundry/", done: false });
+  if (rit.find(x => x.id === "out" && (x.planned || x.done))) RT("out", 1);
+  RT("home", 2);
   R("market", 2, "✏️", "記帳", "今天花了什麼", "market/");
+  RT("bed", 2);
+  const its = L ? L.loadItems(lget) : [], late = L ? its.filter(i => i.combo === "none" && L.due(i)) : [];
+  if (late.length) T.push({ s: 2, ic: "⏰", name: "到期了：" + late[0].name, sub: late.length > 1 ? `還有 ${late.length - 1} 件` : "", href: "laundry/", done: false });
   return { slot, list: T.filter(t => t.s <= slot) };
 }
 let nowOpen = false;
@@ -251,23 +261,56 @@ function drawNow() {
   $("nowP").innerHTML = `<div class="bar"><span>${SI} 現在・${["起床", "中午", "晚上"][slot]}</span><span>${list.length - todo.length}/${list.length}</span></div><div class="in">${list.map(t => `<a class="it${t.done ? " dn" : ""}" href="${t.href}"><i>${t.ic}</i><span>${esc(t.name)}<small>${esc(t.sub)}</small></span><b>${t.done ? "✓" : "去 ›"}</b></a>`).join("")}<a class="it all" href="#today"><span>看今天全部的守則 ›</span></a></div>`;
 }
 $("bub").onclick = () => { nowOpen = !nowOpen; drawNow() };
+// 斷食：讀花園存在手機裡的紀錄（garden:fasts/…），一天只佔一行
+const FAST_P = [[1, 10], [11, 15, 15], [16, 19], [20, 99]];
+function fastInfo() {
+  const fs = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("garden:fasts/")) { const v = get(k); if (v && v.start) fs.push(v) } }
+  fs.sort((a, b) => b.start - a.start);
+  const cfg = { targets: [15, 13, 16.5, 12], max: 17, ...(get("garden:config/fast") || {}) }, d = ph ? ph.day : 0;
+  let i = d ? FAST_P.findIndex(p => d >= p[0] && d <= p[1]) : 0; if (i < 0) i = 0;
+  const target = Math.min(cfg.targets[i], cfg.max, FAST_P[i][2] || 99);
+  const run = fs.find(f => !f.end), dayOf = ms => ymd(new Date(ms - 6 * 3600000)), done = fs.find(f => f.end && dayOf(f.end) === TODAY);
+  return { run, done, target, skip: !!getK("nofast:" + TODAY) };
+}
+const hmm = h => `${Math.floor(h)}:${String(Math.round(h % 1 * 60) % 60).padStart(2, "0")}`;
+const clk = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") };
+function dayRows() {
+  const rs = rules(), rule = how => rs.find(x => x.how === how), sf = soft(), rows = [];
+  const rit = L ? L.ritsToday(lget) : [], RI = id => rit.find(x => x.id === id);
+  const RR = (id, tm, extra = {}) => { const r = RI(id); if (r) rows.push({ key: "r:" + id, ic: r.ic, name: r.name + "儀式", sub: r.sub, tm: r.done ? clk(r.at) : tm, to: "洗衣房", href: "laundry/#r=" + id, done: r.done, ...extra }) };
+  const fr = rule("fishing"), fv = V.fishing, fd = get("fishing:day:" + TODAY);
+  if (fr) rows.push({ key: "fishing", icon: ruleIcon(fr), name: "晨釣", sub: fv.sub || "", tm: fd && fd.hookAt ? clk(fd.hookAt) : (fd && fd.target) || "", to: "晨釣", href: "fishing/", done: kept(fr, TODAY) === true, miss: fv.miss });
+  RR("wake", "起床後");
+  const f = fastInfo();
+  if (f.skip) rows.push({ key: "fast", ic: "⏳", name: "今天不斷食", sub: "這樣也很好", tm: "今天", to: "改", nofast: 1, done: true, quiet: true });
+  else if (f.run) { const h = (Date.now() - f.run.start) / 3600000; rows.push({ key: "fast", ic: "⏳", name: `斷食 ${hmm(h)}`, sub: `今天目標 ${f.target} 時・約 ${clk(f.run.start + f.target * 3600000)} 可以吃`, bar: Math.min(10, Math.floor(h / f.target * 10)), tm: "進行中", to: "花園", href: "garden/#hunger", done: false, going: true }) }
+  else if (f.done) rows.push({ key: "fast", ic: "⏳", name: `斷食 ${hmm((f.done.end - f.done.start) / 3600000)}`, sub: "今天完成了", tm: clk(f.done.end), to: "花園", href: "garden/#hunger", done: true });
+  else rows.push({ key: "fast", ic: "⏳", name: "斷食", sub: `還沒開始・今天目標 ${f.target} 時`, tm: "今天", to: "花園", href: "garden/#hunger", done: false, nofastBtn: 1 });
+  const out = RI("out"); if (out && (out.planned || out.done)) RR("out", (lget("out:" + TODAY) || {}).begin || ""); else if (out) rows.push({ key: "r:out", ic: out.ic, name: "出門儀式", sub: "要出門時點這裡，幫你倒推幾點開始", tm: "要出門時", to: "洗衣房", href: "laundry/#r=out", done: false, opt: true });
+  RR("home", "回家");
+  const food = rule("food"); if (food) rows.push({ key: "food", icon: ruleIcon(food), name: "吃飯拍一張", sub: sf ? "熱熱的，吃夠就好" : "記下吃了什麼，也要吃飽", right: V.food.value, tm: "今天", to: "花園", href: "garden/", done: kept(food, TODAY) === true });
+  const fit = rule("fruit"); if (fit) rows.push({ key: "fruit", icon: ruleIcon(fit), name: "運動", sub: restOn(TODAY) ? "今天休息，這樣也很好" : TIP[S], right: V.fruit.value, tm: "有空時", to: "果園", href: "fruit/", done: kept(fit, TODAY) === true, rest: kept(fit, TODAY) === "rest" });
+  const mk = rule("market"); if (mk) rows.push({ key: "market", icon: ruleIcon(mk), name: "記帳", sub: V.market.sub || "今天花了什麼", right: V.market.value, tm: "今天", to: "市集", href: "market/", done: kept(mk, TODAY) === true });
+  RR("bed", "睡前");
+  for (const r of rs.filter(x => x.how === "manual" && x.focus)) rows.push({ key: "m:" + r.id, icon: ruleIcon(r), name: r.name, sub: r.text, tm: "今天", manual: r.id, done: kept(r, TODAY) === true });
+  return rows;
+}
 function drawList() {
-  const fr = focusRules(), sf = soft();
-  const html = fr.map(r => {
-    const k = kept(r, TODAY), v = V[r.how] || {};
-    let sub = v.sub || "";
-    if (r.how === "fruit") sub = restOn(TODAY) ? "今天休息，這樣也很好" : TIP[S];
-    if (r.how === "food" && sf) sub = "熱熱的，吃夠就好";
-    const subHtml = esc(r.text) + (sub ? `<br>${esc(sub)}` : "");
-    const right = k === true ? tick("currentColor") : k === "rest" && !v.value ? `<em>休息</em>` : r.how === "manual" ? `<span class="box" aria-hidden="true"></span>` : `<em>${v.value ?? "–"}</em>`;
-    const icon = `<div class="ico">${ruleIcon(r)}</div>`;
-    if (r.how === "manual") return `<div class="q chk" role="checkbox" aria-checked="${k === true}" tabindex="0" data-id="${esc(r.id)}">${icon}<div><b>${esc(r.name)}</b><span>${subHtml}</span></div>${right}</div>`;
-    return `<a class="q${r.how === "fishing" && V.fishing.miss && k !== true ? " miss" : ""}" href="${HREF[r.how]}">${icon}<div><b>${esc(r.name)}</b><span>${subHtml}</span></div>${right}</a>`;
+  const rows = dayRows(), hot = L ? L.ritNow(lget) : null;
+  let nowKey = hot ? "r:" + hot.id : (rows.find(r => !r.done && !r.miss && !r.going && !r.opt && !r.quiet) || {}).key;
+  const html = rows.map(r => {
+    const ic = r.icon ? `<div class="ico">${r.icon}</div>` : `<div class="ico emo">${r.ic}</div>`;
+    const bar = r.bar !== undefined ? `<i class="fbar">${Array.from({ length: 10 }, (_, i) => `<s class="${i < r.bar ? "k" : ""}"></s>`).join("")}</i>` : "";
+    const right = r.done && !r.quiet ? tick("currentColor") : r.manual ? `<span class="box" aria-hidden="true"></span>` : `<em>${r.tm ? esc(r.tm) : ""}${r.to ? `<small class="to">${esc(r.to)}</small>` : ""}</em>`;
+    const cls = `q${r.done ? " dn" : ""}${r.miss && !r.done ? " miss" : ""}${r.key === nowKey && !r.done ? " now" : ""}${r.going ? " going" : ""}`;
+    const inner = `${ic}<div><b>${esc(r.name)}</b><span>${esc(r.sub)}${r.right && r.right !== "–" && !r.done ? ` <small class="rv">${String(r.right).replace(/<br>/g, "・").replace(/<[^>]+>/g, "")}</small>` : ""}</span>${bar}${r.nofastBtn ? `<button class="nf" data-nofast="1">今天不斷食</button>` : ""}</div>${right}`;
+    if (r.manual) return `<div class="${cls} chk" role="checkbox" aria-checked="${r.done}" tabindex="0" data-id="${esc(r.manual)}">${inner}</div>`;
+    if (r.nofast) return `<div class="${cls}" data-nofast="0" role="button" tabindex="0">${inner}</div>`;
+    return `<a class="${cls}" href="${r.href}">${inner}</a>`;
   });
-  $("list").innerHTML = html.join("") || `<div class="q"><div></div><div><b>還沒有這一季的重點</b><span>到守則頁點 ★ 幾條</span></div></div>`;
-  const first = [...$("list").children].find(el => !el.classList.contains("miss") && !el.querySelector(".tick")); if (first) first.classList.add("now");
-  const k = fr.filter(r => kept(r, TODAY) === true).length;
-  $("cnt").textContent = `${k}/${fr.length}`;
+  $("list").innerHTML = html.join("");
+  const real = rows.filter(r => !r.opt && !r.quiet);
+  $("cnt").textContent = `${real.filter(r => r.done).length}/${real.length}`;
   drawNow();
   const w = weatherOn(TODAY);
   const dow = now().getDay(), lastMon = mondayOf(ymd(new Date(+now() - 864e5 * (dow === 1 ? 1 : 0))));
@@ -277,6 +320,8 @@ function drawList() {
   drawPins();
 }
 $("list").addEventListener("click", e => {
+  const nf = e.target.closest("[data-nofast]");
+  if (nf) { e.preventDefault(); setK("nofast:" + TODAY, nf.dataset.nofast === "1" ? true : null); drawList(); return }
   const el = e.target.closest("[data-id]");
   if (el) { const c = getK("check:" + TODAY, {}) || {}; c[el.dataset.id] = !c[el.dataset.id]; if (!c[el.dataset.id]) delete c[el.dataset.id]; setK("check:" + TODAY, c); drawList(); if (c[el.dataset.id]) toast("做到了！標本冊多一頁") }
 });

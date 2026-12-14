@@ -3,17 +3,19 @@
 import { parse } from "../lib/season.js";
 import { noise, lv5 } from "../lib/village.js";
 import { getK as mGet, setK as mSet } from "../lib/care.js";
-import { COMBOS, comboOf, TODAY, since, doneToday, due, nextOn, loadItems, comboToday } from "./data.js";
+import { COMBOS, comboOf, TODAY, since, doneToday, due, nextOn, loadItems, comboToday, ritsToday, ritNow, ritDay } from "./data.js";
+import { initRit, openRit, outSetup, drawRitTab, editRit } from "./rit.js";
 const LS = window.__ls, $ = id => document.getElementById(id);
 const get = (k, d = null) => { try { const v = JSON.parse(LS.getItem(k)); return v ?? d } catch (e) { return d } };
 const put = (k, v) => v === null ? LS.removeItem(k) : LS.setItem(k, JSON.stringify(v));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const md = d => { const x = typeof d === "string" ? parse(d) : d; return `${x.getMonth() + 1}/${x.getDate()}` };
 const toast = t => { $("toast").textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").textContent = "", 3000) };
-const items = () => { const a = loadItems(get); if (a.changed) { delete a.changed; saveItems(a) } return a };
+const items = () => { const a = loadItems(get); if (a.changed) { const v3 = a.v3; delete a.changed; delete a.v3; saveItems(a); if (v3) put("v3", 1) } return a };
 const saveItems = a => { put("items", a.map(({ prev, ...x }) => prev === undefined ? x : { ...x, prev })); put("v2", 1) };
-const STEPS0 = ["👕 衣服歸位", "💄 化妝品歸位", "🛏 把棉被折好", "🎒 書包放好"];
-const steps = () => get("steps") || STEPS0;
+const STEPS0 = ["👕 衣服歸位", "💄 化妝品歸位", "🎒 書包放好"];
+// 12/15：棉被改到起床儀式，歸位不再折棉被
+const steps = () => { const s = get("steps"); return s ? s.filter(x => !/棉被/.test(x)) : STEPS0 };
 const everyTxt = n => n === 1 ? "每天" : n === 7 ? "每週" : n === 30 ? "每個月" : n === 60 ? "每 2 個月" : n === 180 ? "每半年" : `每 ${n} 天`;
 const fill = it => it.last === null ? 5 : Math.min(5, Math.round(since(it.last) / it.every * 2.5));
 const meter = it => { const k = fill(it); return `<span class="meter">${[0, 1, 2, 3, 4].map(i => `<s class="${i < k ? "k" + (k >= 4 ? " hi" : "") : ""}"></s>`).join("")}</span>` };
@@ -40,23 +42,22 @@ function suds(cv, seed) {
 }
 
 // ---- 分頁 ----
-let tab = location.hash === "#list" ? "list" : "today";
+let tab = location.hash === "#list" ? "list" : location.hash === "#rit" ? "rit" : "today";
 function drawNav() {
-  $("nav").innerHTML = `<button class="${tab === "today" ? "on" : ""}" data-tab="today"><i>🧺</i>今天</button><button data-go="1"><i>⏱</i>歸位</button><button class="${tab === "list" ? "on" : ""}" data-tab="list"><i>📋</i>清單</button><a href="../"><i>🏡</i>回莊園</a>`;
+  $("nav").innerHTML = `<button class="${tab === "today" ? "on" : ""}" data-tab="today"><i>🧺</i>今天</button><button class="${tab === "rit" ? "on" : ""}" data-tab="rit"><i>✨</i>儀式</button><button class="${tab === "list" ? "on" : ""}" data-tab="list"><i>📋</i>清單</button><a href="../"><i>🏡</i>回莊園</a>`;
 }
-$("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.go) return openTidy(); tab = b.dataset.tab; history.replaceState(null, "", tab === "list" ? "#list" : "#"); draw() };
+$("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.tab; history.replaceState(null, "", tab === "today" ? "#" : "#" + tab); draw() };
 
 function drawToday() {
-  const d = parse(TODAY()), all = items(), t = tidyToday();
-  const cards = COMBOS.filter(c => c[0] !== "none").map(c => ({ c, ...comboToday(all, c[0]) })).filter(x => x.its.length);
-  const late = all.filter(it => it.combo === "none" && (due(it) || doneToday(it)));
+  const d = parse(TODAY()), all = items(), rs = ritsToday(get), hot = ritNow(get);
+  const sun = comboToday(all, "sunday"), late = all.filter(it => it.combo === "none" && (due(it) || doneToday(it)));
+  const run = get("rit:run"), going = run && run.date === TODAY() && !run.fin ? run.id : null;
   $("main").innerHTML = `<a class="back" href="../">‹ 莊園</a><br><h1 class="ttl">洗衣房</h1><p class="dl">${d.getMonth() + 1} 月 ${d.getDate()} 日 星期${"日一二三四五六"[d.getDay()]}</p>
-    <button class="card hot${t ? " done" : ""}" id="tidyBtn"><span class="ic">🧺</span><span class="tx"><b>5 分鐘歸位</b><em>${t ? `今天收好了・${t.n} 件` : steps().map(s => s.replace(/^\S+\s/, "")).join("・")}</em>${pips(t ? 1 : 0, 1)}</span><span class="arr">›</span></button>
-    ${cards.map(({ c, its, done }) => `<button class="card${done === its.length ? " done" : ""}" data-combo="${c[0]}"><span class="ic">${c[1]}</span><span class="tx"><b>${c[2]}</b><em>${c[3]}</em>${pips(done, its.length)}</span><span class="arr">›</span></button>`).join("")}
-    ${late.map(it => `<button class="note" data-tick="${it.id}">${doneToday(it) ? "✓" : "⏰"} 到期了：${it.icon} ${esc(it.name)}（${everyTxt(it.every)}）${doneToday(it) ? "，做好了" : "，做完點這裡"}</button>`).join("")}
-    ${!cards.length && !late.length ? `<p class="gentle">今天沒有要照顧的套餐，休息吧</p>` : ""}`;
-  $("tidyBtn").onclick = () => t ? tidyMenu() : openTidy();
+    ${rs.map(r => `<button class="card${r.done ? " done" : ""}${hot && hot.id === r.id && !r.done ? " hot" : ""}" data-rit="${r.id}"><span class="ic">${r.ic}</span><span class="tx"><b>${r.name}</b><em>${r.done && r.id !== "out" ? `${hhmm(r.at)} 走完了` : going === r.id ? `走到第 ${run.at + 1} 站，點這裡繼續` : esc(r.sub)}</em>${pips(r.done ? r.n : r.k, r.n)}</span>${hot && hot.id === r.id && !r.done ? `<span class="tag">現在</span>` : `<span class="arr">›</span>`}</button>`).join("")}
+    ${sun.its.length ? `<button class="card${sun.done === sun.its.length ? " done" : ""}" data-combo="sunday"><span class="ic">🧹</span><span class="tx"><b>週日大掃除</b><em>${esc(sun.its.map(i => i.name).join("・"))}</em>${pips(sun.done, sun.its.length)}</span><span class="arr">›</span></button>` : ""}
+    ${late.map(it => `<button class="note" data-tick="${it.id}">${doneToday(it) ? "✓" : "⏰"} 到期了：${it.icon} ${esc(it.name)}（${everyTxt(it.every)}）${doneToday(it) ? "，做好了" : "，做完點這裡"}</button>`).join("")}`;
 }
+const hhmm = ms => { const x = new Date(ms); return String(x.getHours()).padStart(2, "0") + ":" + String(x.getMinutes()).padStart(2, "0") };
 // 收好了之後再點：可以再收一次，或按錯了取消今天的紀錄（莊園的「房間整潔」也一起取消）
 function tidyMenu() {
   $("sheet").innerHTML = `<div class="bar"><span>🧺 今天收好了</span><button id="ex">✕</button></div><div class="in" style="padding-bottom:12px">
@@ -83,12 +84,15 @@ function drawList() {
     ${COMBOS.map(([c, ic, n, after]) => `<div class="win"><div class="bar"><span>${ic} ${n}</span><button data-add="${c}" aria-label="新增">＋</button></div><div class="in">
       <p class="when">${c === "none" ? "不放套餐，到期才出現" : "接在：" + esc(after)}</p>
       ${all.filter(it => it.combo === c).map(it => `<button class="q" data-edit="${it.id}"><span class="ic">${it.icon}</span><span class="tx"><b>${esc(it.name)}</b><em>${everyTxt(it.every)}・${it.last ? "上次 " + md(it.last) : "還沒記過"}</em></span>${meter(it)}</button>`).join("") || `<p class="empty">還沒有，按 ＋ 新增</p>`}
-    </div></div>`).join("")}
-    <div class="win"><div class="bar"><span>⏱ 5 分鐘歸位的站</span><button data-steps="1" aria-label="修改">✎</button></div><div class="in"><p class="empty">${steps().map(esc).join(" → ")}</p></div></div>`;
+    </div></div>`).join("")}`;
 }
 $("main").addEventListener("click", e => {
   const t = e.target.closest("[data-tick]");
   if (t) { tick(t.dataset.tick); draw(); return }
+  const rb = e.target.closest("[data-rit]"); if (rb) return openRit(rb.dataset.rit);
+  const gb = e.target.closest("[data-go]"); if (gb) return openRit(gb.dataset.go);
+  const re = e.target.closest("[data-rs]"); if (re) return editRit(re.dataset.rs);
+  const pd = e.target.closest("[data-pdel]"); if (pd) { const ps = get("places") || []; ps.splice(+pd.dataset.pdel, 1); put("places", ps); return draw() }
   const cb = e.target.closest("[data-combo]"); if (cb) return openCombo(cb.dataset.combo);
   const ed = e.target.closest("[data-edit]"); if (ed) return edit(items().find(x => x.id === ed.dataset.edit));
   const ad = e.target.closest("[data-add]"); if (ad) return edit({ id: "", combo: ad.dataset.add, icon: "✨", name: "", every: 7, last: null });
@@ -188,9 +192,12 @@ function finish() {
   run = null; $("back").onclick = closeTidy;
 }
 
-function draw() { drawNav(); tab === "list" ? drawList() : drawToday() }
+function draw() { drawNav(); tab === "list" ? drawList() : tab === "rit" ? drawRitTab() : drawToday() }
+initRit({ get, put, items, saveItems, toast, draw, mGet, mSet, tidySteps: steps });
 suds($("bg"), 7);
 draw();
 if (get("run") || location.hash === "#go") openTidy();
+else if (location.hash.startsWith("#r=")) openRit(location.hash.slice(3));
 else if (location.hash.startsWith("#c=")) openCombo(location.hash.slice(3));
+else { const r = get("rit:run"); if (r && r.date === TODAY() && !r.fin) openRit(r.id) }
 addEventListener("visibilitychange", () => { if (!document.hidden) draw() });

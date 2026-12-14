@@ -1371,6 +1371,7 @@ function finalBlock(rec){
   const extra=rec.status==='miss'&&!rec.fish.length?lateBlock(rec):'';
   const wake=rec.status==='miss'&&!rec.wakeAt&&!rec.late?`<div class="tplrow" style="margin-top:10px"><div class="t">幾點起床的？<div class="dim">預設是現在，可以改成實際起床的時間</div></div><input type="time" id="wakeT" value="${hm(Date.now())}" aria-label="起床時間" style="width:110px;min-height:40px;background:var(--panel2);border:2px solid var(--line2);color:var(--text);font-size:15px"></div><button class="btn" id="wakeBtn" style="margin-top:8px">記錄起床時間</button>`:'';
   return `<h2 style="text-align:center;color:var(--accent);font-weight:700;font-size:15px">${head}</h2>${cardsHTML(rec)}${extra}${wake}
+  ${lWakeDone()?'':'<a class="btn primary" href="../laundry/#r=wake" style="margin-top:14px;display:block;text-align:center;text-decoration:none">🌅 去做起床儀式 ›</a>'}
   <button class="btn primary" id="dayShare" style="margin-top:14px">分享到 IG 限動（摯友）</button>
   ${rec.status!=='caught'?'<p class="dim" style="text-align:center">空水面也發：週日的週漁獲卡會留下這一格。唯一的規則是不要連續兩天。</p>':''}`;
 }
@@ -1832,7 +1833,21 @@ function ntTone(seq){if(S?.sound===false)return;try{ntAc=ntAc||new (window.Audio
   seq.forEach(([f,d,v=.07])=>{const o=ntAc.createOscillator(),g=ntAc.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ntAc.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
 const ntS={pick:()=>ntTone([[440,.04,.04]]),snap:()=>ntTone([[660,.06],[990,.09]]),nope:()=>ntTone([[170,.12,.05]]),open:()=>ntTone([[330,.08],[392,.08],[494,.12]]),lock:()=>ntTone([[523,.1],[659,.1],[784,.1],[1047,.3]]),up:()=>ntTone([[523,.12],[659,.12],[784,.12],[1047,.12],[1319,.4]])};
 function ntState(){const d=sleepDay(Date.now()),r=getDay(d);return {d,r,s:new Set(r?.night?.s||[]),done:r?.night?.doneAt||null,gold:!!r?.night?.gold}}
+// 12/15 洗衣房儀式連動：起床儀式按鈕；睡前／回家儀式做完的站，釣具自動收進箱子
+const lDay=()=>{const x=new Date(Date.now()-6*3600000);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const lGet=k=>{try{return JSON.parse(localStorage.getItem('laundry:'+k))}catch(e){return null}};
+function lWakeDone(){return !!(lGet('rit:'+lDay())||{}).wake?.at}
+const NT_FROM_L={tidy:'spool','it:i2':'rod','it:i1':'lure',massage:'reel','it:i0':'float',vit:'sinker',tmr:'hook',phone:'lamp'};
+function ntSync(){
+  const day=lGet('rit:'+lDay())||{},keys=new Set([...(day.home?.done||[]),...(day.bed?.done||[])]);
+  if(lGet('tidy:'+lDay()))keys.add('tidy');
+  const want=Object.entries(NT_FROM_L).filter(([k])=>keys.has(k)).map(([,t])=>t);if(!want.length)return;
+  const {d}=ntState();let r=getDay(d);if(!r)r=Object.assign(newDay(d),{date:d});r.night=r.night||{s:[]};if(r.night.doneAt)return;
+  let add=0;want.forEach(t=>{if(!r.night.s.includes(t)){r.night.s.push(t);add++}});if(!add)return;putDay(d,r);
+  if(r.night.s.length>=NT_TOOLS.length)setTimeout(ntClose,600);
+}
 function renderNight(anim){
+  if(!anim)try{ntSync()}catch(e){console.error(e)}
   const v=$('#viewNight'),{d,s,done,gold}=ntState(),nights=ntNights(),n=nights.length,cur=ntTierOf(n),nx=NT_TIERS[cur+1];
   const open=ntOpen&&!done, closed=!!done;
   const last=[...Array(7)].map((_,i)=>{const day=ymd(addDays(parseYmd(d),i-6));return nights.find(x=>x.d===day)?{day,...nights.find(x=>x.d===day)}:{day}});
@@ -1938,7 +1953,7 @@ try{if(S&&!S.wake1030V){S.mode='daily';S.days={};for(let w=0;w<7;w++)S.days[w]='
 // 11/02：家裡的釣點改成溪流＋海邊都釣得到（真魚圖鑑上線時）
 try{if(S&&S.spots?.home&&!S.homeAllV){if((S.spots.home.water||'stream')==='stream')S.spots.home.water='all';S.homeAllV=1;save()}}catch(e){}
 if(!S){S={mode:'daily',targets:{},bait:['shower','coffee'],spot:'home',spots:{home:{name:'家',water:'all',tpl:{}}},sound:true,created:ymd(new Date())};S.targets[weekKey(new Date())]='08:30';save();showTab('Today');onboarding()}
-else showTab('Today');
+else showTab(location.hash==='#night'?'Night':'Today');
 syncMusBtn();setSession();
 checkUpdate();
 try{navigator.storage?.persist?.()}catch(e){}
