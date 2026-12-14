@@ -1,5 +1,7 @@
 // 洗衣房：四套儀式（起床／出門／回家／睡前）的路線圖、出門倒推、儀式設定
-import { RITS, ritOf, STEPS0, stepsOf, stationsOf, ritDay, TODAY, hhmm, bufferOf, due, markSlept } from "./data.js";
+import { RITS, ritOf, STEPS0, stepsOf, stationsOf, ritDay, TODAY, hhmm, bufferOf, due, markSlept, unSleep } from "./data.js";
+import { parse, ymd } from "../lib/season.js";
+const TMR = () => { const d = parse(TODAY()); d.setDate(d.getDate() + 1); return ymd(d) };
 let X = null; // app.js 傳進來的工具：get put items saveItems toast draw mGet mSet tidySteps
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -115,7 +117,7 @@ function drawRun() {
   const goalLab = isOut ? [clock(run.leave + behind * MIN), behind ? `晚 ${behind} 分` : "出門！"] : [run.id === "bed" ? "終點" : "終點", R0.goal];
   let sheet;
   if (at >= n) {
-    const tail = run.id === "bed" ? `<a class="btn" href="../fishing/#night">🎣 去晨釣看書、睡覺</a>`
+    const tail = run.id === "bed" ? `<a class="btn" href="../fishing/#night">🎣 去晨釣看書、睡覺</a><button class="btn p" id="rTmr">🚪 ${X.get("out:" + TMR()) ? "改明天的出門" : "明天要出門？排一下"}</button><button class="lnk" id="rNoSleep" style="background:none;border:0;text-decoration:underline;color:inherit;font:inherit;font-size:13px">還沒要睡，先不換到明天</button>`
       : run.id === "wake" ? `<a class="btn" href="../#today">看今天要做什麼 ›</a>`
       : run.id === "out" ? `<div class="now" style="font-size:16px">路上小心！回到家記得點「回家」</div><button class="btn" id="rDone">好</button>`
       : `<button class="btn" id="rDone">回洗衣房</button>`;
@@ -130,6 +132,7 @@ function drawRun() {
     } else {
       cd = `<div class="cd"><b>${at + 1}</b><small>/ ${n} 站</small></div>`;
       info = st.sub ? `<small>${esc(st.sub)}</small>` : "";
+      if (st.k === "tmr") info += `<button id="rTmr" style="display:block;margin-top:4px;background:none;border:0;padding:0;text-decoration:underline;color:inherit;font:inherit;font-size:13px">🚪 ${X.get("out:" + TMR()) ? "明天 " + X.get("out:" + TMR()).leave + " 出門・改一下" : "明天要出門？排一下"}</button>`;
     }
     if (st.k === "late") sheet = `<div class="dock col"><div class="mid"><b>${st.ic} ${esc(st.t)}</b></div><div class="lates">${[["準時", 0], ["晚 5 分", 5], ["晚 15 分", 15], ["晚 30 分以上", 30]].map(([t, v]) => `<button class="btn p" data-late="${v}">${t}</button>`).join("")}</div></div>`;
     else sheet = `<div class="dock">${cd}<div class="mid"><b>${st.ic} ${esc(st.t)}</b>${info}</div><div class="bb"><button class="btn" id="rNext">好了</button><button class="btn p" id="rSkip">跳過</button></div></div>`;
@@ -140,6 +143,8 @@ function drawRun() {
   const R = drawRoute(cv, n, at, run.id === "bed" ? "bed" : run.id === "wake" ? "sun" : "door", H, bot);
   placeLabels(full, cv, R, labels, goalLab);
   $("rX").onclick = close;
+  if ($("rTmr")) $("rTmr").onclick = () => outSetup(TMR());
+  if ($("rNoSleep")) $("rNoSleep").onclick = () => { unSleep(); X.toast("好，還算今天。真的要睡時，再點一次睡前儀式按「我要睡了」"); $("rNoSleep").remove() };
   if ($("rDone")) $("rDone").onclick = () => { X.put("rit:run", null); close() };
   const step = done => {
     const r = getRun(), st = r.list[r.at]; if (done) markDone(r, st);
@@ -154,17 +159,19 @@ function drawRun() {
 function doneMenu(id) {
   const R0 = ritOf(id);
   $("sheet").innerHTML = `<div class="bar"><span>${R0.ic} ${R0.name}：今天走完了</span><button id="ex">✕</button></div><div class="in" style="padding-bottom:12px">
-    <button class="big" id="again">再走一次</button><button class="big done" id="undo">剛剛按錯，取消今天的紀錄</button></div>`;
+    ${id === "bed" ? `<button class="big" id="sleepNow">🌙 我要睡了（換到明天）</button>` : ""}<button class="big" id="again">再走一次</button><button class="big done" id="undo">剛剛按錯，取消今天的紀錄</button></div>`;
   $("ov").hidden = false; $("ex").onclick = () => $("ov").hidden = true;
+  if ($("sleepNow")) $("sleepNow").onclick = () => { markSlept(); $("ov").hidden = true; X.toast("晚安，過了 12 點就是新的一天"); X.draw() };
   $("again").onclick = () => { const day = ritDay(X.get); day[id] = { done: [] }; X.put("rit:" + TODAY(), day); $("ov").hidden = true; id === "out" ? outSetup() : openRit(id) };
   $("undo").onclick = () => { const day = ritDay(X.get); delete day[id]; X.put("rit:" + TODAY(), day); $("ov").hidden = true; X.toast("取消了"); X.draw() };
 }
 
 // ---- 出門：約幾點、路上多久 → 倒推幾點出門、幾點開始準備 ----
-function outSetup() {
-  const plan0 = X.get("out:" + TODAY()) || {}, places = X.get("places") || [], buf = bufferOf(X.get);
+function outSetup(dk = TODAY()) {
+  const tmrw = dk !== TODAY(), inRun = !$("full").hidden;
+  const plan0 = X.get("out:" + dk) || {}, places = X.get("places") || [], buf = bufferOf(X.get);
   const items = X.items(), hairDue = (() => { const it = items.find(x => x.id === "i3"); return it ? due(it) : true })();
-  const d0 = new Date(Date.now() + 2 * 3600000); d0.setMinutes(Math.ceil(d0.getMinutes() / 15) * 15, 0, 0);
+  const d0 = tmrw ? new Date(new Date().setHours(10, 0, 0, 0)) : new Date(Date.now() + 2 * 3600000); if (!tmrw) d0.setMinutes(Math.ceil(d0.getMinutes() / 15) * 15, 0, 0);
   const st = { place: plan0.place || "", arrive: plan0.arrive || hhmm(d0.getTime()), travel: plan0.travel ?? "", hair: plan0.hair ?? hairDue, meal: plan0.meal ?? true };
   const steps = () => stationsOf(X.get, items, "out", { hair: st.hair, meal: st.meal });
   const calc = () => {
@@ -174,7 +181,7 @@ function outSetup() {
   };
   const draw = () => {
     const c = calc();
-    $("sheet").innerHTML = `<div class="bar"><span>🚪 出門前.exe</span><button id="ex">✕</button></div><div class="in" style="padding-bottom:12px">
+    $("sheet").innerHTML = `<div class="bar"><span>🚪 ${tmrw ? "明天出門.exe" : "出門前.exe"}</span><button id="ex">✕</button></div><div class="in" style="padding-bottom:12px">
       <label for="oP">去哪（可以不填）</label><input id="oP" value="${esc(st.place)}" placeholder="例如：物理治療">
       ${places.length ? `<div class="chips">${places.map((p, i) => `<button class="chip" data-pl="${i}">${esc(p.name)}・${p.min} 分</button>`).join("")}</div>` : ""}
       <div class="two"><div><label for="oA">約幾點到</label><input id="oA" type="time" value="${st.arrive}"></div>
@@ -185,10 +192,10 @@ function outSetup() {
         <p>路上 ${+st.travel} 分＋緩衝 ${buf.min} 分${buf.avg ? `<small>（最近平均晚 ${buf.avg} 分，多留一點）</small>` : ""}</p>
         <p class="res"><b>${clock(c.leave)}</b> 要出門</p>
         <p>準備 ${c.prep} 分：${steps().map(s => s.t).join("→")}</p>
-        <p class="res"><b>${clock(c.begin)}</b> 最晚開始${c.begin < Date.now() ? `<small class="late">已經過了 ${Math.round((Date.now() - c.begin) / MIN)} 分，現在就開始！</small>` : ""}</p>`}</div>
-      <div class="row"><button class="btn p" id="oSave"${st.travel === "" ? " disabled" : ""}>先存起來</button><button class="btn" id="oGo"${st.travel === "" ? " disabled" : ""}>開始 ›</button></div></div>`;
+        <p class="res"><b>${clock(c.begin)}</b> ${tmrw ? "明天" : ""}最晚開始${!tmrw && c.begin < Date.now() ? `<small class="late">已經過了 ${Math.round((Date.now() - c.begin) / MIN)} 分，現在就開始！</small>` : ""}</p>`}</div>
+      <div class="row"><button class="btn p" id="oSave"${st.travel === "" ? " disabled" : ""}>先存起來</button>${tmrw ? "" : `<button class="btn" id="oGo"${st.travel === "" ? " disabled" : ""}>開始 ›</button>`}</div></div>`;
     $("ov").hidden = false;
-    $("ex").onclick = () => { $("ov").hidden = true; X.draw() };
+    $("ex").onclick = () => { $("ov").hidden = true; if (!inRun) X.draw() };
     $("oP").oninput = e => { st.place = e.target.value; $("oM").href = "https://www.google.com/maps/dir/?api=1&travelmode=transit" + (st.place ? "&destination=" + encodeURIComponent(st.place) : "") };
     $("oP").onchange = draw;
     $("oA").onchange = e => { st.arrive = e.target.value || st.arrive; draw() };
@@ -197,12 +204,12 @@ function outSetup() {
     $("sheet").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { st[b.dataset.t] = !st[b.dataset.t]; draw() });
     const save = () => {
       const c = calc(), plan = { place: st.place.trim(), arrive: st.arrive, travel: +st.travel, buffer: buf.min, hair: st.hair, meal: st.meal, leave: clock(c.leave), begin: clock(c.begin) };
-      X.put("out:" + TODAY(), plan);
+      X.put("out:" + dk, plan);
       if (plan.place) { const ps = (X.get("places") || []).filter(p => p.name !== plan.place); ps.unshift({ name: plan.place, min: plan.travel }); X.put("places", ps.slice(0, 8)) }
       return plan;
     };
-    $("oSave").onclick = () => { if (st.travel === "") return; save(); $("ov").hidden = true; X.toast("存好了，莊園會在該開始的時候提醒你"); X.draw() };
-    $("oGo").onclick = () => { if (st.travel === "") return; const plan = save(); $("ov").hidden = true; start("out", plan); $("full").hidden = false; drawRun(); clearInterval(tmr); tmr = setInterval(() => getRun() && drawRun(), 15000) };
+    $("oSave").onclick = () => { if (st.travel === "") return; const pl = save(); $("ov").hidden = true; X.toast(tmrw ? `排好了：明天 ${pl.begin} 開始準備、${pl.leave} 出門` : "存好了，莊園會在該開始的時候提醒你"); if (inRun) drawRun(); else X.draw() };
+    if ($("oGo")) $("oGo").onclick = () => { if (st.travel === "") return; const plan = save(); $("ov").hidden = true; start("out", plan); $("full").hidden = false; drawRun(); clearInterval(tmr); tmr = setInterval(() => getRun() && drawRun(), 15000) };
   };
   draw();
 }

@@ -143,7 +143,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
 </div></div></div>
 <script type="module">
 import { tick } from "./lib/scene.js";
-import { seasonOn, ymd, now, parse } from "./lib/season.js";
+import { seasonOn, ymd, now, parse, sleptNow, unSleep } from "./lib/season.js";
 import { drawManor, BUILDINGS, VW, VH, THEME } from "./lib/village.js";
 import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 import { thisWeek } from "./lib/budget.js";
@@ -277,6 +277,7 @@ const clk = ms => { const d = new Date(ms); return String(d.getHours()).padStart
 function dayRows() {
   const rs = rules(), rule = how => rs.find(x => x.how === how), sf = soft(), rows = [];
   const rit = L ? L.ritsToday(lget) : [], RI = id => rit.find(x => x.id === id);
+  if (sleptNow()) rows.push({ key: "unsleep", ic: "🌙", name: "已經是新的一天了", sub: "走完睡前儀式就換日了・還沒要睡？點這裡回到昨天", tm: "", opt: true, unsleep: true });
   const RR = (id, tm, extra = {}) => { const r = RI(id); if (r) rows.push({ key: "r:" + id, ic: r.ic, name: r.name + "儀式", sub: r.sub, tm: r.done ? clk(r.at) : tm, to: "洗衣房", href: "laundry/#r=" + id, done: r.done, ...extra }) };
   const fr = rule("fishing"), fv = V.fishing, fd = get("fishing:day:" + TODAY);
   if (fr) rows.push({ key: "fishing", icon: ruleIcon(fr), name: "晨釣", sub: fv.sub || "", tm: fd && fd.hookAt ? clk(fd.hookAt) : (fd && fd.target) || "", to: "晨釣", href: "fishing/", done: kept(fr, TODAY) === true, miss: fv.miss });
@@ -310,6 +311,7 @@ function drawList() {
     const inner = `${ic}<div><b>${esc(r.name)}</b><span>${esc(r.sub)}${r.right && r.right !== "–" && !r.done ? ` <small class="rv">${String(r.right).replace(/<br>/g, "・").replace(/<[^>]+>/g, "")}</small>` : ""}</span>${bar}${r.nofastBtn ? `<button class="nf" data-nofast="1">今天不斷食</button>` : ""}</div>${right}`;
     if (r.manual) return `<div class="${cls} chk" role="checkbox" aria-checked="${r.done}" tabindex="0" data-id="${esc(r.manual)}">${inner}</div>`;
     if (r.nofast) return `<div class="${cls}" data-nofast="0" role="button" tabindex="0">${inner}</div>`;
+    if (r.unsleep) return `<div class="${cls}" data-unsleep role="button" tabindex="0">${inner}</div>`;
     return `<a class="${cls}" href="${r.href}">${inner}</a>`;
   });
   $("list").innerHTML = html.join("");
@@ -324,10 +326,11 @@ function drawList() {
   drawPins();
 }
 $("list").addEventListener("click", e => {
+  if (e.target.closest("[data-unsleep]")) { unSleep(); location.reload(); return }
   const nf = e.target.closest("[data-nofast]");
   if (nf) { e.preventDefault(); setK("nofast:" + TODAY, nf.dataset.nofast === "1" ? true : null); drawList(); return }
   const el = e.target.closest("[data-id]");
-  if (el) { const c = getK("check:" + TODAY, {}) || {}; c[el.dataset.id] = !c[el.dataset.id]; if (!c[el.dataset.id]) delete c[el.dataset.id]; setK("check:" + TODAY, c); drawList(); if (c[el.dataset.id]) toast("做到了！標本冊多一頁") }
+  if (el) { const c = getK("check:" + TODAY, {}) || {}; c[el.dataset.id] = !c[el.dataset.id]; if (!c[el.dataset.id]) delete c[el.dataset.id]; setK("check:" + TODAY, c); drawList(); if (c[el.dataset.id]) toast("做到了！") }
 });
 $("list").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-id]")) { e.preventDefault(); e.target.click() } });
 
