@@ -95,7 +95,11 @@ function markDone(run, st) {
 function finish(run) {
   const day = ritDay(X.get), d = day[run.id] = day[run.id] || { done: [] };
   d.at = Date.now(); X.put("rit:" + TODAY(), day); X.put("rit:run", null);
-  if (run.id === "bed") markSlept(); // 睡前儀式走完＝這一天結束，過了午夜就是新的一天
+  if (run.id === "bed") {
+    // 12 點前走完睡前儀式 → 守則「12 點前睡」自動勾；過了 12 點就不勾，也不算失敗
+    if (new Date().getHours() >= 18) { const c = X.mGet("check:" + TODAY(), {}) || {}; if (!c.sleep) { c.sleep = true; X.mSet("check:" + TODAY(), c) } }
+    markSlept();
+  } // 睡前儀式走完＝這一天結束，過了午夜就是新的一天
 }
 function drawRun() {
   const run = getRun(); if (!run) return close();

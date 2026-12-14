@@ -143,7 +143,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
 </div></div></div>
 <script type="module">
 import { tick } from "./lib/scene.js";
-import { seasonOn, ymd, now } from "./lib/season.js";
+import { seasonOn, ymd, now, parse } from "./lib/season.js";
 import { drawManor, BUILDINGS, VW, VH, THEME } from "./lib/village.js";
 import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 import { thisWeek } from "./lib/budget.js";
@@ -291,6 +291,9 @@ function dayRows() {
   const food = rule("food"); if (food) rows.push({ key: "food", icon: ruleIcon(food), name: "吃飯拍一張", sub: sf ? "熱熱的，吃夠就好" : "記下吃了什麼，也要吃飽", right: V.food.value, tm: "今天", to: "花園", href: "garden/", done: kept(food, TODAY) === true });
   const fit = rule("fruit"); if (fit) rows.push({ key: "fruit", icon: ruleIcon(fit), name: "運動", sub: restOn(TODAY) ? "今天休息，這樣也很好" : TIP[S], right: V.fruit.value, tm: "有空時", to: "果園", href: "fruit/", done: kept(fit, TODAY) === true, rest: kept(fit, TODAY) === "rest" });
   const mk = rule("market"); if (mk) rows.push({ key: "market", icon: ruleIcon(mk), name: "記帳", sub: V.market.sub || "今天花了什麼", right: V.market.value, tm: "今天", to: "市集", href: "market/", done: kept(mk, TODAY) === true });
+  // 廚房：平常不佔位置，只有快過期／該先吃的東西時才出現
+  { const dt = d => Math.round((parse(d) - parse(TODAY)) / 864e5), st = (get("kitchen:stock") || []).filter(s => s.where !== "調味" && s.exp && /^\d{4}-\d{2}-\d{2}$/.test(s.exp) && dt(s.exp) >= 0 && dt(s.exp) <= (s.where === "現成" ? 1 : 2));
+    if (st.length) rows.push({ key: "kitchen", ic: "🍳", name: `${st.length} 樣要先吃`, sub: st.slice(0, 3).map(s => s.n).join("・") + (st.length > 3 ? "…" : ""), tm: "這幾天", to: "廚房", href: "kitchen/", done: false, opt: true }); }
   RR("bed", "睡前");
   for (const r of rs.filter(x => x.how === "manual" && x.focus)) rows.push({ key: "m:" + r.id, icon: ruleIcon(r), name: r.name, sub: r.text, tm: "今天", manual: r.id, done: kept(r, TODAY) === true });
   return rows;
