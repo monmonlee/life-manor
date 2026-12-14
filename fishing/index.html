@@ -1834,13 +1834,14 @@ function ntTone(seq){if(S?.sound===false)return;try{ntAc=ntAc||new (window.Audio
 const ntS={pick:()=>ntTone([[440,.04,.04]]),snap:()=>ntTone([[660,.06],[990,.09]]),nope:()=>ntTone([[170,.12,.05]]),open:()=>ntTone([[330,.08],[392,.08],[494,.12]]),lock:()=>ntTone([[523,.1],[659,.1],[784,.1],[1047,.3]]),up:()=>ntTone([[523,.12],[659,.12],[784,.12],[1047,.12],[1319,.4]])};
 function ntState(){const d=sleepDay(Date.now()),r=getDay(d);return {d,r,s:new Set(r?.night?.s||[]),done:r?.night?.doneAt||null,gold:!!r?.night?.gold}}
 // 12/15 洗衣房儀式連動：起床儀式按鈕；睡前／回家儀式做完的站，釣具自動收進箱子
-const lDay=()=>{const x=new Date(Date.now()-6*3600000);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const lDay=()=>{const x=(()=>{const t=Date.now(),s=new Date(t-6*36e5),f=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return new Date(t).getHours()<6&&localStorage.getItem("manor:slept")===f(s)?new Date(t):s})();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const lGet=k=>{try{return JSON.parse(localStorage.getItem('laundry:'+k))}catch(e){return null}};
 function lWakeDone(){return !!(lGet('rit:'+lDay())||{}).wake?.at}
 const NT_FROM_L={tidy:'spool','it:i2':'rod','it:i1':'lure',massage:'reel','it:i0':'float',vit:'sinker',tmr:'hook',phone:'lamp'};
 function ntSync(){
-  const day=lGet('rit:'+lDay())||{},keys=new Set([...(day.home?.done||[]),...(day.bed?.done||[])]);
-  if(lGet('tidy:'+lDay()))keys.add('tidy');
+  const ev=ymd(new Date(Date.now()-6*36e5)); // 晚上那一天（睡前儀式走完後莊園可能已經換日，收釣具還是看昨晚的）
+  const day=lGet('rit:'+ev)||{},keys=new Set([...(day.home?.done||[]),...(day.bed?.done||[])]);
+  if(lGet('tidy:'+ev))keys.add('tidy');
   const want=Object.entries(NT_FROM_L).filter(([k])=>keys.has(k)).map(([,t])=>t);if(!want.length)return;
   const {d}=ntState();let r=getDay(d);if(!r)r=Object.assign(newDay(d),{date:d});r.night=r.night||{s:[]};if(r.night.doneAt)return;
   let add=0;want.forEach(t=>{if(!r.night.s.includes(t)){r.night.s.push(t);add++}});if(!add)return;putDay(d,r);
@@ -1909,7 +1910,7 @@ function ntStow(id){const {d}=ntState();let r=getDay(d);if(!r)r=Object.assign(ne
   r.night=r.night||{s:[]};if(r.night.doneAt||r.night.s.includes(id))return;r.night.s.push(id);putDay(d,r);ntSel=null;ntS.snap();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
   renderNight();document.querySelector(`.ntcell[data-id="${id}"]`)?.classList.add('snap');
   if(r.night.s.length>=NT_TOOLS.length)setTimeout(ntClose,550)}
-function ntClose(){const {d,r}=ntState();if(!r?.night||r.night.doneAt)return;const before=ntTierOf(ntNights().length),now=Date.now();
+function ntClose(){const {d,r}=ntState();if(!r?.night||r.night.doneAt)return;{const h=new Date().getHours();if(h>=18||h<6)localStorage.setItem('manor:slept',(x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'))(new Date(Date.now()-6*36e5)))}const before=ntTierOf(ntNights().length),now=Date.now();
   r.night.doneAt=now;r.night.gold=ntGold(now);r.sleepAt=now+NT_READ*MIN;putDay(d,r);ntOpen=false;
   renderNight('anim');setTimeout(ntS.lock,450);
   const t=ntTierOf(ntNights().length);if(t>before)setTimeout(()=>{ntS.up();toast(`升級！${NT_TIERS[t][0]}（收工滿 ${NT_TIERS[t][1]} 晚）`,4000)},1200)}

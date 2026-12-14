@@ -1,5 +1,6 @@
 // 洗衣房的資料規則（洗衣房、莊園首頁「現在」條、今天頁共用）
-import { ymd, now, parse } from "../lib/season.js";
+import { ymd, now, parse, markSlept } from "../lib/season.js";
+export { markSlept };
 
 // 套餐：到期才冒出來的照顧，插進儀式裡（週日大掃除和「到期才出現」自己一張卡）
 export const COMBOS = [

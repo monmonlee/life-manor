@@ -371,7 +371,7 @@ readLocal(); drawScene(); drawList(); view(); popCheck();
     if (session) {
       const c = await sb.from("kv").select("value").eq("app", "fruit").eq("key", "cycle").maybeSingle();
       if (!c.error && c.data) { try { localStorage.setItem("fruit:cycle", c.data.value) } catch (e) {} ph = seasonOn(); if (ph) { S = EN[ph.season][0]; try { localStorage.setItem("manor:seasonEN", S) } catch (e) {} } }
-      const fm = await sb.from("food_meal").select("kcal_low,kcal_high").eq("d", ymd(new Date(Date.now() - 6 * 3600000)));
+      const fm = await sb.from("food_meal").select("kcal_low,kcal_high").eq("d", ymd(now()));
       if (!fm.error && fm.data) { const lo = fm.data.reduce((a, r) => a + r.kcal_low, 0), hi = fm.data.reduce((a, r) => a + r.kcal_high, 0);
         V.food = fm.data.length ? { value: lo === hi ? `${fmt(lo)}<br><small>kcal</small>` : `${fmt(lo)}–${fmt(hi)}<br><small>kcal</small>` } : { value: "–", sub: "還沒記吃的" }; }
     }

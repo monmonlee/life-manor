@@ -1,5 +1,5 @@
 // 洗衣房：四套儀式（起床／出門／回家／睡前）的路線圖、出門倒推、儀式設定
-import { RITS, ritOf, STEPS0, stepsOf, stationsOf, ritDay, TODAY, hhmm, bufferOf, due } from "./data.js";
+import { RITS, ritOf, STEPS0, stepsOf, stationsOf, ritDay, TODAY, hhmm, bufferOf, due, markSlept } from "./data.js";
 let X = null; // app.js 傳進來的工具：get put items saveItems toast draw mGet mSet tidySteps
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -8,53 +8,55 @@ const toMs = hm => { const [h, m] = hm.split(":").map(Number), d = new Date(); d
 const clock = ms => hhmm(ms);
 export function initRit(x) { X = x }
 
-// ---- 路線圖：小路從下面家門口彎到上面的終點，每站一個方格 ----
-function routePts(n) {
-  const W = 85, H = 110, top = 12, bot = H - 8, ys = i => bot - 8 - (i + 1) * ((bot - top - 14) / (n + 1)), xs = i => i % 2 ? 37 : 53;
-  const pts = [[45, bot]]; for (let i = 0; i < n; i++) pts.push([xs(i), ys(i)]); pts.push([45, top + 2]);
+// ---- 路線圖（12/15 改爬山版）：整個螢幕是一座山，之字形山路往上爬，終點在山頂 ----
+function routePts(n, H, bot) {
+  const W = 85, top = Math.max(26, Math.round(H * .17)), gap = (bot - top) / (n + 1), amp = gap < 15 ? 10 : 6, ys = i => bot - (i + 1) * gap, xs = i => i % 2 ? 43 + amp : 43 - amp;
+  const pts = [[43, bot + 10]]; for (let i = 0; i < n; i++) pts.push([xs(i), ys(i)]); pts.push([43, top - 4]);
   const samp = [], segIdx = [];
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], my = (a[1] + b[1]) / 2; segIdx.push(samp.length);
     for (let t = 0; t <= 1.0001; t += 0.02) { const u = 1 - t; samp.push([u * u * u * a[0] + 3 * u * u * t * a[0] + 3 * u * t * t * b[0] + t * t * t * b[0], u * u * u * a[1] + 3 * u * u * t * my + 3 * u * t * t * my + t * t * t * b[1]]) }
   }
   segIdx.push(samp.length);
-  return { W, H, pts, samp, segIdx };
+  return { W, H, pts, samp, segIdx, top, tight: gap < 15 };
 }
-function drawRoute(cv, n, at, goal) {
-  const R = routePts(n), { W, H, pts, samp, segIdx } = R; cv.width = W; cv.height = H;
+function drawRoute(cv, n, at, goal, H, bot) {
+  const R = routePts(n, H, bot), { W, pts, samp, segIdx, top, tight } = R, rw = tight ? 2 : 3, bs = tight ? 3 : 4; cv.width = W; cv.height = H;
   const g = cv.getContext("2d"), p = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h) };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) p((x + y) % 2 && (x * 7 + y * 3) % 5 ? "#95b7ca" : "#89adc2", x, y);
-  for (let i = 0; i < 26; i++) { const x = (i * 29 + 7) % W, y = (i * 47 + 5) % H; p("#fdf7ee", x, y, 2, 1); p("#fdf7ee", x + 1, y - 1) }
-  for (let i = 0; i < 14; i++) { const x = (i * 41 + 11) % W, y = (i * 23 + 17) % H; p("#6d93a8", x, y, 1, 2); p("#6d93a8", x + 2, y, 1, 2) }
-  samp.forEach(([x, y]) => p("#3d6a85", x - 3, y - 3, 7, 7));
-  samp.forEach(([x, y]) => p("#fdf7ee", x - 2, y - 2, 5, 5));
+  const peak = top - 12, sky = peak + 16;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) p(y < sky ? ((x + y) % 2 ? "#b7cfdc" : "#aac5d4") : "#95b7ca", x, y);
+  for (let i = 0; i < 16; i++) p("#fdf7ee", (i * 31 + 5) % W, 4 + (i * 37 + 11) % Math.max(8, sky - 10), 2, 1);
+  const slope = 46 / Math.max(40, H - peak);
+  for (let y = peak; y < H; y++) { const half = (y - peak) * slope + 2; for (let x = 0; x < W; x++) if (Math.abs(x - 43) < half) p((x + y) % 2 && (x * 5 + y) % 3 ? "#6d93a8" : "#5f879d", x, y) }
+  for (let y = peak; y < peak + 12; y++) { const half = (y - peak) * slope + 2; for (let x = Math.floor(43 - half); x < 43 + half; x++) if ((x + y) % 2) p("#fdf7ee", x, y) }
+  samp.forEach(([x, y]) => p("#3d6a85", x - rw, y - rw, 2 * rw + 1, 2 * rw + 1));
+  samp.forEach(([x, y]) => p("#fdf7ee", x - rw + 1, y - rw + 1, 2 * rw - 1, 2 * rw - 1));
   samp.slice(0, segIdx[Math.min(at, n)]).forEach(([x, y], i) => { if (i % 3 < 2) p("#4c7f9a", x - 1, y - 1, 3, 3) });
-  const bot = pts[0][1]; p("#3d6a85", 39, bot - 3, 13, 4); p("#efcd9f", 40, bot - 2, 11, 2);
   const [gx, gy] = pts[pts.length - 1];
   if (goal === "bed") { p("#3d6a85", gx - 12, gy - 7, 25, 12); p("#fdf7ee", gx - 11, gy - 6, 23, 10); p("#e6bf6e", gx - 11, gy - 6, 7, 5); p("#95b7ca", gx - 3, gy - 3, 14, 7); p("#3d6a85", gx - 12, gy + 5, 2, 3); p("#3d6a85", gx + 11, gy + 5, 2, 3) }
   else if (goal === "sun") { p("#e6bf6e", gx - 6, gy - 6, 13, 13); p("#fdf7ee", gx - 4, gy - 4, 9, 9); p("#e6bf6e", gx - 3, gy - 3, 7, 7); [[0, -10], [0, 8], [-10, 0], [8, 0]].forEach(([a, b]) => p("#e6bf6e", gx + a, gy + b, 3, 3)) }
   else { p("#3d6a85", gx - 9, gy - 11, 19, 16); p("#fdf7ee", gx - 8, gy - 10, 17, 14); p("#3d6a85", gx - 5, gy - 7, 11, 12); p("#c97a4a", gx - 4, gy - 6, 9, 11); p("#e6bf6e", gx + 2, gy - 1, 2, 2); p("#3d6a85", gx - 11, gy - 12, 23, 2) }
   for (let i = 0; i < n; i++) {
     const [x, y] = pts[i + 1], done = i < at, on = i === at;
-    p("#3d6a85", x - 4, y - 4, 9, 9); p(done ? "#3d6a85" : on ? "#e6bf6e" : "#fdf7ee", x - 3, y - 3, 7, 7);
+    p("#3d6a85", x - bs, y - bs, 2 * bs + 1, 2 * bs + 1); p(done ? "#3d6a85" : on ? "#e6bf6e" : "#fdf7ee", x - bs + 1, y - bs + 1, 2 * bs - 1, 2 * bs - 1);
     if (done) [[-2, 0], [-1, 1], [0, 0], [1, -1], [2, -2]].forEach(([a, b]) => p("#fdf7ee", x + a, y + b));
     if (on) { p("#3d6a85", x + 3, y - 14, 1, 11); p("#d8433a", x + 4, y - 14, 6, 4); p("#2c4a5c", x - 8, y - 11, 6, 8); p("#f2c6a0", x - 7, y - 14, 4, 4); p("#3a2414", x - 7, y - 15, 4, 2); p("#e6bf6e", x - 7, y - 7, 4, 2) }
   }
-  if (at >= n) { const [x, y] = pts[pts.length - 1]; p("#2c4a5c", x + 10, y - 2, 6, 8); p("#f2c6a0", x + 11, y - 5, 4, 4); p("#3a2414", x + 11, y - 6, 4, 2) }
+  if (at >= n) { p("#2c4a5c", gx + 10, gy - 2, 6, 8); p("#f2c6a0", gx + 11, gy - 5, 4, 4); p("#3a2414", gx + 11, gy - 6, 4, 2) }
   return R;
 }
 function placeLabels(full, cv, R, labels, goalLab) {
   full.querySelectorAll(".lab").forEach(e => e.remove());
   const r = cv.getBoundingClientRect(), sx = r.width / R.W, sy = r.height / R.H;
   labels.forEach((l, i) => {
-    const [x, y] = R.pts[i + 1], left = i % 2 === 1, d = document.createElement("span");
+    const [x, y] = R.pts[i + 1], left = i % 2 === 0, d = document.createElement("span");
     d.className = "lab" + (left ? " l" : "") + (l.cls ? " " + l.cls : "");
     d.innerHTML = `<span class="t">${esc(l.t)}</span><span class="n">${esc(l.n)}</span>`;
     d.style.top = (r.top + y * sy) + "px"; d.style.left = (r.left + (left ? x - 6 : x + 6) * sx) + "px"; full.appendChild(d);
   });
   const [gx, gy] = R.pts[R.pts.length - 1], g = document.createElement("span");
   g.className = "lab goal"; g.innerHTML = `<span class="t">${esc(goalLab[0])}</span><span class="n">${esc(goalLab[1])}</span>`;
-  g.style.top = (r.top + gy * sy) + "px"; g.style.left = (r.left + (gx + 14) * sx) + "px"; full.appendChild(g);
+  g.style.top = (r.top + (gy - 4) * sy) + "px"; g.style.left = (r.left + (gx + 13) * sx) + "px"; full.appendChild(g);
 }
 
 // ---- 跑儀式 ----
@@ -93,6 +95,7 @@ function markDone(run, st) {
 function finish(run) {
   const day = ritDay(X.get), d = day[run.id] = day[run.id] || { done: [] };
   d.at = Date.now(); X.put("rit:" + TODAY(), day); X.put("rit:run", null);
+  if (run.id === "bed") markSlept(); // 睡前儀式走完＝這一天結束，過了午夜就是新的一天
 }
 function drawRun() {
   const run = getRun(); if (!run) return close();
@@ -112,25 +115,25 @@ function drawRun() {
       : run.id === "wake" ? `<a class="btn" href="../#today">看今天要做什麼 ›</a>`
       : run.id === "out" ? `<div class="now" style="font-size:16px">路上小心！回到家記得點「回家」</div><button class="btn" id="rDone">好</button>`
       : `<button class="btn" id="rDone">回洗衣房</button>`;
-    sheet = `<div class="tk">${R0.ic} ${R0.name}</div><div class="timer" style="font-size:40px">✨ 走完了！</div>${tail}`;
+    sheet = `<div class="dock col"><div class="tk">${R0.ic} ${R0.name}</div><div class="timer" style="font-size:34px">✨ 走完了！</div>${tail}</div>`;
   } else {
     const st = run.list[at];
-    let top = "", body = "";
+    let cd, info;
     if (isOut) {
       const left = Math.round((run.leave - Date.now()) / MIN);
-      top = `<div class="tk">${R0.ic} 出門 ${at + 1} / ${n}・離 ${clock(run.leave)} 出門還有</div><div class="timer${behind ? " late" : ""}">${left >= 0 ? left + " 分" : "超過 " + -left + " 分"}</div>`;
-      body = `<div class="now">${st.ic} ${esc(st.t)}<small${behind ? ' class="late"' : ""}>${behind ? `落後 ${behind} 分・這站快一點` : `這站大約 ${st.min || 5} 分・照進度準時 ✓`}</small></div>`;
+      cd = `<div class="cd${behind ? " late" : ""}"><b>${left >= 0 ? left : -left}</b><small>${left >= 0 ? "分後出門" : "分・超過了"}</small></div>`;
+      info = `<small${behind ? ' class="late"' : ""}>${behind ? `落後 ${behind} 分・這站快一點` : `這站約 ${st.min || 5} 分・準時 ✓`}</small>`;
     } else {
-      top = `<div class="tk">${R0.ic} ${R0.name} ${at + 1} / ${n}</div>`;
-      body = `<div class="now" style="font-size:26px">${st.ic} ${esc(st.t)}${st.sub ? `<small>${esc(st.sub)}</small>` : ""}</div>`;
+      cd = `<div class="cd"><b>${at + 1}</b><small>/ ${n} 站</small></div>`;
+      info = st.sub ? `<small>${esc(st.sub)}</small>` : "";
     }
-    const btns = st.k === "late"
-      ? `<div class="lates">${[["準時", 0], ["晚 5 分", 5], ["晚 15 分", 15], ["晚 30 分以上", 30]].map(([t, v]) => `<button class="btn p" data-late="${v}">${t}</button>`).join("")}</div>`
-      : `<button class="btn" id="rNext">好了 ›</button><button class="btn p" id="rSkip">跳過</button>`;
-    sheet = top + body + btns;
+    if (st.k === "late") sheet = `<div class="dock col"><div class="mid"><b>${st.ic} ${esc(st.t)}</b></div><div class="lates">${[["準時", 0], ["晚 5 分", 5], ["晚 15 分", 15], ["晚 30 分以上", 30]].map(([t, v]) => `<button class="btn p" data-late="${v}">${t}</button>`).join("")}</div></div>`;
+    else sheet = `<div class="dock">${cd}<div class="mid"><b>${st.ic} ${esc(st.t)}</b>${info}</div><div class="bb"><button class="btn" id="rNext">好了</button><button class="btn p" id="rSkip">跳過</button></div></div>`;
   }
-  full.innerHTML = `<canvas id="rc"></canvas><button class="x" id="rX">✕ 先停在這裡</button><div class="sheetF rs">${sheet}</div>`;
-  const cv = $("rc"), R = drawRoute(cv, n, at, run.id === "bed" ? "bed" : run.id === "wake" ? "sun" : "door");
+  full.innerHTML = `<canvas id="rc"></canvas><button class="x" id="rX">✕ 先停</button><span class="hud">${R0.ic} ${R0.name}${at < n ? ` ${at + 1} / ${n}` : ""}</span>${sheet}`;
+  const cv = $("rc"), sc = innerWidth / 85, H = Math.round(innerHeight / sc), dk = full.querySelector(".dock");
+  const bot = Math.round((innerHeight - (dk ? dk.offsetHeight + 24 : 0)) / sc) - 8;
+  const R = drawRoute(cv, n, at, run.id === "bed" ? "bed" : run.id === "wake" ? "sun" : "door", H, bot);
   placeLabels(full, cv, R, labels, goalLab);
   $("rX").onclick = close;
   if ($("rDone")) $("rDone").onclick = () => { X.put("rit:run", null); close() };

@@ -243,7 +243,7 @@ const running = new Map();
 const mealBlobs = new Map(); // 這餐的照片只留在記憶體，關掉頁面就消失
 
 function dateKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-function todayKey() { return dateKey(new Date(Date.now() - 6 * 3600000)); } // 凌晨 6 點前都算前一天
+function todayKey() { return dateKey((()=>{const t=Date.now(),s=new Date(t-6*36e5),f=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return new Date(t).getHours()<6&&localStorage.getItem("manor:slept")===f(s)?new Date(t):s})()); } // 凌晨 6 點前都算前一天
 function timeNow() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
 function shift(key, n) { const [y, m, d] = key.split("-").map(Number); return dateKey(new Date(y, m - 1, d + n)); }
 function isFuture(key) { return key > todayKey(); } // 先記的日子：還沒到，不算進統計和花

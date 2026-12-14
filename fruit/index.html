@@ -25,7 +25,7 @@
 <meta name="theme-color" id="tcDark" content="#132019" media="(prefers-color-scheme: dark)">
 <script>
 // 一天從凌晨 6 點開始（莊園各 app、OB 首頁、吃飯簿都一樣）：6 點前還算前一天
-const now=()=>new Date(Date.now()-6*36e5);try{const t=JSON.parse(__ls.getItem('theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+const now=()=>(()=>{const t=Date.now(),s=new Date(t-6*36e5),f=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return new Date(t).getHours()<6&&localStorage.getItem("manor:slept")===f(s)?new Date(t):s})();try{const t=JSON.parse(__ls.getItem('theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600;700&display=swap">

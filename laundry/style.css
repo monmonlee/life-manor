@@ -69,7 +69,7 @@ input,select{font:inherit;font-size:16px;width:100%;padding:5px 8px;border:2px s
 .when{display:inline-block;font-size:12.5px;border:2px solid var(--ink);padding:0 6px;margin:4px 0 2px;background:#fff}
 /* 儀式（12/15）：路線圖、出門倒推 */
 .card .tag{font-size:12px;border:2px solid currentColor;padding:0 5px;white-space:nowrap}
-.full canvas#rc{height:62%}
+.full canvas#rc{height:100%}
 .sheetF.rs{top:60%;padding-top:12px}
 .lab{position:absolute;transform:translate(0,-50%);font-size:12px;line-height:1.15;white-space:nowrap;z-index:2;display:flex;align-items:center;gap:4px;pointer-events:none}
 .lab.l{transform:translate(-100%,-50%);flex-direction:row-reverse}
@@ -95,3 +95,13 @@ a.btn{text-decoration:none}
 .two input{height:42px;-webkit-appearance:none;appearance:none;margin:0;display:block}
 .two input[type=time]{text-align:left;line-height:30px}
 .two input[type=time]::-webkit-date-and-time-value{text-align:left}
+/* 12/15 爬山版：整頁是山，下面一張小卡 */
+.full .hud{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));background:var(--ink);color:var(--pp);padding:0 8px;font-size:14px;z-index:3}
+.dock{position:absolute;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--pp);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:10px 12px;z-index:3;display:flex;align-items:center;gap:12px;color:var(--txt,#2c4a5c)}
+.dock.col{flex-direction:column;align-items:stretch;text-align:center;gap:8px}
+.dock .cd{text-align:center;line-height:1;min-width:52px}.dock .cd b{font-weight:400;font-size:34px;display:block}.dock .cd small{font-size:11px}
+.dock .cd.late b{color:var(--red)}
+.dock .mid{flex:1;line-height:1.25;min-width:0}.dock .mid b{font-weight:400;font-size:21px;display:block}.dock .mid small{font-size:12px;display:block}
+.dock .mid small.late{color:var(--red)}
+.dock .bb{display:flex;flex-direction:column;gap:6px}.dock .bb .btn{margin:0;padding:6px 16px}
+.dock .btn{margin:0}

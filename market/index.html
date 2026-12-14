@@ -171,7 +171,7 @@ const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.se
 const md=d=>(d.getMonth()+1)+"/"+d.getDate();
 const WD="日一二三四五六";
 // 跟吃飯簿一樣：凌晨 6 點前都還算前一天
-const now=()=>new Date(Date.now()-6*3600000);
+const now=()=>(()=>{const t=Date.now(),s=new Date(t-6*36e5),f=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return new Date(t).getHours()<6&&localStorage.getItem("manor:slept")===f(s)?new Date(t):s})(); // 6 點換日；睡了就提早換（manor:slept）
 const openDays=new Set();
 const KEY="market:spend-cache";
 // 固定花費（物理治療、剪頭髮…）：品名前加 🔒，照記但不算進每週額度
