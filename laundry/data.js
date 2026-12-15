@@ -25,8 +25,8 @@ export const RITS = [
   { id: "wake", ic: "🌅", name: "起床", when: "晨釣上鉤後", goal: "開始今天" },
   { id: "out", ic: "🚪", name: "出門", when: "要出門的時候", goal: "出門！" },
   { id: "home", ic: "🏠", name: "回家", when: "一進家門", goal: "好好休息" },
-  { id: "bed", ic: "🪥", name: "睡前準備", when: "講電話前（或戴耳機邊講邊做）", goal: "去講電話" },
-  { id: "night", ic: "🌙", name: "晚安", when: "掛電話後", goal: "看書睡覺" }];
+  { id: "bed", ic: "🪥", name: "睡前準備", when: "掛電話後", goal: "說晚安" },
+  { id: "night", ic: "🌙", name: "晚安", when: "睡前準備走完", goal: "看書睡覺" }];
 export const ritOf = id => RITS.find(r => r.id === id);
 // 每站：[key, 圖示, 名稱, 分鐘, 選填]；分鐘只有出門用得到
 export const STEPS0 = {
@@ -112,7 +112,7 @@ export function ritsToday(get) {
 // 現在最該做哪一套（沒有就 null）
 export function ritNow(get) {
   const L = ritsToday(get), by = id => L.find(r => r.id === id), h = new Date().getHours(), night = h >= 20 || h < 6;
-  if (night) { if (!by("bed").done && h >= 20 && h < 23) return by("bed"); return by("night").done ? null : by("night") }
+  if (night) { if (!by("bed").done) return by("bed"); return by("night").done ? null : by("night") }
   if (!by("wake").done && h < 14) return by("wake");
   if (by("out").planned && !by("out").done) return by("out");
   if (by("out").done && !by("home").done) return by("home");

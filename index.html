@@ -122,7 +122,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
   <p id="toast" role="status"></p>
 </div>
 <div class="pop" id="pop" hidden><div class="win" role="alertdialog" aria-labelledby="popt"><div class="bar"><span>緊急插播.exe</span><button id="popx" aria-label="先關掉">✕</button></div><div class="in">
-  <div class="blink" aria-hidden="true">!</div><p id="popt">還沒說晚安</p><small>維他命・手機充電，就可以睡了</small><br><a class="go" href="laundry/#r=night">現在走 ›</a>
+  <div class="blink" aria-hidden="true">!</div><p id="popt">還沒說晚安</p><small id="pops">維他命・手機充電，就可以睡了</small><br><a class="go" id="popa" href="laundry/#r=night">現在走 ›</a>
 </div></div></div>
 <div class="ov" id="wxo" hidden><div class="card win" role="dialog" aria-labelledby="wxt"><div class="bar"><span id="wxt">身體天氣</span><i>▫✕</i></div><div class="in">
   <div class="sub">今天身體感覺如何？莊園的天空會跟著你。</div>
@@ -200,6 +200,9 @@ const tidyDone = () => !!((getK("check:" + TODAY, {}) || {}).tidy || get("laundr
 function popCheck() {
   // 22:00–23:30 在講電話，23:30 以後才跳；晚安儀式走完就不跳
   const d = new Date(), h = d.getHours(), slot = (h === 23 && d.getMinutes() >= 30) || h < 6 ? "pm" : null, nightDone = !!((get("laundry:rit:" + TODAY) || {}).night || {}).at;
+  const bedDone = !!((get("laundry:rit:" + TODAY) || {}).bed || {}).at;
+  $("pops").textContent = bedDone ? "維他命・手機充電，就可以睡了" : "睡前準備走完，接著說晚安";
+  $("popa").href = "laundry/#r=" + (bedDone ? "night" : "bed");
   $("pop").hidden = !(slot && !nightDone && getK("popx", "") !== TODAY + slot);
 }
 $("popx").onclick = () => { const h = new Date().getHours(); setK("popx", TODAY + (h >= 22 || h < 6 ? "pm" : "am")); $("pop").hidden = true };
@@ -272,7 +275,9 @@ function fastInfo() {
   let i = d ? FAST_P.findIndex(p => d >= p[0] && d <= p[1]) : 0; if (i < 0) i = 0;
   const target = Math.min(cfg.targets[i], cfg.max, FAST_P[i][2] || 99);
   const run = fs.find(f => !f.end), dayOf = ms => ymd(new Date(ms - 6 * 3600000)), done = fs.find(f => f.end && dayOf(f.end) === TODAY);
-  return { run, done, target, skip: !!getK("nofast:" + TODAY) };
+  // 12/16：今天已經完成一輪、晚上 6 點後又開始下一輪 → 那輪算明天的，今天這行維持「完成」
+  const nextRun = run && done && run.start > done.end && new Date(run.start).getHours() >= 18 ? run : null;
+  return { run: nextRun ? null : run, done, next: nextRun, target, skip: !!getK("nofast:" + TODAY) };
 }
 const hmm = h => `${Math.floor(h)}:${String(Math.round(h % 1 * 60) % 60).padStart(2, "0")}`;
 const clk = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") };
@@ -287,7 +292,7 @@ function dayRows() {
   const f = fastInfo();
   if (f.skip) rows.push({ key: "fast", ic: "⏳", name: "今天不斷食", sub: "這樣也很好", tm: "今天", to: "改", nofast: 1, done: true, quiet: true });
   else if (f.run) { const h = (Date.now() - f.run.start) / 3600000; rows.push({ key: "fast", ic: "⏳", name: `斷食 ${hmm(h)}`, sub: `今天目標 ${f.target} 時・約 ${clk(f.run.start + f.target * 3600000)} 可以吃`, bar: Math.min(10, Math.floor(h / f.target * 10)), tm: "進行中", to: "花園", href: "garden/#hunger", done: false, going: true }) }
-  else if (f.done) rows.push({ key: "fast", ic: "⏳", name: `斷食 ${hmm((f.done.end - f.done.start) / 3600000)}`, sub: "今天完成了", tm: clk(f.done.end), to: "花園", href: "garden/#hunger", done: true });
+  else if (f.done) rows.push({ key: "fast", ic: "⏳", name: `斷食 ${hmm((f.done.end - f.done.start) / 3600000)}`, sub: f.next ? `今天完成了・明天的 ${clk(f.next.start)} 開始了` : "今天完成了", tm: clk(f.done.end), to: "花園", href: "garden/#hunger", done: true });
   else rows.push({ key: "fast", ic: "⏳", name: "斷食", sub: `還沒開始・今天目標 ${f.target} 時`, tm: "今天", to: "花園", href: "garden/#hunger", done: false, nofastBtn: 1 });
   const out = RI("out"); if (out && (out.planned || out.done)) RR("out", (lget("out:" + TODAY) || {}).begin || ""); else if (out) rows.push({ key: "r:out", ic: out.ic, name: "出門儀式", sub: "要出門時點這裡，幫你倒推幾點開始", tm: "要出門時", to: "洗衣房", href: "laundry/#r=out", done: false, opt: true });
   RR("home", "回家");
@@ -297,8 +302,8 @@ function dayRows() {
   // 廚房：平常不佔位置，只有快過期／該先吃的東西時才出現
   { const dt = d => Math.round((parse(d) - parse(TODAY)) / 864e5), st = (get("kitchen:stock") || []).filter(s => s.where !== "調味" && s.exp && /^\d{4}-\d{2}-\d{2}$/.test(s.exp) && dt(s.exp) >= 0 && dt(s.exp) <= (s.where === "現成" ? 1 : 2));
     if (st.length) rows.push({ key: "kitchen", ic: "🍳", name: `${st.length} 樣要先吃`, sub: st.slice(0, 3).map(s => s.n).join("・") + (st.length > 3 ? "…" : ""), tm: "這幾天", to: "廚房", href: "kitchen/", done: false, opt: true }); }
-  RR("bed", "電話前");
-  RR("night", "掛電話後");
+  RR("bed", "掛電話後");
+  RR("night", "準備完");
   for (const r of rs.filter(x => x.how === "manual" && x.focus)) rows.push({ key: "m:" + r.id, icon: ruleIcon(r), name: r.name, sub: r.text, tm: "今天", manual: r.id, done: kept(r, TODAY) === true });
   return rows;
 }

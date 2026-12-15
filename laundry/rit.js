@@ -139,12 +139,12 @@ function drawRun() {
     if (at < n) behind = Math.max(0, Math.round((Date.now() - times[at]) / MIN));
   }
   const labels = run.list.map((s, i) => ({ t: isOut ? clock(times[i] + (i >= at ? behind * MIN : 0)) : String(i + 1), n: `${s.ic} ${s.t}`, cls: i < at ? "k" : i === at ? "on" : "" }));
-  const lateBed = run.id === "bed" && (new Date().getHours() >= 23 || new Date().getHours() < 6);
+  const lateBed = run.id === "bed"; // 12/16：睡前準備改在講完電話後做，走完直接接晚安
   const goalLab = isOut ? [clock(run.leave + behind * MIN), behind ? `晚 ${behind} 分` : "出門！"] : ["終點", lateBed ? "說晚安" : R0.goal];
   let sheet;
   if (at >= n) {
     const tail = run.id === "night" ? `<a class="btn" href="../fishing/#night">🎣 去晨釣看書、睡覺</a><button class="lnk" id="rNoSleep" style="background:none;border:0;text-decoration:underline;color:inherit;font:inherit;font-size:13px">還沒要睡，先不換到明天</button>`
-      : run.id === "home" && !(ritDay(X.get).bed || {}).at && new Date().getHours() >= 17 ? `<button class="btn" id="rBed">🪥 接著做睡前準備 ›</button><button class="btn p" id="rDone">先休息一下</button>`
+      : run.id === "home" && !(ritDay(X.get).bed || {}).at && (new Date().getHours() >= 23 || new Date().getHours() < 6) ? `<button class="btn" id="rBed">🪥 接著做睡前準備 ›</button><button class="btn p" id="rDone">先休息一下</button>`
       : run.id === "bed" && lateBed ? `<div class="now" style="font-size:16px">準備好了 ✨<br><small>接著說晚安，只剩兩站</small></div><button class="btn p" id="rNight">🌙 接著說晚安 ›</button><button class="btn" id="rTmr">🚪 ${X.get("out:" + TMR()) ? "改明天的出門" : "明天要出門？排一下"}</button>`
       : run.id === "bed" ? `<div class="now" style="font-size:16px">準備好了，去講電話吧 📞<br><small>掛電話後點「🌙 晚安」，只剩兩站</small></div><button class="btn" id="rDone">好</button><button class="btn p" id="rTmr">🚪 ${X.get("out:" + TMR()) ? "改明天的出門" : "明天要出門？排一下"}</button>`
       : run.id === "wake" ? `<a class="btn" href="../#today">看今天要做什麼 ›</a>`
