@@ -97,8 +97,8 @@ function markDone(run, st) {
 function finish(run) {
   const day = ritDay(X.get), d = day[run.id] = day[run.id] || { done: [] };
   d.at = Date.now(); X.put("rit:" + TODAY(), day); X.put("rit:run", null);
-  if (run.id === "bed") {
-    // 12 點前走完睡前儀式 → 守則「12 點前睡」自動勾；過了 12 點就不勾，也不算失敗
+  if (run.id === "night") {
+    // 12 點前走完晚安儀式 → 守則「12 點前睡」自動勾；過了 12 點就不勾，也不算失敗
     if (new Date().getHours() >= 18) { const c = X.mGet("check:" + TODAY(), {}) || {}; if (!c.sleep) { c.sleep = true; X.mSet("check:" + TODAY(), c) } }
     markSlept();
   } // 睡前儀式走完＝這一天結束，過了午夜就是新的一天
@@ -114,10 +114,12 @@ function drawRun() {
     if (at < n) behind = Math.max(0, Math.round((Date.now() - times[at]) / MIN));
   }
   const labels = run.list.map((s, i) => ({ t: isOut ? clock(times[i] + (i >= at ? behind * MIN : 0)) : String(i + 1), n: `${s.ic} ${s.t}`, cls: i < at ? "k" : i === at ? "on" : "" }));
-  const goalLab = isOut ? [clock(run.leave + behind * MIN), behind ? `晚 ${behind} 分` : "出門！"] : [run.id === "bed" ? "終點" : "終點", R0.goal];
+  const goalLab = isOut ? [clock(run.leave + behind * MIN), behind ? `晚 ${behind} 分` : "出門！"] : ["終點", R0.goal];
   let sheet;
   if (at >= n) {
-    const tail = run.id === "bed" ? `<a class="btn" href="../fishing/#night">🎣 去晨釣看書、睡覺</a><button class="btn p" id="rTmr">🚪 ${X.get("out:" + TMR()) ? "改明天的出門" : "明天要出門？排一下"}</button><button class="lnk" id="rNoSleep" style="background:none;border:0;text-decoration:underline;color:inherit;font:inherit;font-size:13px">還沒要睡，先不換到明天</button>`
+    const tail = run.id === "night" ? `<a class="btn" href="../fishing/#night">🎣 去晨釣看書、睡覺</a><button class="lnk" id="rNoSleep" style="background:none;border:0;text-decoration:underline;color:inherit;font:inherit;font-size:13px">還沒要睡，先不換到明天</button>`
+      : run.id === "home" && !(ritDay(X.get).bed || {}).at && new Date().getHours() >= 17 ? `<button class="btn" id="rBed">🪥 接著做睡前準備 ›</button><button class="btn p" id="rDone">先休息一下</button>`
+      : run.id === "bed" ? `<div class="now" style="font-size:16px">準備好了，去講電話吧 📞<br><small>掛電話後點「🌙 晚安」，只剩兩站</small></div><button class="btn" id="rDone">好</button><button class="btn p" id="rTmr">🚪 ${X.get("out:" + TMR()) ? "改明天的出門" : "明天要出門？排一下"}</button>`
       : run.id === "wake" ? `<a class="btn" href="../#today">看今天要做什麼 ›</a>`
       : run.id === "out" ? `<div class="now" style="font-size:16px">路上小心！回到家記得點「回家」</div><button class="btn" id="rDone">好</button>`
       : `<button class="btn" id="rDone">回洗衣房</button>`;
@@ -142,9 +144,10 @@ function drawRun() {
   full.innerHTML = `<canvas id="rc"></canvas><button class="x" id="rX">✕ 先停</button><span class="hud">${R0.ic} ${R0.name}${at < n ? ` ${at + 1} / ${n}` : ""}</span>${sheet}`;
   const cv = $("rc"), sc = innerWidth / 85, H = Math.round(innerHeight / sc), dk = full.querySelector(".dock");
   const bot = Math.round((innerHeight - (dk ? dk.offsetHeight + 24 : 0)) / sc) - 8;
-  const R = drawRoute(cv, n, at, run.id === "bed" ? "bed" : run.id === "wake" ? "sun" : "door", H, bot);
+  const R = drawRoute(cv, n, at, run.id === "bed" || run.id === "night" ? "bed" : run.id === "wake" ? "sun" : "door", H, bot);
   placeLabels(full, cv, R, labels, goalLab);
   $("rX").onclick = close;
+  if ($("rBed")) $("rBed").onclick = () => { X.put("rit:run", null); openRit("bed") };
   if ($("rTmr")) $("rTmr").onclick = () => outSetup(TMR());
   if ($("rNoSleep")) $("rNoSleep").onclick = () => { unSleep(); X.toast("好，還算今天。真的要睡時，再點一次睡前儀式按「我要睡了」"); $("rNoSleep").remove() };
   if ($("rDone")) $("rDone").onclick = () => { X.put("rit:run", null); close() };
@@ -161,7 +164,7 @@ function drawRun() {
 function doneMenu(id) {
   const R0 = ritOf(id);
   $("sheet").innerHTML = `<div class="bar"><span>${R0.ic} ${R0.name}：今天走完了</span><button id="ex">✕</button></div><div class="in" style="padding-bottom:12px">
-    ${id === "bed" ? `<button class="big" id="sleepNow">🌙 我要睡了（換到明天）</button>` : ""}<button class="big" id="again">再走一次</button><button class="big done" id="undo">剛剛按錯，取消今天的紀錄</button></div>`;
+    ${id === "night" ? `<button class="big" id="sleepNow">🌙 我要睡了（換到明天）</button>` : ""}<button class="big" id="again">再走一次</button><button class="big done" id="undo">剛剛按錯，取消今天的紀錄</button></div>`;
   $("ov").hidden = false; $("ex").onclick = () => $("ov").hidden = true;
   if ($("sleepNow")) $("sleepNow").onclick = () => { markSlept(); $("ov").hidden = true; X.toast("晚安，過了 12 點就是新的一天"); X.draw() };
   $("again").onclick = () => { const day = ritDay(X.get); day[id] = { done: [] }; X.put("rit:" + TODAY(), day); $("ov").hidden = true; id === "out" ? outSetup() : openRit(id) };

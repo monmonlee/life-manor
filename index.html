@@ -122,7 +122,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
   <p id="toast" role="status"></p>
 </div>
 <div class="pop" id="pop" hidden><div class="win" role="alertdialog" aria-labelledby="popt"><div class="bar"><span>緊急插播.exe</span><button id="popx" aria-label="先關掉">✕</button></div><div class="in">
-  <div class="blink" aria-hidden="true">!</div><p id="popt">睡前儀式還沒走</p><small>歸位・刷牙・手機充電</small><br><a class="go" href="laundry/#r=bed">現在走 ›</a>
+  <div class="blink" aria-hidden="true">!</div><p id="popt">還沒說晚安</p><small>維他命・手機充電，就可以睡了</small><br><a class="go" href="laundry/#r=night">現在走 ›</a>
 </div></div></div>
 <div class="ov" id="wxo" hidden><div class="card win" role="dialog" aria-labelledby="wxt"><div class="bar"><span id="wxt">身體天氣</span><i>▫✕</i></div><div class="in">
   <div class="sub">今天身體感覺如何？莊園的天空會跟著你。</div>
@@ -196,10 +196,11 @@ function drawScene() {
 // ---- 莊園：建築上的木牌就是入口；每天該記的還沒記 → 紅色小「!」（運動不是每天，所以果園沒有）----
 const NEED = new Set(["fishing", "food", "market", "laundry"]);
 const tidyDone = () => !!((getK("check:" + TODAY, {}) || {}).tidy || get("laundry:tidy:" + TODAY));
-// 緊急插播（12/15 改）：歸位已經併進睡前儀式，白天不再跳；只有 22:00 後睡前儀式還沒走才跳一次，按 ✕ 今晚就不再跳
+// 緊急插播（12/15 改）：白天不跳；23:30 後晚安儀式還沒走才跳一次，按 ✕ 今晚就不再跳
 function popCheck() {
-  const h = new Date().getHours(), slot = h >= 22 || h < 6 ? "pm" : null, bedDone = !!((get("laundry:rit:" + TODAY) || {}).bed || {}).at;
-  $("pop").hidden = !(slot && !bedDone && !tidyDone() && getK("popx", "") !== TODAY + slot);
+  // 22:00–23:30 在講電話，23:30 以後才跳；晚安儀式走完就不跳
+  const d = new Date(), h = d.getHours(), slot = (h === 23 && d.getMinutes() >= 30) || h < 6 ? "pm" : null, nightDone = !!((get("laundry:rit:" + TODAY) || {}).night || {}).at;
+  $("pop").hidden = !(slot && !nightDone && getK("popx", "") !== TODAY + slot);
 }
 $("popx").onclick = () => { const h = new Date().getHours(); setK("popx", TODAY + (h >= 22 || h < 6 ? "pm" : "am")); $("pop").hidden = true };
 let litHome = false;
@@ -247,6 +248,7 @@ function nowTasks() {
   RT("home", 2);
   R("market", 2, "✏️", "記帳", "今天花了什麼", "market/");
   RT("bed", 2);
+  RT("night", 2);
   const its = L ? L.loadItems(lget) : [], late = L ? its.filter(i => i.combo === "none" && L.due(i)) : [];
   if (late.length) T.push({ s: 2, ic: "⏰", name: "到期了：" + late[0].name, sub: late.length > 1 ? `還有 ${late.length - 1} 件` : "", href: "laundry/", done: false });
   return { slot, list: T.filter(t => t.s <= slot) };
@@ -295,7 +297,8 @@ function dayRows() {
   // 廚房：平常不佔位置，只有快過期／該先吃的東西時才出現
   { const dt = d => Math.round((parse(d) - parse(TODAY)) / 864e5), st = (get("kitchen:stock") || []).filter(s => s.where !== "調味" && s.exp && /^\d{4}-\d{2}-\d{2}$/.test(s.exp) && dt(s.exp) >= 0 && dt(s.exp) <= (s.where === "現成" ? 1 : 2));
     if (st.length) rows.push({ key: "kitchen", ic: "🍳", name: `${st.length} 樣要先吃`, sub: st.slice(0, 3).map(s => s.n).join("・") + (st.length > 3 ? "…" : ""), tm: "這幾天", to: "廚房", href: "kitchen/", done: false, opt: true }); }
-  RR("bed", "睡前");
+  RR("bed", "電話前");
+  RR("night", "掛電話後");
   for (const r of rs.filter(x => x.how === "manual" && x.focus)) rows.push({ key: "m:" + r.id, icon: ruleIcon(r), name: r.name, sub: r.text, tm: "今天", manual: r.id, done: kept(r, TODAY) === true });
   return rows;
 }

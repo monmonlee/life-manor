@@ -25,14 +25,17 @@ export const RITS = [
   { id: "wake", ic: "🌅", name: "起床", when: "晨釣上鉤後", goal: "開始今天" },
   { id: "out", ic: "🚪", name: "出門", when: "要出門的時候", goal: "出門！" },
   { id: "home", ic: "🏠", name: "回家", when: "一進家門", goal: "好好休息" },
-  { id: "bed", ic: "🌙", name: "睡前", when: "準備睡覺", goal: "看書睡覺" }];
+  { id: "bed", ic: "🪥", name: "睡前準備", when: "講電話前（或戴耳機邊講邊做）", goal: "去講電話" },
+  { id: "night", ic: "🌙", name: "晚安", when: "掛電話後", goal: "看書睡覺" }];
 export const ritOf = id => RITS.find(r => r.id === id);
 // 每站：[key, 圖示, 名稱, 分鐘, 選填]；分鐘只有出門用得到
 export const STEPS0 = {
   wake: [["water", "💧", "喝一口水"], ["quilt", "🛏", "折棉被"], ["stretch", "🧘", "拉筋"], ["look", "📋", "看一眼今天"]],
   out: [["hair", "🚿", "洗頭", 25, 1], ["meal", "🍽", "用餐", 20, 1], ["makeup", "💄", "化妝", 20], ["clothes", "👕", "換衣服", 10], ["bag", "🎒", "整理書包", 5]],
   home: [["undress", "👚", "脫衣服"], ["@home"]],
-  bed: [["tidy", "🧺", "5 分鐘歸位"], ["pets", "🦎", "看看小傢伙"], ["@pets"], ["massage", "💆", "按摩"], ["@bed"], ["vit", "💊", "吃維他命"], ["tmr", "👕", "明天衣服＋背包"], ["phone", "🔌", "手機放充電處"]]
+  // 12/15 拆成兩段：講電話（22:00–23:30）前做完大部分，掛電話後只剩兩站
+  bed: [["tidy", "🧺", "5 分鐘歸位"], ["pets", "🦎", "看看小傢伙"], ["@pets"], ["massage", "💆", "按摩"], ["@bed"], ["tmr", "👕", "明天衣服＋背包"]],
+  night: [["vit", "💊", "吃維他命"], ["phone", "🔌", "手機放充電處"]]
 };
 export const PET_SUB = "小福噴水・看小波有沒有便便";
 
@@ -109,7 +112,7 @@ export function ritsToday(get) {
 // 現在最該做哪一套（沒有就 null）
 export function ritNow(get) {
   const L = ritsToday(get), by = id => L.find(r => r.id === id), h = new Date().getHours(), night = h >= 20 || h < 6;
-  if (night) return by("bed").done ? null : by("bed");
+  if (night) { if (!by("bed").done && h >= 20 && h < 23) return by("bed"); return by("night").done ? null : by("night") }
   if (!by("wake").done && h < 14) return by("wake");
   if (by("out").planned && !by("out").done) return by("out");
   if (by("out").done && !by("home").done) return by("home");

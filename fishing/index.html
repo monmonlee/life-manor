@@ -1840,7 +1840,7 @@ function lWakeDone(){return !!(lGet('rit:'+lDay())||{}).wake?.at}
 const NT_FROM_L={tidy:'spool','it:i2':'rod','it:i1':'lure',massage:'reel','it:i0':'float',vit:'sinker',tmr:'hook',phone:'lamp'};
 function ntSync(){
   const ev=ymd(new Date(Date.now()-6*36e5)); // 晚上那一天（睡前儀式走完後莊園可能已經換日，收釣具還是看昨晚的）
-  const day=lGet('rit:'+ev)||{},keys=new Set([...(day.home?.done||[]),...(day.bed?.done||[])]);
+  const day=lGet('rit:'+ev)||{},keys=new Set([...(day.home?.done||[]),...(day.bed?.done||[]),...(day.night?.done||[])]);
   if(lGet('tidy:'+ev))keys.add('tidy');
   const want=Object.entries(NT_FROM_L).filter(([k])=>keys.has(k)).map(([,t])=>t);if(!want.length)return;
   const {d}=ntState();let r=getDay(d);if(!r)r=Object.assign(newDay(d),{date:d});r.night=r.night||{s:[]};if(r.night.doneAt)return;
