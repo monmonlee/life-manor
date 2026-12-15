@@ -723,7 +723,7 @@ function phaseOn(d){
   const day=dayDiff(d,parseKey(cur.start))+1;
   if(day>len+20) return null;
   /* no end date yet: treat it as ongoing for a few days past the usual length, then assume the usual length */
-  const open=!cur.end&&dayDiff(now(),parseKey(cur.start))+1<=plen+3;
+  const open=!cur.end&&cur===ps[ps.length-1]&&dayDiff(now(),parseKey(cur.start))+1<=10; // 12/15：結束由她自己按，最多 10 天
   const inPeriod=cur.end?k<=cur.end:(open?k<=keyOf(now()):day<=plen);
   const ov=len-14; let season;
   if(inPeriod) season='winter'; else if(day<ov-1) season='spring'; else if(day<=ov+1) season='summer'; else season='autumn';
