@@ -122,7 +122,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
   <p id="toast" role="status"></p>
 </div>
 <div class="pop" id="pop" hidden><div class="win" role="alertdialog" aria-labelledby="popt"><div class="bar"><span>緊急插播.exe</span><button id="popx" aria-label="先關掉">✕</button></div><div class="in">
-  <div class="blink" aria-hidden="true">!</div><p id="popt">今天還沒做 5 分鐘歸位</p><small>衣服・化妝品・書包</small><br><a class="go" href="laundry/#go">現在收 ›</a>
+  <div class="blink" aria-hidden="true">!</div><p id="popt">睡前儀式還沒走</p><small>歸位・刷牙・手機充電</small><br><a class="go" href="laundry/#r=bed">現在走 ›</a>
 </div></div></div>
 <div class="ov" id="wxo" hidden><div class="card win" role="dialog" aria-labelledby="wxt"><div class="bar"><span id="wxt">身體天氣</span><i>▫✕</i></div><div class="in">
   <div class="sub">今天身體感覺如何？莊園的天空會跟著你。</div>
@@ -196,10 +196,10 @@ function drawScene() {
 // ---- 莊園：建築上的木牌就是入口；每天該記的還沒記 → 紅色小「!」（運動不是每天，所以果園沒有）----
 const NEED = new Set(["fishing", "food", "market", "laundry"]);
 const tidyDone = () => !!((getK("check:" + TODAY, {}) || {}).tidy || get("laundry:tidy:" + TODAY));
-// 緊急插播：10:00 還沒收就跳出來；按 ✕ 先關掉，22:00 還沒收會再跳一次；收好了就不再出現
+// 緊急插播（12/15 改）：歸位已經併進睡前儀式，白天不再跳；只有 22:00 後睡前儀式還沒走才跳一次，按 ✕ 今晚就不再跳
 function popCheck() {
-  const h = new Date().getHours(), slot = h >= 22 || h < 6 ? "pm" : h >= 10 ? "am" : null;
-  $("pop").hidden = !(slot && !tidyDone() && getK("popx", "") !== TODAY + slot);
+  const h = new Date().getHours(), slot = h >= 22 || h < 6 ? "pm" : null, bedDone = !!((get("laundry:rit:" + TODAY) || {}).bed || {}).at;
+  $("pop").hidden = !(slot && !bedDone && !tidyDone() && getK("popx", "") !== TODAY + slot);
 }
 $("popx").onclick = () => { const h = new Date().getHours(); setK("popx", TODAY + (h >= 22 || h < 6 ? "pm" : "am")); $("pop").hidden = true };
 let litHome = false;
