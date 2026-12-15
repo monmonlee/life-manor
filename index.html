@@ -144,6 +144,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
 <script type="module">
 import { tick } from "./lib/scene.js";
 import { seasonOn, ymd, now, parse, sleptNow, unSleep } from "./lib/season.js";
+import { drawMe } from "./lib/me.js";
 import { drawManor, BUILDINGS, VW, VH, THEME } from "./lib/village.js";
 import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 import { thisWeek } from "./lib/budget.js";
@@ -173,11 +174,24 @@ function view() {
 }
 addEventListener("hashchange", view);
 
+// 12/16 小人站在「現在該在的地方」：睡了在主屋、深夜在洗衣房、早上在碼頭
+function meSpot() {
+  const h = new Date().getHours(), f = get("fishing:day:" + TODAY) || {}, rd = get("laundry:rit:" + TODAY) || {};
+  if (sleptNow()) return ["home", { sleep: true, bub: "zzz" }];
+  if (h >= 23 || h < 4) return ["laundry", { bub: "zzz" }];
+  if (h < 12) return ["fishing", { bub: f.status === "caught" ? "star" : f.late && f.late.doneAt ? "note" : f.status ? null : "bang" }];
+  if (ph && ph.season === "冬") return ["home", { bub: "drop" }];
+  return ["home", { bub: Object.values(rd).filter(r => r && r.at).length >= 2 ? "note" : null }];
+}
+function meOnMap() {
+  const cv = $("vcv"), g = cv.getContext("2d"), [k, o] = meSpot(), b = BUILDINGS.find(x => x[0] === k); if (!b) return;
+  drawMe((c, x, y) => { g.fillStyle = c; g.fillRect(x, y, 1, 1) }, b[2] + 9, b[3] - 12, { ...o, side: b[2] > 90 ? "l" : "up" });
+}
 let treeImg = null;
 function drawScene() {
   applyTheme(S);
   const night = isNight();
-  const paint = () => drawManor($("vcv"), S, night, treeImg);
+  const paint = () => { drawManor($("vcv"), S, night, treeImg); meOnMap() };
   if (!treeImg) { const im = new Image(); im.onload = () => { treeImg = im; paint() }; im.src = `art/tree-${S}.png` }
   paint();
   const h = new Date().getHours();

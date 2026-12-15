@@ -1,6 +1,7 @@
 // 洗衣房：四套儀式（起床／出門／回家／睡前）的路線圖、出門倒推、儀式設定
 import { RITS, ritOf, STEPS0, stepsOf, stationsOf, ritDay, TODAY, hhmm, bufferOf, due, markSlept, unSleep } from "./data.js";
 import { parse, ymd } from "../lib/season.js";
+import { drawMe } from "../lib/me.js";
 const TMR = () => { const d = parse(TODAY()); d.setDate(d.getDate() + 1); return ymd(d) };
 let X = null; // app.js 傳進來的工具：get put items saveItems toast draw mGet mSet tidySteps
 const $ = id => document.getElementById(id);
@@ -34,7 +35,6 @@ function routePts(n, H, bot) {
 }
 // 12/16 重畫：小人、站牌、終點、松樹都改成文字像素圖（一個字＝一格）
 const SP = {
-  kid: { m: ["..hhh..", ".hhhhh.", ".hsssh.", "..sss..", ".bccc..", "bbcccc.", "bbcccs.", ".bccc..", "..ppp..", "..p.p..", "..p.p..", ".kk.kk."], c: { h: "#3a2414", s: "#f2c6a0", b: "#c97a4a", c: "#e6bf6e", p: "#2c4a5c", k: "#22384a" } },
   st9: ["..ooooo..", ".offfffo.", "offfffffo", "offfffffo", "offfffffo", "offfffffo", "offfffffo", ".offfffo.", "..ooooo.."],
   ok9: ["..ooooo..", ".odddddo.", "odddddcdo", "oddddcddo", "odcdcdddo", "oddcddddo", "odddddddo", ".odddddo.", "..ooooo.."],
   st7: [".ooooo.", "offfffo", "offfffo", "offfffo", "offfffo", "offfffo", ".ooooo."],
@@ -45,6 +45,8 @@ const SP = {
   pine: { m: ["...t...", "..ttt..", ".ttTtt.", "..ttt..", ".tttTt.", "ttTtttt", "...k...", "...k..."], c: { t: "#4e7a6a", T: "#3f6656", k: "#3a2414" } },
 };
 function spr(p, m, c, x, y) { m.forEach((row, j) => [...row].forEach((ch, i) => { if (c[ch]) p(c[ch], x + i, y + j) })) }
+// 小人頭上的泡泡：做完一站冒 🎵 2.5 秒；出門落後冒汗；睡前想睡
+let meBub = null, bubUntil = 0;
 function drawRoute(cv, n, at, goal, H, bot) {
   const R = routePts(n, H, bot), { W, pts, samp, segIdx, top, tight } = R, rw = tight ? 2 : 3, bs = tight ? 3 : 4; cv.width = W; cv.height = H;
   const g = cv.getContext("2d"), p = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h) };
@@ -65,9 +67,9 @@ function drawRoute(cv, n, at, goal, H, bot) {
     const [x, y] = pts[i + 1], done = i < at, on = i === at;
     const m = done ? (tight ? SP.ok7 : SP.ok9) : (tight ? SP.st7 : SP.st9), h = Math.floor(m.length / 2);
     spr(p, m, { o: done ? "#22384a" : "#3d6a85", f: on ? "#e6bf6e" : "#fdf7ee", d: "#6fa58c", c: "#fdf7ee" }, Math.round(x) - h, Math.round(y) - h);
-    if (on) { if (flagOk()) R.flagAt = [Math.round(x), Math.round(y)]; else { p("#3d6a85", x + 3, y - 14, 1, 11); p("#d8433a", x + 4, y - 14, 6, 4) } spr(p, SP.kid.m, SP.kid.c, Math.round(x) - 3, Math.round(y) + h + 1) }
+    if (on) { if (flagOk()) R.flagAt = [Math.round(x), Math.round(y)]; else { p("#3d6a85", x + 3, y - 14, 1, 11); p("#d8433a", x + 4, y - 14, 6, 4) } drawMe(p, Math.round(x) - 4, Math.round(y) + h + 1, { bub: meBub, side: i % 2 ? "l" : "r" }) }
   }
-  if (at >= n) spr(p, SP.kid.m, SP.kid.c, gx + 9, gy - 9);
+  if (at >= n) drawMe(p, gx + 9, gy - 9, { sleep: goal === "bed", bub: goal === "bed" ? "zzz" : "star", side: "r" });
   return R;
 }
 function placeLabels(full, cv, R, labels, goalLab) {
@@ -186,6 +188,7 @@ function drawRun() {
   full.innerHTML = `<canvas id="rc"></canvas><button class="x" id="rX">✕ 先停</button><span class="hud">${R0.ic} ${R0.name}${at < n ? ` ${at + 1} / ${n}` : ""}</span>${sheet}`;
   const cv = $("rc"), sc = innerWidth / 85, H = Math.round(innerHeight / sc), dk = full.querySelector(".dock");
   const bot = Math.round((innerHeight - (dk ? dk.offsetHeight + 24 : 0)) / sc) - 8;
+  meBub = Date.now() < bubUntil ? "note" : isOut && behind > 0 ? "sweat" : run.id === "night" || run.id === "bed" ? "zzz" : null;
   const R = drawRoute(cv, n, at, run.id === "bed" || run.id === "night" ? "bed" : run.id === "wake" ? "sun" : "door", H, bot);
   placeLabels(full, cv, R, labels, goalLab); animFlag(cv, R.flagAt);
   $("rX").onclick = close;
@@ -203,7 +206,7 @@ function drawRun() {
   if ($("rNoSleep")) $("rNoSleep").onclick = () => { unSleep(); X.toast("好，還算今天。真的要睡時，再點一次睡前儀式按「我要睡了」"); $("rNoSleep").remove() };
   if ($("rDone")) $("rDone").onclick = () => { X.put("rit:run", null); close() };
   const step = done => {
-    const r = getRun(), st = r.list[r.at]; if (done) markDone(r, st);
+    const r = getRun(), st = r.list[r.at]; if (done) { markDone(r, st); bubUntil = Date.now() + 2500; setTimeout(() => { if (getRun()) drawRun() }, 2600) }
     r.at++; if (r.at >= r.list.length) { finish(r); X.put("rit:run", { ...r, fin: 1 }) } else X.put("rit:run", r);
     drawRun();
   };
