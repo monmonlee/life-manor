@@ -32,6 +32,19 @@ function routePts(n, H, bot) {
   segIdx.push(samp.length);
   return { W, H, pts, samp, segIdx, top, tight: gap < 15 };
 }
+// 12/16 重畫：小人、站牌、終點、松樹都改成文字像素圖（一個字＝一格）
+const SP = {
+  kid: { m: ["..hhh..", ".hhhhh.", ".hsssh.", "..sss..", ".bccc..", "bbcccc.", "bbcccs.", ".bccc..", "..ppp..", "..p.p..", "..p.p..", ".kk.kk."], c: { h: "#3a2414", s: "#f2c6a0", b: "#c97a4a", c: "#e6bf6e", p: "#2c4a5c", k: "#22384a" } },
+  st9: ["..ooooo..", ".offfffo.", "offfffffo", "offfffffo", "offfffffo", "offfffffo", "offfffffo", ".offfffo.", "..ooooo.."],
+  ok9: ["..ooooo..", ".odddddo.", "odddddcdo", "oddddcddo", "odcdcdddo", "oddcddddo", "odddddddo", ".odddddo.", "..ooooo.."],
+  st7: [".ooooo.", "offfffo", "offfffo", "offfffo", "offfffo", "offfffo", ".ooooo."],
+  ok7: [".ooooo.", "odddddo", "oddddco", "odcdcdo", "oddcddo", "odddddo", ".ooooo."],
+  bed: { m: ["oooo.............", "owwo.............", "owwo.ppp.........", "owwoppppbbbbbbbbo", "owwobbbbbbbbbbbbo", "owwobkbbbkbbbkbbo", "ooooooooooooooooo", "oo.............oo"], c: { o: "#3d6a85", w: "#c97a4a", p: "#fdf7ee", b: "#e6bf6e", k: "#d4a34f" } },
+  sun: { m: ["......y......", "..y.......y..", "...y.....y...", ".....sss.....", "....slsss....", "...sllssss...", "yy.sssssss.yy", "...sssssss...", "....sssss....", ".....sss.....", "...y.....y...", "..y.......y..", "......y......"], c: { y: "#e6bf6e", s: "#f3d47a", l: "#fdf7ee" } },
+  house: { m: [".......o.......", "......oro......", ".....orrro.....", "....orrrrro....", "...orrrrrrro...", "..ooooooooooo..", "..owwwwwwwwwo..", "..owwdddddwwo..", "..owwdddddwwo..", "..owwdddddwwo..", "..owwddddkwwo..", "..owwdddddwwo..", "ooooooooooooooo"], c: { o: "#3d6a85", r: "#c97a4a", w: "#fdf7ee", d: "#8a5a3a", k: "#e6bf6e" } },
+  pine: { m: ["...t...", "..ttt..", ".ttTtt.", "..ttt..", ".tttTt.", "ttTtttt", "...k...", "...k..."], c: { t: "#4e7a6a", T: "#3f6656", k: "#3a2414" } },
+};
+function spr(p, m, c, x, y) { m.forEach((row, j) => [...row].forEach((ch, i) => { if (c[ch]) p(c[ch], x + i, y + j) })) }
 function drawRoute(cv, n, at, goal, H, bot) {
   const R = routePts(n, H, bot), { W, pts, samp, segIdx, top, tight } = R, rw = tight ? 2 : 3, bs = tight ? 3 : 4; cv.width = W; cv.height = H;
   const g = cv.getContext("2d"), p = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h) };
@@ -41,20 +54,20 @@ function drawRoute(cv, n, at, goal, H, bot) {
   const slope = 46 / Math.max(40, H - peak);
   for (let y = peak; y < H; y++) { const half = (y - peak) * slope + 2; for (let x = 0; x < W; x++) if (Math.abs(x - 43) < half) p((x + y) % 2 && (x * 5 + y) % 3 ? "#6d93a8" : "#5f879d", x, y) }
   for (let y = peak; y < peak + 12; y++) { const half = (y - peak) * slope + 2; for (let x = Math.floor(43 - half); x < 43 + half; x++) if ((x + y) % 2) p("#fdf7ee", x, y) }
+  for (let i = 0; i < 9; i++) { const y = Math.round(peak + 22 + (i * 53) % Math.max(30, H - peak - 40)), half = (y - peak) * slope, side = i % 2 ? 1 : -1, x = Math.round(43 + side * (17 + (i * 7) % 8)) - 2; if (Math.abs(x + 3 - 43) + 4 < half && y + 8 < bot) spr(p, SP.pine.m, SP.pine.c, x, y) }
   samp.forEach(([x, y]) => p("#3d6a85", x - rw, y - rw, 2 * rw + 1, 2 * rw + 1));
   samp.forEach(([x, y]) => p("#fdf7ee", x - rw + 1, y - rw + 1, 2 * rw - 1, 2 * rw - 1));
   samp.slice(0, segIdx[Math.min(at, n)]).forEach(([x, y], i) => { if (i % 3 < 2) p("#4c7f9a", x - 1, y - 1, 3, 3) });
   const [gx, gy] = pts[pts.length - 1];
-  if (goal === "bed") { p("#3d6a85", gx - 12, gy - 7, 25, 12); p("#fdf7ee", gx - 11, gy - 6, 23, 10); p("#e6bf6e", gx - 11, gy - 6, 7, 5); p("#95b7ca", gx - 3, gy - 3, 14, 7); p("#3d6a85", gx - 12, gy + 5, 2, 3); p("#3d6a85", gx + 11, gy + 5, 2, 3) }
-  else if (goal === "sun") { p("#e6bf6e", gx - 6, gy - 6, 13, 13); p("#fdf7ee", gx - 4, gy - 4, 9, 9); p("#e6bf6e", gx - 3, gy - 3, 7, 7); [[0, -10], [0, 8], [-10, 0], [8, 0]].forEach(([a, b]) => p("#e6bf6e", gx + a, gy + b, 3, 3)) }
-  else { p("#3d6a85", gx - 9, gy - 11, 19, 16); p("#fdf7ee", gx - 8, gy - 10, 17, 14); p("#3d6a85", gx - 5, gy - 7, 11, 12); p("#c97a4a", gx - 4, gy - 6, 9, 11); p("#e6bf6e", gx + 2, gy - 1, 2, 2); p("#3d6a85", gx - 11, gy - 12, 23, 2) }
+  const G = goal === "bed" ? SP.bed : goal === "sun" ? SP.sun : SP.house, gw = G.m[0].length, gh = G.m.length;
+  p("#aac5d4", gx - Math.floor(gw / 2) - 1, gy + 2 - gh, gw + 2, gh + 2); spr(p, G.m, G.c, gx - Math.floor(gw / 2), gy + 3 - gh);
   for (let i = 0; i < n; i++) {
     const [x, y] = pts[i + 1], done = i < at, on = i === at;
-    p("#3d6a85", x - bs, y - bs, 2 * bs + 1, 2 * bs + 1); p(done ? "#3d6a85" : on ? "#e6bf6e" : "#fdf7ee", x - bs + 1, y - bs + 1, 2 * bs - 1, 2 * bs - 1);
-    if (done) [[-2, 0], [-1, 1], [0, 0], [1, -1], [2, -2]].forEach(([a, b]) => p("#fdf7ee", x + a, y + b));
-    if (on) { if (flagOk()) R.flagAt = [Math.round(x), Math.round(y)]; else { p("#3d6a85", x + 3, y - 14, 1, 11); p("#d8433a", x + 4, y - 14, 6, 4) } p("#2c4a5c", x - 8, y - 11, 6, 8); p("#f2c6a0", x - 7, y - 14, 4, 4); p("#3a2414", x - 7, y - 15, 4, 2); p("#e6bf6e", x - 7, y - 7, 4, 2) }
+    const m = done ? (tight ? SP.ok7 : SP.ok9) : (tight ? SP.st7 : SP.st9), h = Math.floor(m.length / 2);
+    spr(p, m, { o: done ? "#22384a" : "#3d6a85", f: on ? "#e6bf6e" : "#fdf7ee", d: "#6fa58c", c: "#fdf7ee" }, Math.round(x) - h, Math.round(y) - h);
+    if (on) { if (flagOk()) R.flagAt = [Math.round(x), Math.round(y)]; else { p("#3d6a85", x + 3, y - 14, 1, 11); p("#d8433a", x + 4, y - 14, 6, 4) } spr(p, SP.kid.m, SP.kid.c, Math.round(x) - 3, Math.round(y) + h + 1) }
   }
-  if (at >= n) { p("#2c4a5c", gx + 10, gy - 2, 6, 8); p("#f2c6a0", gx + 11, gy - 5, 4, 4); p("#3a2414", gx + 11, gy - 6, 4, 2) }
+  if (at >= n) spr(p, SP.kid.m, SP.kid.c, gx + 9, gy - 9);
   return R;
 }
 function placeLabels(full, cv, R, labels, goalLab) {
