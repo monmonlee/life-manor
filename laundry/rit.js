@@ -156,6 +156,8 @@ function drawRun() {
       const left = Math.round((run.leave - Date.now()) / MIN);
       cd = `<div class="cd${behind ? " late" : ""}"><b>${left >= 0 ? left : -left}</b><small>${left >= 0 ? "分後出門" : "分・超過了"}</small></div>`;
       info = `<small${behind ? ' class="late"' : ""}>${behind ? `落後 ${behind} 分・這站快一點` : `這站約 ${st.min || 5} 分・準時 ✓`}</small>`;
+      const miss = stepsOf(X.get, "out").filter(x => x[4] && !run.list.some(y => y.k === x[0]));
+      if (miss.length) info += `<span style="display:flex;gap:10px;flex-wrap:wrap">${miss.map(x => `<button class="bk1" data-addst="${x[0]}">＋ 臨時加${x[2]}（${x[3]} 分）</button>`).join("")}</span>`;
     } else {
       cd = `<div class="cd"><b>${at + 1}</b><small>/ ${n} 站</small></div>`;
       info = st.sub ? `<small>${esc(st.sub)}</small>` : "";
@@ -173,6 +175,13 @@ function drawRun() {
   placeLabels(full, cv, R, labels, goalLab); animFlag(cv, R.flagAt);
   $("rX").onclick = close;
   if ($("rBack")) $("rBack").onclick = backStep;
+  full.querySelectorAll("[data-addst]").forEach(b => b.onclick = () => {
+    const r = getRun(), x = stepsOf(X.get, "out").find(y => y[0] === b.dataset.addst); if (!r || !x) return;
+    const st = { k: x[0], ic: x[1], t: x[2], min: x[3] }; if (x[0] === "hair") st.item = "i3";
+    r.list.splice(r.at, 0, st); X.put("rit:run", r);
+    const plan = X.get("out:" + TODAY()); if (plan) { plan[x[0]] = true; X.put("out:" + TODAY(), plan) }
+    X.toast(`加了「${x[2]}」，現在先做這站；後面的時間會跟著往後算`); drawRun();
+  });
   if ($("rBed")) $("rBed").onclick = () => { X.put("rit:run", null); openRit("bed") };
   if ($("rTmr")) $("rTmr").onclick = () => outSetup(TMR());
   if ($("rNoSleep")) $("rNoSleep").onclick = () => { unSleep(); X.toast("好，還算今天。真的要睡時，再點一次睡前儀式按「我要睡了」"); $("rNoSleep").remove() };
