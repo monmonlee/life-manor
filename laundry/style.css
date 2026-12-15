@@ -105,3 +105,7 @@ a.btn{text-decoration:none}
 .dock .mid small.late{color:var(--red)}
 .dock .bb{display:flex;flex-direction:column;gap:6px}.dock .bb .btn{margin:0;padding:6px 16px}
 .dock .btn{margin:0}
+/* 輕音樂開關：右上角；走儀式時移到中間上方，不擋 ✕ 和進度 */
+#mus{position:fixed;z-index:65;right:12px;top:calc(env(safe-area-inset-top) + 12px);background:var(--pp);color:var(--txt);border:2px solid var(--ink);padding:0 8px;font:inherit;font-size:14px}
+#mus.on{background:var(--ink);color:var(--pp)}
+.full:not([hidden]) ~ #mus{right:auto;left:50%;transform:translateX(-50%)}

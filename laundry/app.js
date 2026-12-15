@@ -5,6 +5,7 @@ import { noise, lv5 } from "../lib/village.js";
 import { getK as mGet, setK as mSet } from "../lib/care.js";
 import { COMBOS, comboOf, TODAY, since, doneToday, due, nextOn, loadItems, comboToday, ritsToday, ritNow, ritDay } from "./data.js";
 import { initRit, openRit, outSetup, drawRitTab, editRit } from "./rit.js";
+import { initMusic } from "./music.js";
 const LS = window.__ls, $ = id => document.getElementById(id);
 const get = (k, d = null) => { try { const v = JSON.parse(LS.getItem(k)); return v ?? d } catch (e) { return d } };
 const put = (k, v) => v === null ? LS.removeItem(k) : LS.setItem(k, JSON.stringify(v));
@@ -194,6 +195,7 @@ function finish() {
 
 function draw() { drawNav(); tab === "list" ? drawList() : tab === "rit" ? drawRitTab() : drawToday() }
 initRit({ get, put, items, saveItems, toast, draw, mGet, mSet, tidySteps: steps });
+initMusic();
 suds($("bg"), 7);
 draw();
 if (get("run") || location.hash === "#go") openTidy();
