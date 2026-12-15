@@ -90,6 +90,12 @@ button{cursor:pointer;border:0;background:none}
 h2{font-size:18px;font-weight:400;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 h2 span{font-size:12px;color:var(--muted)}
 .sec{display:flex;flex-direction:column;gap:10px}
+.rings{margin-top:18px}.rings svg{width:100%;height:auto;display:block}
+.rtabs{display:flex;gap:6px}.rtabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:8px;font:inherit}
+.rtabs button.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+#rtip{text-align:center;font-size:14px;min-height:20px}
+.rleg{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);justify-content:center}.rleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ryrs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}.ryrs div{background:var(--primary-soft);border-radius:12px;padding:8px 4px;font-size:12px;color:var(--muted)}.ryrs b{display:block;font-family:var(--num);font-size:20px;color:var(--primary)}
 .tip{font-size:13px;color:var(--muted);margin:0}
 
 /* basket as the start button */
@@ -454,6 +460,14 @@ details.menu summary span{font-size:12px;color:var(--muted)}
       <div class="grid" id="grid"></div>
     </div>
     <div class="legend" id="mlegend" style="justify-content:center;flex-wrap:wrap"></div>
+    <section class="sec rings" id="ringSec" hidden>
+      <h2>年輪 <span>最裡圈 2021，最外圈是今年</span></h2>
+      <div class="rtabs"><button class="on" data-rm="w">運動</button><button data-rm="s">步數</button></div>
+      <svg id="rsv" viewBox="-178 -178 356 356"></svg>
+      <div id="rtip">點一格看那一週</div>
+      <div class="rleg" id="rleg"></div>
+      <div class="ryrs" id="ryrs"></div>
+    </section>
   </div>
 
   <div id="weekView" class="app">
@@ -1180,6 +1194,34 @@ function eventsByDay(){
   return ev;
 }
 function weekCount(id){const w=weekWithLive(id);if(!w)return 0;return weekTotal(normalize(w))}
+/* ---------- 年輪：Garmin 匯出的歷史（Claude 寫進雲端 kv fruit/garmin，資料不進 repo） ---------- */
+let RM='w';
+function renderRings(){
+  let D;try{D=JSON.parse(__ls.getItem('garmin')||'null')}catch(e){}
+  const sec=$('#ringSec');if(!D||!D.w){sec.hidden=true;return}sec.hidden=false;
+  const mon=d=>{d=new Date(d);d.setDate(d.getDate()-(d.getDay()+6)%7);return d},iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const ys=Object.keys(D.w).concat(Object.keys(D.s||{})).map(k=>+k.slice(0,4)),Y0=Math.min(...ys),Y1=new Date().getFullYear(),YEARS=[];for(let y=Y0;y<=Y1;y++)YEARS.push(y);
+  const RW=Math.min(34,Math.floor(122/YEARS.length)-2),GAP=2,R0=166-YEARS.length*(RW+GAP)-8;
+  const PAL={w:["var(--line)","#CFE6D3","#9FD0AE","#5FAF80","#2F7D5B","#1D5A40"],s:["var(--line)","#F6E3BF","#EDC57E","#D69A45","#A9701A","#7A4E10"]};
+  const lv={w:n=>Math.min(5,n),s:n=>n<50000?1:n<65000?2:n<80000?3:n<95000?4:5},P=D.p||[];
+  const arc=(r1,r2,a1,a2)=>{const p=(r,a)=>(r*Math.sin(a)).toFixed(2)+","+(-r*Math.cos(a)).toFixed(2);return `M${p(r2,a1)}A${r2},${r2} 0 0 1 ${p(r2,a2)}L${p(r1,a2)}A${r1},${r1} 0 0 0 ${p(r1,a1)}Z`};
+  let h="";const today=new Date();
+  YEARS.forEach((y,yi)=>{const r1=R0+yi*(RW+GAP),r2=r1+RW;let d=mon(new Date(y,0,1));if(d.getFullYear()<y)d.setDate(d.getDate()+7);
+    for(let i=0;i<52;i++,d.setDate(d.getDate()+7)){if(d>today)break;const k=iso(d),a1=i/52*2*Math.PI+.004,a2=(i+1)/52*2*Math.PI-.004,v=RM==='w'?(D.w[k]||0):D.s[k];
+      if(RM==='s'&&v==null)continue;
+      h+=`<path d="${arc(r1,r2,a1,a2)}" fill="${PAL[RM][lv[RM](v)]}" data-k="${k}" data-v="${v}"/>`;
+      if(RM==='w'&&P.includes(k)){const a=(a1+a2)/2,r=r2-RW/2;h+=`<circle cx="${(r*Math.sin(a)).toFixed(1)}" cy="${(-r*Math.cos(a)).toFixed(1)}" r="2.4" fill="#C8613F" pointer-events="none"/>`}}
+    h+=`<text x="0" y="${-(r1+RW/2)+3}" text-anchor="middle" font-size="8" fill="var(--ink)" pointer-events="none" transform="rotate(-5)">${y}</text>`});
+  const rOut=R0+YEARS.length*(RW+GAP)+7;["1月","4月","7月","10月"].forEach((m,i)=>{const a=i*Math.PI/2;h+=`<text x="${(rOut*Math.sin(a)).toFixed(1)}" y="${(-rOut*Math.cos(a)+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--muted)">${m}</text>`});
+  h+=`<text y="7" text-anchor="middle" font-size="20">${RM==='w'?'🍎':'👟'}</text>`;
+  $('#rsv').innerHTML=h;
+  $('#rleg').innerHTML='少'+PAL[RM].map(c=>`<i style="background:${c}"></i>`).join('')+'多'+(RM==='w'&&P.length?'　<i style="background:#C8613F;border-radius:50%"></i> 經期那週':'');
+  $('#ryrs').innerHTML=YEARS.map(y=>{let n=0,c=0;const src=RM==='w'?D.w:D.s;for(const k in src)if(k.startsWith(y)){n+=src[k];c++}return `<div>${y}<b>${RM==='w'?n:c?Math.round(n/c/7).toLocaleString():'—'}</b>${RM==='w'?'次運動':'步／天'}</div>`}).join('');
+  $('#rtip').textContent='點一格看那一週';
+  $('#rsv').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const v=+e.target.dataset.v,[,m,dd]=k.split('-');
+    $('#rtip').textContent=RM==='w'?`${+m}/${+dd} 那週：運動 ${v} 次${D.m&&D.m[k]?'・按摩 '+D.m[k]+' 次':''}${P.includes(k)?'・經期':''}`:`${+m}/${+dd} 那週：${v.toLocaleString()} 步（每天約 ${Math.round(v/7).toLocaleString()}）`};
+  document.querySelectorAll('[data-rm]').forEach(b=>{b.classList.toggle('on',b.dataset.rm===RM);b.onclick=()=>{RM=b.dataset.rm;renderRings()}});
+}
 function renderMonth(){
   const y=mcur.getFullYear(), mo=mcur.getMonth(), now=new Date(Date.now()-6*36e5);
   $('#mrange').textContent=`${y} 年 ${mo+1} 月`;
@@ -1211,7 +1253,7 @@ function renderMonth(){
 }
 function setView(v){view=v;$('#weekView').hidden=v!=='week';$('#monthView').hidden=v!=='month';$('#setView').hidden=v!=='settings';
   $('#tabWeek').setAttribute('aria-selected',v==='week');$('#tabMonth').setAttribute('aria-selected',v==='month');$('#tabSet').setAttribute('aria-selected',v==='settings');window.scrollTo(0,0);
-  if(v==='month')renderMonth()}
+  if(v==='month'){renderMonth();renderRings()}}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',async()=>{await flush();setView(b.dataset.view)}));
 $('#mprev').addEventListener('click',()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()-1,1);renderMonth()});
 $('#mnext').addEventListener('click',()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()+1,1);renderMonth()});
