@@ -10,7 +10,7 @@ const toMs = hm => { const [h, m] = hm.split(":").map(Number), d = new Date(); d
 const clock = ms => hhmm(ms);
 export function initRit(x) { X = x }
 // 12/15 Amelie 畫的小旗子（16×16，兩格動畫）：每 FLAG_MS 換一格；還沒載入先用程式畫的
-const FLAG_MS = 300, FLAGS = ["../art/flag-0.png", "../art/flag-1.png"].map(src => { const im = new Image(); im.src = src; im.onload = () => { if (!$("full").hidden && getRun()) drawRun() }; return im });
+const FLAG_MS = 500, FLAGS = ["../art/flag-0.png", "../art/flag-1.png"].map(src => { const im = new Image(); im.src = src; im.onload = () => { if (!$("full").hidden && getRun()) drawRun() }; return im });
 const flagOk = () => FLAGS.every(im => im.complete && im.naturalWidth);
 let flagTmr = null;
 function animFlag(cv, at) {
