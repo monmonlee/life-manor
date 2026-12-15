@@ -247,7 +247,9 @@ function praises() {
   const P = [], hm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") };
   const nightAt = d => (((get("laundry:rit:" + d) || {}).night || {}).at) || null, off = (ms, d) => ms - parse(d).getTime();
   const n1 = nightAt(y), n2 = nightAt(y2);
-  if (n1) { const diff = n2 ? Math.round((off(n2, y2) - off(n1, y)) / 6e4) : 0; P.push(`昨晚 ${hm(n1)} 說了晚安` + (diff >= 15 ? `，比前一晚早 ${diff >= 60 ? Math.round(diff / 6) / 10 + " 小時" : diff + " 分"}` : "")) }
+  // 說晚安≠睡著：只有真的進步才誇（1 點前，或比前一晚早 15 分以上），不然不提睡覺
+  if (n1) { const diff = n2 ? Math.round((off(n2, y2) - off(n1, y)) / 6e4) : 0, hr = new Date(n1).getHours(), early = hr >= 18 || hr < 1;
+    if (diff >= 15) P.push(`昨晚 ${hm(n1)} 說晚安，比前一晚早 ${diff >= 60 ? Math.round(diff / 6) / 10 + " 小時" : diff + " 分"}`); else if (early) P.push(`昨晚 1 點前就說了晚安`) }
   const f = get("fishing:day:" + y);
   if (f && f.status === "caught") P.push(`昨天準時起床，釣到 ${(f.fish || []).length} 條魚`);
   else if (f && f.late && f.late.doneAt) P.push("昨天晚起了，還是把起床路線走完");
