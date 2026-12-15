@@ -237,37 +237,34 @@ function readLocal() {
 }
 function money(rows) { const w = thisWeek(rows), d = 7 - ((now().getDay() + 6) % 7); V.market = { value: (w.left < 0 ? "−" : "") + "NT$" + fmt(Math.abs(w.left)), sub: `這週還剩 ${d} 天` } }
 const HREF = { fishing: "fishing/", fruit: "fruit/", food: "garden/", market: "market/" };
-// ---- 「現在」條：看時間，只給這個時段該做的；點一下展開全部 ----
+// ---- 莊園下面那一行：鼓勵自己的一句（praises 在上面）----
 const lget = k => get("laundry:" + k);
 // 洗衣房的資料檔讀不到（例如網站正在更新）也不能讓首頁整片白：先跳過洗衣房那幾項
 let L = null; try { L = await import("./laundry/data.js") } catch (e) { console.warn("洗衣房資料檔讀不到", e) }
-function nowTasks() {
-  const h = new Date().getHours(), slot = h >= 4 && h < 11 ? 0 : h >= 11 && h < 16 ? 1 : 2;
-  const rs = rules(), T = [];
-  const R = (how, s, ic, name, sub, href) => { const r = rs.find(x => x.how === how); if (r) T.push({ s, ic, name, sub, href, done: kept(r, TODAY) === true }) };
-  const rit = L ? L.ritsToday(lget) : [], RT = (id, s) => { const r = rit.find(x => x.id === id); if (r) T.push({ s, ic: r.ic, name: r.name + "儀式", sub: r.sub, href: "laundry/#r=" + id, done: r.done }) };
-  if (slot === 0) R("fishing", 0, "🎣", "晨釣打卡", "準時起床", "fishing/");
-  RT("wake", 0);
-  R("food", 1, "📷", "吃飯拍一張", "記到吃飯簿", "garden/");
-  if (rit.find(x => x.id === "out" && (x.planned || x.done))) RT("out", 1);
-  RT("home", 2);
-  R("market", 2, "✏️", "記帳", "今天花了什麼", "market/");
-  RT("bed", 2);
-  RT("night", 2);
-  const its = L ? L.loadItems(lget) : [], late = L ? its.filter(i => i.combo === "none" && L.due(i)) : [];
-  if (late.length) T.push({ s: 2, ic: "⏰", name: "到期了：" + late[0].name, sub: late.length > 1 ? `還有 ${late.length - 1} 件` : "", href: "laundry/", done: false });
-  return { slot, list: T.filter(t => t.s <= slot) };
+// 「昨天的你做到了」（12/16）：從她自己的紀錄挑一件做到的事，一天換一句；點了去「今天」
+function praises() {
+  const Y = parse(TODAY); Y.setDate(Y.getDate() - 1); const y = ymd(Y), Y2 = new Date(Y); Y2.setDate(Y2.getDate() - 1); const y2 = ymd(Y2);
+  const P = [], hm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") };
+  const nightAt = d => (((get("laundry:rit:" + d) || {}).night || {}).at) || null, off = (ms, d) => ms - parse(d).getTime();
+  const n1 = nightAt(y), n2 = nightAt(y2);
+  if (n1) { const diff = n2 ? Math.round((off(n2, y2) - off(n1, y)) / 6e4) : 0; P.push(`昨晚 ${hm(n1)} 說了晚安` + (diff >= 15 ? `，比前一晚早 ${diff >= 60 ? Math.round(diff / 6) / 10 + " 小時" : diff + " 分"}` : "")) }
+  const f = get("fishing:day:" + y);
+  if (f && f.status === "caught") P.push(`昨天準時起床，釣到 ${(f.fish || []).length} 條魚`);
+  else if (f && f.late && f.late.doneAt) P.push("昨天晚起了，還是把起床路線走完");
+  const rd = get("laundry:rit:" + y) || {}, rn = Object.values(rd).filter(r => r && r.at).length;
+  if (rn >= 2) P.push(`昨天走完了 ${rn} 個儀式`);
+  const m = now(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); const w = get("fruit:week:" + ymd(m));
+  const moved = w ? (w.lifts ? Object.values(w.lifts).filter(x => x && x.done).length : 0) + (w.climbs ? w.climbs.filter(x => x && x.done).length : 0) : 0;
+  if (moved) P.push(`這週已經動了 ${moved} 次`);
+  const g = get("fruit:garmin"); if (g && g.w) { const n = Object.values(g.w).reduce((a, b) => a + b, 0); P.push(`五年來你運動了 ${n.toLocaleString()} 次，每次都回得來`) }
+  if (!P.length) P.push("昨天也撐過來了，今天慢慢來");
+  return P;
 }
-let nowOpen = false;
 function drawNow() {
-  const { slot, list } = nowTasks(), SI = ["🌅", "🍱", "🌙"][slot], todo = list.filter(t => !t.done);
-  $("bubT").textContent = todo.length ? `${SI} 現在：${todo[0].name}` : `${SI} 今天都顧好了，去休息吧`;
-  $("bubSq").innerHTML = list.map(t => `<s class="${t.done ? "k" : ""}"></s>`).join("");
-  $("bubA").textContent = nowOpen ? "▾" : "▴"; $("bub").setAttribute("aria-expanded", nowOpen);
-  $("nowP").hidden = !nowOpen;
-  $("nowP").innerHTML = `<div class="bar"><span>${SI} 現在・${["起床", "中午", "晚上"][slot]}</span><span>${list.length - todo.length}/${list.length}</span></div><div class="in">${list.map(t => `<a class="it${t.done ? " dn" : ""}" href="${t.href}"><i>${t.ic}</i><span>${esc(t.name)}<small>${esc(t.sub)}</small></span><b>${t.done ? "✓" : "去 ›"}</b></a>`).join("")}<a class="it all" href="#today"><span>看今天全部的守則 ›</span></a></div>`;
+  const P = praises(), doy = Math.floor(parse(TODAY).getTime() / 864e5);
+  $("bubT").textContent = "✨ " + P[doy % P.length]; $("bubSq").innerHTML = ""; $("bubA").textContent = "›"; $("nowP").hidden = true;
 }
-$("bub").onclick = () => { nowOpen = !nowOpen; drawNow() };
+$("bub").onclick = () => { location.hash = "#today" };
 // 斷食：讀花園存在手機裡的紀錄（garden:fasts/…），一天只佔一行
 const FAST_P = [[1, 10], [11, 15, 15], [16, 19], [20, 99]];
 function fastInfo() {

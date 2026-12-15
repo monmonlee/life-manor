@@ -45,7 +45,7 @@ function suds(cv, seed) {
 // ---- 分頁 ----
 let tab = location.hash === "#list" ? "list" : location.hash === "#rit" ? "rit" : "today";
 function drawNav() {
-  $("nav").innerHTML = `<button class="${tab === "today" ? "on" : ""}" data-tab="today"><i>🧺</i>今天</button><button class="${tab === "rit" ? "on" : ""}" data-tab="rit"><i>✨</i>儀式</button><button class="${tab === "list" ? "on" : ""}" data-tab="list"><i>📋</i>清單</button><a href="../"><i>🏡</i>回莊園</a>`;
+  $("nav").innerHTML = `<button class="${tab === "today" ? "on" : ""}" data-tab="today"><i>🧺</i>今天</button><button class="${tab === "rit" ? "on" : ""}" data-tab="rit"><i>⚙️</i>設定</button><button class="${tab === "list" ? "on" : ""}" data-tab="list"><i>📋</i>清單</button><a href="../"><i>🏡</i>回莊園</a>`;
 }
 $("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.tab; history.replaceState(null, "", tab === "today" ? "#" : "#" + tab); draw() };
 

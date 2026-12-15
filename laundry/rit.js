@@ -274,7 +274,7 @@ export { outSetup };
 
 // ---- 儀式分頁：改每一套的站 ----
 export function drawRitTab() {
-  $("main").innerHTML = `<a class="back" href="../">‹ 莊園</a><br><h1 class="ttl">儀式</h1><p class="dl">一站一站走的固定流程</p>
+  $("main").innerHTML = `<a class="back" href="../">‹ 莊園</a><br><h1 class="ttl">設定</h1><p class="dl">改儀式的站、常去的地方</p>
     ${RITS.map(r => `<div class="win"><div class="bar"><span>${r.ic} ${r.name}・${r.when}</span><button data-rs="${r.id}" aria-label="修改">✎</button></div><div class="in">
       <p class="empty">${stepsOf(X.get, r.id).map(s => s[0][0] === "@" ? `<span class="when">＋${({ "@home": "回家時", "@pets": "小傢伙", "@bed": "睡前" })[s[0]] || s[0]}到期的</span>` : esc(`${s[1]} ${s[2]}${s[3] ? ` ${s[3]}分` : ""}${s[4] ? "（可關）" : ""}`)).join(" → ")}</p>
       <button class="note" data-go="${r.id}">${r.ic} 現在走一次 ›</button></div></div>`).join("")}
