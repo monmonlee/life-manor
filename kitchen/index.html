@@ -139,6 +139,10 @@ h3 small{font-size:12px;font-weight:500;color:var(--slate)}
 .btn{display:block;width:100%;text-align:center;padding:10px;border-radius:14px;font-weight:800;margin-top:10px;background:#fff}.btn.p{background:var(--ink);color:#fff}
 #toast{position:fixed;left:50%;bottom:calc(84px + var(--bot));transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:12px;font-size:13.5px;z-index:60;max-width:90%;text-align:center}
 #toast:empty{display:none}
+.sfood{border:2px dashed currentColor;border-radius:14px;padding:10px 12px;margin:6px 0 12px;font-size:13px}
+.sfood b{font-size:15px}.sfood p{margin:2px 0 6px;opacity:.8}
+.sfc{display:inline-block;margin:0 6px 6px 0;padding:2px 10px;border-radius:99px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:13px}
+.sfc.ok{opacity:.45;border-style:dashed}
 </style>
 </head>
 <body>
@@ -155,6 +159,25 @@ import { sb } from "../lib/sb.js";
 const LS = window.__ls, $ = id => document.getElementById(id);
 const FOOD = "https://claude.ai/artifact/AaQgJ5UPhkEaamWGZ45DhL", CAM = "https://claude.ai/artifact/2AAqEYnoYXpvohPqgnMuhx";
 const SEASONS = [["冬", "🌙"], ["春", "🌱"], ["夏", "☀️"], ["秋", "🍂"]];
+// 12/15 經期四季該備的食材（有研究支持的只有：月經期補鐵＋維他命 C、薑減經痛、魚油可能減經痛、黃體期比較餓）
+const SFOOD = {
+  "冬": { n: "月經期", tip: "補鐵＋暖身；薑可以減輕經痛；茶和咖啡跟正餐隔一小時", it: ["牛肉片", "菠菜", "雞蛋", "毛豆", "薑", "芭樂"] },
+  "春": { n: "濾泡期", tip: "精神好、適合重訓，蛋白質吃夠就好", it: ["雞腿肉", "雞蛋", "豆腐", "高麗菜", "地瓜"] },
+  "夏": { n: "排卵前後", tip: "沒有特別要注意的，照平常吃", it: ["雞蛋", "豆腐", "高麗菜"] },
+  "秋": { n: "黃體期", tip: "會比較餓（平均多約 170 大卡）是正常的，先把點心備好", it: ["鯖魚", "地瓜", "香蕉", "無糖優格", "堅果"] }};
+// 台灣各月份大致的當季蔬果（農業部與媒體整理，產季各地會差一點）
+const MONTHV = {
+  1: "白蘿蔔 大白菜 高麗菜 茼蒿 菠菜 花椰菜 胡蘿蔔 地瓜 山藥 番茄 草莓 橘子", 2: "白蘿蔔 高麗菜 菠菜 茼蒿 花椰菜 胡蘿蔔 地瓜 番茄 草莓 蓮霧",
+  3: "高麗菜 菠菜 韭菜 甜豌豆 胡蘿蔔 地瓜 番茄 草莓 蓮霧", 4: "桂竹筍 韭菜 高麗菜 甜豌豆 胡蘿蔔 枇杷 蓮霧",
+  5: "綠竹筍 空心菜 莧菜 玉米 絲瓜 茄子 芒果 荔枝 西瓜", 6: "綠竹筍 空心菜 莧菜 絲瓜 苦瓜 玉米 芒果 荔枝 鳳梨",
+  7: "空心菜 地瓜葉 莧菜 絲瓜 苦瓜 龍鬚菜 秋葵 芒果 龍眼 火龍果", 8: "空心菜 地瓜葉 絲瓜 苦瓜 筊白筍 秋葵 龍眼 火龍果 百香果",
+  9: "筊白筍 南瓜 芋頭 地瓜 秋葵 文旦 柚子 釋迦", 10: "南瓜 芋頭 地瓜 山藥 高麗菜 花椰菜 柿子 釋迦",
+  11: "高麗菜 大白菜 白蘿蔔 茼蒿 花椰菜 山藥 柿子 橘子 芭樂", 12: "白蘿蔔 大白菜 高麗菜 茼蒿 菠菜 花椰菜 山藥 地瓜 胡蘿蔔 橘子 草莓"};
+// 這幾天要準備的季節：3 天內換季就看下一季，不然看這一季
+function prepSeason() {
+  for (let i = 1; i <= 3; i++) { const d = now(); d.setDate(d.getDate() + i); const x = seasonOn(d); if (x && cur && x.season !== cur) return { s: x.season, inD: i } }
+  return cur ? { s: cur, inD: 0 } : null;
+}
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const jget = k => { try { return JSON.parse(LS.getItem(k)) } catch (e) { return null } };
 const setJ = (k, v) => LS.setItem(k, JSON.stringify(v));
@@ -336,7 +359,12 @@ function drawShop() {
   const l = shopL(), todo = l.filter(s => !s.done), cart = l.filter(s => s.done);
   const lacking = recipes().map(r => ({ r, m: readiness(r).miss.filter(o => !todo.some(s => same(s.n, o.x.n))) })).filter(o => o.m.length);
   const row = s => `<div class="ci${s.done ? " done" : ""}"><button type="button" class="img" data-sid="${s.id}" aria-label="放進籃子">${iconOf(s.n) ? pic(iconOf(s.n)) : SECEMO[s.sec] || "🧺"}</button><div class="nm">${esc(s.n)}<small>${(s.for || []).length ? "為了：" + s.for.map(esc).join("、") : s.sec}</small></div><div class="qty"><button type="button" data-q="-1" data-qid="${s.id}">−</button>${s.qty || 1}<button type="button" data-q="1" data-qid="${s.id}">+</button></div></div>`;
+  const ps = prepSeason(), have = n => l.some(s => !s.done && same(s.n, n)) || stockL().some(s => same(s.n, n));
+  const sf = ps && SFOOD[ps.s], mv = MONTHV[now().getMonth() + 1].split(" ");
+  const chip = n => have(n) ? `<span class="sfc ok">✓ ${esc(n)}</span>` : `<button type="button" class="sfc" data-sfood="${esc(n)}">＋ ${esc(n)}</button>`;
   $("main").innerHTML = `<h2>買菜清單</h2>
+    ${sf ? `<div class="sfood"><b>${SEASONS.find(x => x[0] === ps.s)[1]} ${ps.inD ? `再 ${ps.inD} 天進入${ps.s}（${sf.n}）` : `現在是${ps.s}（${sf.n}）`}</b><p>${esc(sf.tip)}</p><div>${sf.it.map(chip).join("")}</div>
+      <p style="margin-top:8px">🥬 ${now().getMonth() + 1} 月台灣當季</p><div>${mv.map(chip).join("")}</div></div>` : ""}
     <form class="add" id="shopAdd"><input id="shopIn" placeholder="要買什麼？" maxlength="30" autocomplete="off"><button>加入</button></form>
     ${lacking.length ? `<div class="rchips">${lacking.map(o => `<button type="button" data-buy="${o.r.id}">＋ ${esc(o.r.name)} 缺 ${o.m.length} 樣</button>`).join("")}</div>` : ""}
     ${todo.length ? `<h3>這次要買<small>點圖片＝放進籃子</small></h3>${todo.map(row).join("")}` : !cart.length ? `<div class="empty">清單是空的 ✨<br>食譜裡按 🛒，缺的材料就會加進來。</div>` : ""}
@@ -453,6 +481,7 @@ document.addEventListener("click", e => {
   const sw = t.closest("[data-swap]"); if (sw) { const k = sw.dataset.swap; openSwap.has(k) ? openSwap.delete(k) : openSwap.add(k); drawAll(); return }
   const wy = t.closest("[data-why]"); if (wy) { const k = wy.dataset.why; openWhy.has(k) ? openWhy.delete(k) : openWhy.add(k); drawAll(); return }
   const by = t.closest("[data-buy]"); if (by) { buyMissing(by.dataset.buy); return }
+  const sfo = t.closest("[data-sfood]"); if (sfo) { addShop(sfo.dataset.sfood, "這一季"); toast("加進買菜清單：" + sfo.dataset.sfood); drawAll(); return }
   const bx = t.closest("[data-box]"); if (bx) { box = bx.dataset.box; drawAll(); return }
   const dd = t.closest("[data-deduct]"); if (dd) { deduct(dd.dataset.deduct); return }
   const nd = t.closest("[data-nodeduct]"); if (nd) { markHandled(nd.dataset.nodeduct); drawAll(); return }
