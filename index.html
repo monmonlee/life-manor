@@ -203,7 +203,9 @@ function popCheck() {
   const bedDone = !!((get("laundry:rit:" + TODAY) || {}).bed || {}).at;
   $("pops").textContent = bedDone ? "維他命・手機充電，就可以睡了" : "睡前準備走完，接著說晚安";
   $("popa").href = "laundry/#r=" + (bedDone ? "night" : "bed");
-  $("pop").hidden = !(slot && !nightDone && getK("popx", "") !== TODAY + slot);
+  // 已經睡了（走完晚安或晨釣收好釣具）→ 莊園換到新的一天，凌晨不要再叫她說晚安
+  const slept = sleptNow();
+  $("pop").hidden = !(slot && !slept && !nightDone && getK("popx", "") !== TODAY + slot);
 }
 $("popx").onclick = () => { const h = new Date().getHours(); setK("popx", TODAY + (h >= 22 || h < 6 ? "pm" : "am")); $("pop").hidden = true };
 let litHome = false;
