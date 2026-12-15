@@ -9,8 +9,16 @@ const MIN = 60000;
 const toMs = hm => { const [h, m] = hm.split(":").map(Number), d = new Date(); d.setHours(h, m, 0, 0); return d.getTime() };
 const clock = ms => hhmm(ms);
 export function initRit(x) { X = x }
-// 12/15 Amelie 畫的第一面小旗子（16×16）：載入好就用它，還沒載入先用程式畫的
-const FLAG = new Image(); FLAG.src = "../art/flag.png"; FLAG.onload = () => { if (!$("full").hidden && getRun()) drawRun() };
+// 12/15 Amelie 畫的小旗子（16×16，兩格動畫）：每 FLAG_MS 換一格；還沒載入先用程式畫的
+const FLAG_MS = 300, FLAGS = ["../art/flag-0.png", "../art/flag-1.png"].map(src => { const im = new Image(); im.src = src; im.onload = () => { if (!$("full").hidden && getRun()) drawRun() }; return im });
+const flagOk = () => FLAGS.every(im => im.complete && im.naturalWidth);
+let flagTmr = null;
+function animFlag(cv, at) {
+  clearInterval(flagTmr); if (!at || !flagOk()) return;
+  const g = cv.getContext("2d"), base = g.getImageData(0, 0, cv.width, cv.height); let i = 0;
+  const paint = () => { g.putImageData(base, 0, 0); g.drawImage(FLAGS[i++ % FLAGS.length], at[0], at[1] - 15) };
+  paint(); flagTmr = setInterval(paint, FLAG_MS);
+}
 
 // ---- 路線圖（12/15 改爬山版）：整個螢幕是一座山，之字形山路往上爬，終點在山頂 ----
 function routePts(n, H, bot) {
@@ -44,7 +52,7 @@ function drawRoute(cv, n, at, goal, H, bot) {
     const [x, y] = pts[i + 1], done = i < at, on = i === at;
     p("#3d6a85", x - bs, y - bs, 2 * bs + 1, 2 * bs + 1); p(done ? "#3d6a85" : on ? "#e6bf6e" : "#fdf7ee", x - bs + 1, y - bs + 1, 2 * bs - 1, 2 * bs - 1);
     if (done) [[-2, 0], [-1, 1], [0, 0], [1, -1], [2, -2]].forEach(([a, b]) => p("#fdf7ee", x + a, y + b));
-    if (on) { if (FLAG.complete && FLAG.naturalWidth) g.drawImage(FLAG, Math.round(x), Math.round(y) - 15); else { p("#3d6a85", x + 3, y - 14, 1, 11); p("#d8433a", x + 4, y - 14, 6, 4) } p("#2c4a5c", x - 8, y - 11, 6, 8); p("#f2c6a0", x - 7, y - 14, 4, 4); p("#3a2414", x - 7, y - 15, 4, 2); p("#e6bf6e", x - 7, y - 7, 4, 2) }
+    if (on) { if (flagOk()) R.flagAt = [Math.round(x), Math.round(y)]; else { p("#3d6a85", x + 3, y - 14, 1, 11); p("#d8433a", x + 4, y - 14, 6, 4) } p("#2c4a5c", x - 8, y - 11, 6, 8); p("#f2c6a0", x - 7, y - 14, 4, 4); p("#3a2414", x - 7, y - 15, 4, 2); p("#e6bf6e", x - 7, y - 7, 4, 2) }
   }
   if (at >= n) { p("#2c4a5c", gx + 10, gy - 2, 6, 8); p("#f2c6a0", gx + 11, gy - 5, 4, 4); p("#3a2414", gx + 11, gy - 6, 4, 2) }
   return R;
@@ -85,7 +93,7 @@ export function openRit(id) {
   }
   $("full").hidden = false; drawRun(); clearInterval(tmr); tmr = setInterval(() => getRun() && drawRun(), 15000);
 }
-function close() { $("full").hidden = true; clearInterval(tmr); X.draw() }
+function close() { $("full").hidden = true; clearInterval(tmr); clearInterval(flagTmr); X.draw() }
 function markDone(run, st) {
   const day = ritDay(X.get), d = day[run.id] = day[run.id] || { done: [] };
   if (!d.done.includes(st.k)) d.done.push(st.k);
@@ -147,7 +155,7 @@ function drawRun() {
   const cv = $("rc"), sc = innerWidth / 85, H = Math.round(innerHeight / sc), dk = full.querySelector(".dock");
   const bot = Math.round((innerHeight - (dk ? dk.offsetHeight + 24 : 0)) / sc) - 8;
   const R = drawRoute(cv, n, at, run.id === "bed" || run.id === "night" ? "bed" : run.id === "wake" ? "sun" : "door", H, bot);
-  placeLabels(full, cv, R, labels, goalLab);
+  placeLabels(full, cv, R, labels, goalLab); animFlag(cv, R.flagAt);
   $("rX").onclick = close;
   if ($("rBed")) $("rBed").onclick = () => { X.put("rit:run", null); openRit("bed") };
   if ($("rTmr")) $("rTmr").onclick = () => outSetup(TMR());
