@@ -1,5 +1,5 @@
 // 洗衣房的資料規則（洗衣房、莊園首頁「現在」條、今天頁共用）
-import { ymd, now, parse, markSlept, unSleep } from "../lib/season.js";
+import { ymd, now, parse, markSlept, unSleep, sleptNow } from "../lib/season.js";
 export { markSlept, unSleep };
 
 // 套餐：到期才冒出來的照顧，插進儀式裡（週日大掃除和「到期才出現」自己一張卡）
@@ -112,6 +112,7 @@ export function ritsToday(get) {
 // 現在最該做哪一套（沒有就 null）
 export function ritNow(get) {
   const L = ritsToday(get), by = id => L.find(r => r.id === id), h = new Date().getHours(), night = h >= 20 || h < 6;
+  if (sleptNow()) return null; // 已經睡了＝新的一天剛開始，凌晨不要叫她做新一天的睡前準備
   if (night) { if (!by("bed").done) return by("bed"); return by("night").done ? null : by("night") }
   if (!by("wake").done && h < 14) return by("wake");
   if (by("out").planned && !by("out").done) return by("out");

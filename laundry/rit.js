@@ -188,7 +188,7 @@ function drawRun() {
   full.innerHTML = `<canvas id="rc"></canvas><button class="x" id="rX">✕ 先停</button><span class="hud">${R0.ic} ${R0.name}${at < n ? ` ${at + 1} / ${n}` : ""}</span>${sheet}`;
   const cv = $("rc"), sc = innerWidth / 85, H = Math.round(innerHeight / sc), dk = full.querySelector(".dock");
   const bot = Math.round((innerHeight - (dk ? dk.offsetHeight + 24 : 0)) / sc) - 8;
-  meBub = Date.now() < bubUntil ? "note" : isOut && behind > 0 ? "sweat" : run.id === "night" || run.id === "bed" ? "zzz" : null;
+  meBub = Date.now() < bubUntil ? "note" : isOut && behind > 0 ? "sweat" : null;
   const R = drawRoute(cv, n, at, run.id === "bed" || run.id === "night" ? "bed" : run.id === "wake" ? "sun" : "door", H, bot);
   placeLabels(full, cv, R, labels, goalLab); animFlag(cv, R.flagAt);
   $("rX").onclick = close;
