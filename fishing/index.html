@@ -941,6 +941,7 @@ function ladderAt(dstr){
   const L=S.ladder;if(!L?.on||dstr<L.start)return null;
   const goal=toMin(L.goal);let t=toMin(L.t0),streak=0;
   for(let d=L.start;d<dstr;d=ymd(addDays(parseYmd(d),1))){const r=getDay(d);
+    if(S.special?.[d])continue; // 特別日（大縱走等）：不爬也不歸零
     if(r?.hookAt){streak++;if(streak>=2){if(t>goal){t=Math.max(goal,t-LADDER_STEP);streak=0}else streak=2}}
     else if(!r?.late?.wrasse)streak=0}
   return {t:toHM(t),streak,lv:Math.round((toMin(L.t0)-t)/LADDER_STEP)+1,next:t>goal?toHM(Math.max(goal,t-LADDER_STEP)):null};
@@ -952,10 +953,12 @@ function pixCanvas(map,col,k){const c=document.createElement('canvas');c.width=m
 function ladderBlock(d,rec,now){
   const day=rec?.final||now>atTime(d,rec?.target||targetFor(d))+HOOK_LATE*MIN?ymd(addDays(parseYmd(d),1)):d, L=ladderAt(day);if(!L)return '';
   const dots='<i class="ld on"></i>'.repeat(L.streak)+'<i class="ld"></i>'.repeat(Math.max(0,2-L.streak));
-  return `<div class="card ladder"><div class="lpix"><span data-pix="stair"></span><span data-pix="kid"></span></div><div class="lt"><span class="dim">起床樓梯・第 ${L.lv} 階${day!==d?'・明天':''}</span><b>${L.t}</b><span>${L.next?`釣到 ${dots} 再 ${2-L.streak} 天 → ${L.next}`:'爬到頂了，就停在這裡'}</span></div></div>`;
+  const sp=S.special?.[day];
+  return `<div class="card ladder"><div class="lpix"><span data-pix="stair"></span><span data-pix="kid"></span></div><div class="lt"><span class="dim">起床樓梯・第 ${L.lv} 階${day!==d?'・明天':''}</span><b>${sp||L.t}</b><span>${sp?'特別日，不算進樓梯':L.next?`釣到 ${dots} 再 ${2-L.streak} 天 → ${L.next}`:'爬到頂了，就停在這裡'}</span></div></div>`;
 }
 // 每天自訂（星期幾各自一個時間）；沒設的那天用每週目標
 function targetFor(dstr){
+  if(S.special?.[dstr])return S.special[dstr];
   const lad=ladderAt(dstr);if(lad)return lad.t;
   if(S.mode!=='weekly'){const t=S.days?.[parseYmd(dstr).getDay()];if(t)return t}
   return weeklyTarget(dstr);
@@ -1727,7 +1730,13 @@ function renderSet(){
   <p class="dim">點時間就能改。${todayLocked?'今天的魚訊已開始，今天鎖住了。':'目標前 90 分鐘起，當天就鎖住。'}</p>`:
   `<div class="card" style="margin-top:12px"><div class="sub">本週（${md(thisWk)} 起）</div><div class="px" style="font-size:22px;margin:6px 0">${weeklyTarget(d)}</div><div class="lock">本週已鎖定，不能在心軟的晚上改</div></div>
   <label class="f" style="margin-top:10px">下週目標（${md(nextWk)} 起生效）<input type="time" id="nextT" value="${nextVal}" step="300"></label>`}
-  <p class="dim">建議每天同一時間；想提早，一次往前 10–15 分鐘。</p>
+  <p class="dim">建議每天同一時間；想提早，一次往前 10–15 分鐘。</p>`;
+  if(S.ladder?.on){const L=ladderAt(d)||{t:S.ladder.t0,lv:1},sps=Object.entries(S.special||{}).filter(([k])=>k>=d).sort();
+    h=`<h2>起床目標</h2><div class="card"><div class="sub">起床樓梯・第 ${L.lv} 階</div><div class="px" style="font-size:22px;margin:6px 0">${L.t}</div><div class="dim">連續 2 天準時上鉤就早 15 分，最早 ${S.ladder.goal}</div></div>
+    <h2>特別日</h2><div class="card">${sps.length?sps.map(([k,t])=>`<div class="row" style="align-items:center;justify-content:space-between;margin-bottom:8px"><span style="white-space:nowrap">${md(k)}<b style="margin-left:10px">${t}</b></span><button class="btn ghost" style="width:auto;flex:none;min-height:36px;padding:4px 14px;font-size:13px" data-spdel="${k}">刪掉</button></div>`).join(''):'<p class="dim" style="margin:0 0 8px">要特別早起的日子（像大縱走），那天不算進樓梯。</p>'}
+    <div class="row"><input type="date" id="spD" min="${d}" style="flex:1"><input type="time" id="spT" value="06:00" step="300" style="flex:1"></div>
+    <button class="btn primary" id="spAdd" style="margin-top:10px">加特別日</button></div>`}
+  h+=`
   <h2>夜間收拾</h2><div class="dim" style="margin-bottom:6px">每件事配一個工具，名稱可以改成你自己的說法。</div><div style="display:flex;flex-direction:column;gap:6px">${NT_TOOLS.map(t=>`<label class="tplrow"><span class="t" style="flex:none;width:4.5em">${t.name}</span><input data-nt="${t.id}" value="${esc(ntTask(t))}" maxlength="10" style="flex:1;min-width:0;min-height:40px;background:var(--panel2);border:2px solid var(--line2);color:var(--text);font-size:15px;padding:4px 8px"></label>`).join('')}</div>
   <h2>釣點</h2><div style="display:flex;flex-direction:column;gap:8px">${spots.map(([id,s])=>`<button class="btn ${id===S.spot?'primary':''}" data-spot="${id}">${esc(s.name)}（${WATER_NAME[s.water||'stream']}）${id===S.spot?' · 使用中':''}</button>`).join('')}
   <div class="dim" style="margin-top:4px">「${esc(sp0.name)}」的水域：</div><div class="row">${['stream','sea','all'].map(w=>`<button class="btn ${(sp0.water||'stream')===w?'primary':''}" data-water="${w}">${WATER_NAME[w]}</button>`).join('')}</div>
@@ -1744,8 +1753,10 @@ function renderSet(){
   <p class="dim">版本 ${APP_VERSION}</p></div>`;
   const v=$('#viewSet');v.innerHTML=h;
   $('#nextT')?.addEventListener('change',e=>{S.targets[nextWk]=e.target.value;save();toast(`下週起改成 ${e.target.value}`)});
-  $('#modeDaily').onclick=()=>{S.mode='daily';save();syncTodayTarget();renderSet()};
-  $('#modeWeekly').onclick=()=>{S.mode='weekly';save();syncTodayTarget();renderSet()};
+  $('#spAdd')?.addEventListener('click',()=>{const k=$('#spD').value,t=$('#spT').value;if(!k||!t)return toast('選日期和時間');S.special=S.special||{};S.special[k]=t;save();syncTodayTarget();toast(`${md(k)} 特別日 ${t}，記得 iPhone 鬧鐘也要設`);renderSet()});
+  v.querySelectorAll('[data-spdel]').forEach(b=>b.onclick=()=>{delete S.special[b.dataset.spdel];save();syncTodayTarget();renderSet()});
+  if($('#modeDaily'))$('#modeDaily').onclick=()=>{S.mode='daily';save();syncTodayTarget();renderSet()};
+  if($('#modeWeekly'))$('#modeWeekly').onclick=()=>{S.mode='weekly';save();syncTodayTarget();renderSet()};
   v.querySelectorAll('[data-dow]').forEach(inp=>inp.onchange=()=>{if(!inp.value)return;S.days=S.days||{};S.days[inp.dataset.dow]=inp.value;save();syncTodayTarget();toast(`星期${WD[inp.dataset.dow]}改成 ${inp.value}`);renderSet()});
   v.querySelectorAll('[data-water]').forEach(b=>b.onclick=()=>{spotObj().water=b.dataset.water;save();renderSet();toast('明天起釣：'+WATER_NAME[b.dataset.water]+'的魚')});
   v.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{S.spot=b.dataset.spot;save();renderSet();toast('釣點換成：'+spotObj().name)});
