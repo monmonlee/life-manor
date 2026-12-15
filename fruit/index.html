@@ -454,8 +454,6 @@ details.menu summary span{font-size:12px;color:var(--muted)}
       <div class="grid" id="grid"></div>
     </div>
     <div class="legend" id="mlegend" style="justify-content:center;flex-wrap:wrap"></div>
-    <p class="tip" style="text-align:center">每列右側的數字是那一週的完成數。</p>
-    <p class="tip" style="text-align:center">點任何一天，會跳到那一週的週卡。</p>
   </div>
 
   <div id="weekView" class="app">
@@ -858,10 +856,10 @@ const TEMPLATE_MENUS={back:[{name:'滑輪下拉',sets:3,reps:'10',kg:''},{name:'
 let sdraft=null;
 function goalBody(){
   const d=sdraft, lifts=LIFT_SLOTS.filter(x=>d.parts[x.k].on).length, total=lifts+d.cardio;
-  return `<section class="stage"><h4>重訓部位<span class="tip" style="margin-left:auto">可以改名，例如「上半身」</span></h4>
+  return `<section class="stage"><h4>重訓部位</h4>
     ${LIFT_SLOTS.map(x=>`<div class="goalrow">${icon(x.fruit)}<input id="sn-${x.k}" data-sname="${x.k}" value="${esc(d.parts[x.k].name)}" aria-label="${x.def}的名稱" placeholder="${x.def}">
       <button class="sw" role="switch" aria-checked="${d.parts[x.k].on}" data-act="stog" data-k="${x.k}" aria-label="每週練${esc(d.parts[x.k].name||x.def)}"></button></div>`).join('')}</section>
-    <section class="stage"><h4>有氧<span class="tip" style="margin-left:auto">可以改名，例如「跑步」</span></h4><div class="goalrow">${icon('banana')}<input id="cn" data-cname value="${esc(d.cardioName||'有氧')}" aria-label="有氧的名稱" placeholder="有氧"><span></span></div>
+    <section class="stage"><h4>有氧</h4><div class="goalrow">${icon('banana')}<input id="cn" data-cname value="${esc(d.cardioName||'有氧')}" aria-label="有氧的名稱" placeholder="有氧"><span></span></div>
       <div class="goalrow"><span></span><div><b>每週幾次</b><small>跑步、爬坡、飛輪、快走都算</small></div>
       <div class="cnt"><button data-act="scardio" data-d="-1" aria-label="少一次">−</button><output>${d.cardio}</output><button data-act="scardio" data-d="1" aria-label="多一次">＋</button></div></div></section>
     <section class="stage"><h4>其他</h4><div class="goalrow">${icon('peach')}<div><b>月經週期</b><small>記錄月經，自動推算四季；經期可以選🍑練輕的</small></div>
@@ -883,7 +881,6 @@ function renderSetup(){
   else body=`${dots}<section class="stage"><h4>菜單要從哪裡開始？</h4><div class="pickone" role="radiogroup">
       <button role="radio" aria-checked="${sdraft.menu==='template'}" data-act="smenu" data-v="template">用範本菜單<small>每個部位先放 3 個常見動作，之後再改成自己的</small></button>
       <button role="radio" aria-checked="${sdraft.menu==='blank'}" data-act="smenu" data-v="blank">從空白開始<small>練的時候再一個一個加</small></button></div></section>
-    <p class="tip" style="text-align:center">之後都可以在「每週目標」和「編輯菜單」修改。</p>
     <button class="stamp-btn" data-act="sdone">開始使用</button>`;
   return body;
 }
@@ -920,7 +917,7 @@ function stageGo(s){
     inner=`<p class="timeline"><b>${hm(s.planAt)} 打算去</b> · 到現在 ${dur(mins(s.planAt,new Date().toISOString()))}</p>${painPre(s,'想到要去，覺得會多痛苦？',true)}
       <button class="go-btn" data-act="depart">出門了！</button><button class="ghost" data-act="unplan">今天先不去了</button>`;
   }else{
-    inner=`<p class="timeline">決定要去的時候先按「今天打算去」，出門時再按一次，app 會算出拖了多久。</p>${painPre(s,'想到要去，覺得會多痛苦？',true)}
+    inner=`${painPre(s,'想到要去，覺得會多痛苦？',true)}
       <div class="btnrow"><button class="ghost" data-act="plan">今天打算去</button><button class="go-btn" style="padding:10px;font-size:15px" data-act="depart">已經出門了</button></div>
       <p class="tip">很抗拒的話：熱身完做第一個動作，就可以打卡。</p>`;
   }

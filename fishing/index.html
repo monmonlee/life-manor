@@ -1695,7 +1695,6 @@ function renderSet(){
   <h2>「${esc(sp0.name)}」的範本</h2>`+
   TPL_GROUPS.map(([g,gn,list])=>`<div class="sub" style="margin:12px 0 6px">${g}<span class="dim">　${gn}</span></div><div style="display:flex;flex-direction:column;gap:8px">`+
   list.map(([k,l,hint])=>{const t=sp0.tpl?.[k];return `<div class="tplrow">${t?`<img src="${t.thumb}" style="width:44px;height:44px;image-rendering:pixelated" alt="">`:'<div class="ph"></div>'}<div class="t">${l}<div class="dim">${hint}</div></div>${t?`<button data-trytpl="${k}">試拍</button>`:''}${t&&g!=='洗澡'?`<button data-untpl="${k}">刪除</button>`:''}<button data-tpl="${k}">${t?'重拍':'登記'}</button></div>`}).join('')+`</div>`).join('')+`
-  <p class="dim">範本只存成一組顏色數字和一張 16×16 的小縮圖，看不出照片內容。</p>
   <h2>其他</h2><div style="display:flex;flex-direction:column;gap:8px">
   <div class="card sub">壞夜卡：本月剩 ${Math.max(0,BAD_PER_MONTH-monthBadCount(d))} 張・手動算過：本週剩 ${Math.max(0,MANUAL_PER_WEEK-weekManualCount(d))} 次</div>
   <div class="row"><button class="btn" id="musicBtn2">配樂：${musicOn()?'開':'關'}</button><button class="btn" id="soundBtn">音效：${S.sound===false?'關':'開'}</button></div>
@@ -1737,7 +1736,6 @@ function addSpot(){
   showOv(`<div class="ovhead"><b>新增釣點</b><button class="x" id="spX" aria-label="關閉">×</button></div>
   <label class="f">名字<input id="spName" placeholder="例如：台南飯店" maxlength="12"></label>
   <label class="f" style="margin-top:12px">水域（決定釣得到哪些魚）<select id="spWater"><option value="all">溪流＋海邊</option><option value="sea">海邊／水庫</option><option value="stream">溪流</option></select></label>
-  <p class="dim">建好之後到「設定」登記這裡的浴室範本；沒有咖啡就用「水」路線。</p>
   <button class="btn primary" id="spOk" style="margin-top:12px">建立並切換過去</button>`);
   $('#spX').onclick=hideOv;
   $('#spOk').onclick=()=>{const n=$('#spName').value.trim();if(!n)return toast('取個名字');const id='s'+Date.now();S.spots[id]={name:n,water:$('#spWater').value,tpl:{}};S.spot=id;save();hideOv();showTab('Set')};
@@ -1772,7 +1770,6 @@ function onboarding(step=0){
     <div class="card sub" style="line-height:1.7">iPhone 鬧鐘設這個時間、<b>只設一顆、關掉貪睡</b>，手機放在離床最遠的地方充電。</div>
     <button class="btn primary" id="obNext">下一步</button></div>`,
    ()=>`<div class="catch" style="text-align:left;align-items:stretch"><div style="font-size:20px;font-weight:700">登記家裡的浴室範本</div>
-    <p class="sub">洗澡路線要拿這三張來比對。現在就可以拍；也可以之後再到設定登記。</p>
     <div style="display:flex;flex-direction:column;gap:8px">${SHOWER_TPL.map(([k,l,hint])=>`<div class="tplrow"><div class="t">${l}<div class="dim">${hint}</div></div><button data-obtpl="${k}">${S.spots.home.tpl?.[k]?'已登記 ✓':'登記'}</button></div>`).join('')}</div>
     <button class="btn primary" id="obNext">完成</button></div>`
   ];
@@ -1864,8 +1861,7 @@ function renderNight(anim){
   <details class="ntd"><summary><span class="k">工具箱</span><span class="v">${NT_TIERS[cur][0]}・收工 ${n} 晚${nx?`・再 ${nx[1]-n} 晚升${nx[0]}`:''}</span></summary>
     <div class="ntin"><div class="nttiers">${NT_TIERS.map((t,i)=>`<div class="${i===cur?'now':''}"><i style="background:${t[2]}"></i><b>${t[0]}</b>${t[1]?t[1]+' 晚':'起點'}</div>`).join('')}</div><div class="ntbar"><i style="width:${nx?((n-NT_TIERS[cur][1])/(nx[1]-NT_TIERS[cur][1])*100):100}%"></i></div></div></details>
   <details class="ntd"><summary><span class="k">最近 7 晚</span><span class="v"><span class="ntdots">${last.map(x=>`<i class="${!x.doneAt?'':x.gold?'g':'s'}"></i>`).join('')}</span></span></summary>
-    <div class="ntin">${[...last].reverse().map(x=>`<div class="ntrow"><span class="dd">${x.day.slice(5).replace('-','/')}</span>${x.doneAt?`<span>收工 ${hm(x.doneAt)}</span><span class="dd">入睡 ~${hm(x.doneAt+NT_READ*MIN)}</span><span class="rod ${x.gold?'g':'s'}">${x.gold?'金竿':'銀竿'}</span>`:'<span class="dd">沒收工</span><span></span><span></span>'}</div>`).join('')}
-    <p class="ntnote">金竿＝01:00 前收工，隔天早上釣到魚時多送一條圖鑑還沒有的魚；銀竿＝有收工但晚了。事項名稱可以在「設定」改。</p></div></details>
+    <div class="ntin">${[...last].reverse().map(x=>`<div class="ntrow"><span class="dd">${x.day.slice(5).replace('-','/')}</span>${x.doneAt?`<span>收工 ${hm(x.doneAt)}</span><span class="dd">入睡 ~${hm(x.doneAt+NT_READ*MIN)}</span><span class="rod ${x.gold?'g':'s'}">${x.gold?'金竿':'銀竿'}</span>`:'<span class="dd">沒收工</span><span></span><span></span>'}</div>`).join('')}</div></details>
   </div>`;
   NT_TOOLS.forEach(t=>{const el=document.createElement('div'),got=s.has(t.id)||closed;
     el.className='ntloose'+(got?' gone':'')+(ntSel===t.id?' sel':'');el.style.transform=`rotate(${t.rot}deg)`;

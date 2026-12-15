@@ -315,8 +315,7 @@ function drawRecipes() {
     ${!all.length ? `<div class="empty">食譜盒還是空的。<br>把食譜貼給 Claude，說「整理成廚房的食譜卡」。</div>`
       : list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty">${box}之盒還沒有卡片。</div>`}
     ${can.length ? `<h3>今天就能做<small>家裡的材料湊得齊</small></h3>${can.map(r => { const rd = readiness(r); return `<button type="button" class="rec" data-open="${r.id}"><div class="img"><div class="plate">${plateOf(r)}</div></div><div><p>家裡有 ${rd.got.length}/${rd.need.length} 樣</p><b>${esc(r.name)}</b>${rd.subs.map(o => `<span class="sub">↻ 用${esc(o.st.sub)}代替${esc(norm(o.x.n))}</span> `).join("")}<p>🔪 ${r.prepMin ?? "?"} 分・🔥 ${r.cookMin ?? "?"} 分・${r.kcal || "?"} 大卡</p></div></button>` }).join("")}` : ""}
-    ${harvest(all)}
-    <p class="muted" style="margin-top:16px">吃了食譜上的菜，到吃飯簿「常吃的」最上面點 📖 那道就好，這裡會自動算「吃過了」。</p>`;
+    ${harvest(all)}`;
 }
 function harvest(all) {
   if (!all.length) return "";
@@ -325,7 +324,7 @@ function harvest(all) {
   const protein = month.reduce((s, a) => s + ((all.find(x => x.id === a.id) || {}).protein || 0), 0);
   const got = new Set(eaten.map(x => x.id)), top = Object.entries(tally).sort((a, b) => b[1] - a[1]).slice(0, 3);
   return `<div class="harv"><h3 style="margin:0">🧺 這個月的收穫<small>吃了 ${month.length} 次</small></h3>
-    ${month.length ? `<div class="hg">${protein ? `<div><b>${protein}g</b>💪 蛋白質</div>` : ""}${top.map(([k, n]) => `<div><b>${n} 次</b>${esc(k)}</div>`).join("")}</div>` : `<p class="muted" style="margin-top:6px">在吃飯簿記了食譜上的菜，好處就會收進這裡。</p>`}
+    ${month.length ? `<div class="hg">${protein ? `<div><b>${protein}g</b>💪 蛋白質</div>` : ""}${top.map(([k, n]) => `<div><b>${n} 次</b>${esc(k)}</div>`).join("")}</div>` : ""}
     <p class="muted" style="margin-top:8px">食譜盒已經收集 ${all.filter(r => got.has(r.id)).length} / ${all.length} 張</p></div>`;
 }
 
@@ -429,7 +428,6 @@ function drawStock() {
     const G = ["醬", "油", "粉・乾貨", "其他"];
     $("main").innerHTML = head + `<form class="add" id="seaAdd"><input id="seaIn" placeholder="例如 醬油、七味粉" maxlength="20" autocomplete="off"><button>加入</button></form>
       ${G.map(g => { const its = sea.filter(s => (s.g || SEAG(s.n)) === g).sort((a, b) => a.n.localeCompare(b.n)); return its.length ? `<h4 class="shg">${g}</h4><div class="chips">${its.map(s => `<button type="button" class="chip${s.left === 1 ? " low" : s.left === 0 ? " out" : ""}" data-sea="${s.id}">${esc(s.n)}${LV[s.left] ?? ""}${seaEdit ? " ✕" : ""}</button>`).join("")}</div>` : "" }).join("") || `<div class="empty">調味料架還是空的，上面加幾樣家裡有的。</div>`}
-      <p class="tipc">點一下換狀態：有 → 快沒了 → 沒了（自動加進買菜清單）→ 有。<br>不用記期限，也不用記剩多少。做菜比對時調味料都算家裡有，除非標了「沒了」。</p>
       <button type="button" class="mini" id="seaEd">${seaEdit ? "整理好了" : "✎ 整理（拿掉不要的）"}</button>`;
     return;
   }
