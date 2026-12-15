@@ -132,6 +132,8 @@ function drawRun() {
     } else {
       cd = `<div class="cd"><b>${at + 1}</b><small>/ ${n} 站</small></div>`;
       info = st.sub ? `<small>${esc(st.sub)}</small>` : "";
+      // 起床「看一眼今天」：直接打開手機上的 Obsidian 首頁（不寫 vault 名稱，開的是最近用的那個 vault）
+      if (st.k === "look") info += `<span style="display:flex;gap:12px;margin-top:4px;font-size:13px"><a href="obsidian://open?file=${encodeURIComponent("00 - Dashboard/首頁")}" style="color:inherit">📓 打開 OB 首頁 ›</a><a href="../#today" style="color:inherit">☀️ 莊園今天 ›</a></span>`;
       if (st.k === "tmr") info += `<button id="rTmr" style="display:block;margin-top:4px;background:none;border:0;padding:0;text-decoration:underline;color:inherit;font:inherit;font-size:13px">🚪 ${X.get("out:" + TMR()) ? "明天 " + X.get("out:" + TMR()).leave + " 出門・改一下" : "明天要出門？排一下"}</button>`;
     }
     if (st.k === "late") sheet = `<div class="dock col"><div class="mid"><b>${st.ic} ${esc(st.t)}</b></div><div class="lates">${[["準時", 0], ["晚 5 分", 5], ["晚 15 分", 15], ["晚 30 分以上", 30]].map(([t, v]) => `<button class="btn p" data-late="${v}">${t}</button>`).join("")}</div></div>`;
