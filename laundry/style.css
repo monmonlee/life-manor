@@ -109,3 +109,5 @@ a.btn{text-decoration:none}
 #mus{position:fixed;z-index:65;right:12px;top:calc(env(safe-area-inset-top) + 12px);background:var(--pp);color:var(--txt);border:2px solid var(--ink);padding:0 8px;font:inherit;font-size:14px}
 #mus.on{background:var(--ink);color:var(--pp)}
 .full:not([hidden]) ~ #mus{right:auto;left:50%;transform:translateX(-50%)}
+.bk1{display:block;margin-top:6px;background:none;border:0;padding:0;color:inherit;font:inherit;font-size:13px;text-decoration:underline;opacity:.75}
+.dock.col .bk1{align-self:center}

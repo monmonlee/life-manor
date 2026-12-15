@@ -113,6 +113,21 @@ function finish(run) {
     markSlept();
   } // 睡前儀式走完＝這一天結束，過了午夜就是新的一天
 }
+// 上一步：退回上一站，連帶收回那站記下的東西（套餐打勾、歸位、遲到、走完、換日）
+function backStep() {
+  const r = getRun(); if (!r || r.at <= 0) return;
+  const day = ritDay(X.get), d = day[r.id] || { done: [] };
+  if (r.fin) {
+    delete r.fin; delete d.at;
+    if (r.id === "night") { unSleep(); const c = X.mGet("check:" + TODAY(), {}) || {}; if (c.sleep) { delete c.sleep; X.mSet("check:" + TODAY(), c) } }
+  }
+  r.at--; const st = r.list[r.at];
+  d.done = (d.done || []).filter(k => k !== st.k); day[r.id] = d; X.put("rit:" + TODAY(), day);
+  if (st.item) { const a = X.items(), it = a.find(x => x.id === st.item); if (it && it.last === TODAY()) { it.last = it.prev || null; X.saveItems(a) } }
+  if (st.k === "tidy") { X.put("tidy:" + TODAY(), null); const c = X.mGet("check:" + TODAY(), {}) || {}; if (c.tidy) { delete c.tidy; X.mSet("check:" + TODAY(), c) } }
+  if (st.k === "late") X.put("late:" + TODAY(), null);
+  X.put("rit:run", r); drawRun();
+}
 function drawRun() {
   const run = getRun(); if (!run) return close();
   const R0 = ritOf(run.id), n = run.list.length, at = run.at, full = $("full");
@@ -133,7 +148,7 @@ function drawRun() {
       : run.id === "wake" ? `<a class="btn" href="../#today">看今天要做什麼 ›</a>`
       : run.id === "out" ? `<div class="now" style="font-size:16px">路上小心！回到家記得點「回家」</div><button class="btn" id="rDone">好</button>`
       : `<button class="btn" id="rDone">回洗衣房</button>`;
-    sheet = `<div class="dock col"><div class="tk">${R0.ic} ${R0.name}</div><div class="timer" style="font-size:34px">✨ 走完了！</div>${tail}</div>`;
+    sheet = `<div class="dock col"><div class="tk">${R0.ic} ${R0.name}</div><div class="timer" style="font-size:34px">✨ 走完了！</div>${tail}<button class="bk1" id="rBack">↩ 上一步（剛剛按錯）</button></div>`;
   } else {
     const st = run.list[at];
     let cd, info;
@@ -148,8 +163,8 @@ function drawRun() {
       if (st.k === "look") info += `<span style="display:flex;gap:12px;margin-top:4px;font-size:13px"><a href="obsidian://open?file=${encodeURIComponent("00 - Dashboard/首頁")}" style="color:inherit">📓 打開 OB 首頁 ›</a><a href="../#today" style="color:inherit">☀️ 莊園今天 ›</a></span>`;
       if (st.k === "tmr") info += `<button id="rTmr" style="display:block;margin-top:4px;background:none;border:0;padding:0;text-decoration:underline;color:inherit;font:inherit;font-size:13px">🚪 ${X.get("out:" + TMR()) ? "明天 " + X.get("out:" + TMR()).leave + " 出門・改一下" : "明天要出門？排一下"}</button>`;
     }
-    if (st.k === "late") sheet = `<div class="dock col"><div class="mid"><b>${st.ic} ${esc(st.t)}</b></div><div class="lates">${[["準時", 0], ["晚 5 分", 5], ["晚 15 分", 15], ["晚 30 分以上", 30]].map(([t, v]) => `<button class="btn p" data-late="${v}">${t}</button>`).join("")}</div></div>`;
-    else sheet = `<div class="dock">${cd}<div class="mid"><b>${st.ic} ${esc(st.t)}</b>${info}</div><div class="bb"><button class="btn" id="rNext">好了</button><button class="btn p" id="rSkip">跳過</button></div></div>`;
+    if (st.k === "late") sheet = `<div class="dock col"><div class="mid"><b>${st.ic} ${esc(st.t)}</b>${at > 0 ? `<button class="bk1" id="rBack">↩ 上一步</button>` : ""}</div><div class="lates">${[["準時", 0], ["晚 5 分", 5], ["晚 15 分", 15], ["晚 30 分以上", 30]].map(([t, v]) => `<button class="btn p" data-late="${v}">${t}</button>`).join("")}</div></div>`;
+    else sheet = `<div class="dock">${cd}<div class="mid"><b>${st.ic} ${esc(st.t)}</b>${info}${at > 0 ? `<button class="bk1" id="rBack">↩ 上一步</button>` : ""}</div><div class="bb"><button class="btn" id="rNext">好了</button><button class="btn p" id="rSkip">跳過</button></div></div>`;
   }
   full.innerHTML = `<canvas id="rc"></canvas><button class="x" id="rX">✕ 先停</button><span class="hud">${R0.ic} ${R0.name}${at < n ? ` ${at + 1} / ${n}` : ""}</span>${sheet}`;
   const cv = $("rc"), sc = innerWidth / 85, H = Math.round(innerHeight / sc), dk = full.querySelector(".dock");
@@ -157,6 +172,7 @@ function drawRun() {
   const R = drawRoute(cv, n, at, run.id === "bed" || run.id === "night" ? "bed" : run.id === "wake" ? "sun" : "door", H, bot);
   placeLabels(full, cv, R, labels, goalLab); animFlag(cv, R.flagAt);
   $("rX").onclick = close;
+  if ($("rBack")) $("rBack").onclick = backStep;
   if ($("rBed")) $("rBed").onclick = () => { X.put("rit:run", null); openRit("bed") };
   if ($("rTmr")) $("rTmr").onclick = () => outSetup(TMR());
   if ($("rNoSleep")) $("rNoSleep").onclick = () => { unSleep(); X.toast("好，還算今天。真的要睡時，再點一次睡前儀式按「我要睡了」"); $("rNoSleep").remove() };
@@ -202,7 +218,7 @@ function outSetup(dk = TODAY()) {
       <div class="two"><div><label for="oA">約幾點到</label><input id="oA" type="time" value="${st.arrive}"></div>
       <div><label for="oT">路上多久（分）</label><input id="oT" type="number" inputmode="numeric" min="0" max="300" value="${st.travel}" placeholder="查一下"></div></div>
       <a class="maps" id="oM" href="https://www.google.com/maps/dir/?api=1&travelmode=transit${st.place ? "&destination=" + encodeURIComponent(st.place) : ""}" target="_blank" rel="noopener">🗺 打開 Google 地圖查路程 ›</a>
-      <div class="tgl"><button class="${st.hair ? "on" : ""}" data-t="hair">🚿 要洗頭 <small>+25 分</small></button><button class="${st.meal ? "on" : ""}" data-t="meal">🍽 要用餐 <small>+20 分</small></button></div>
+      <div class="tgl"><button class="${st.hair ? "on" : ""}" data-t="hair">${st.hair ? "✓ 🚿 要洗頭" : "🚿 不洗頭"} <small>${st.hair ? "+25 分・點一下取消" : "點一下加進來"}</small></button><button class="${st.meal ? "on" : ""}" data-t="meal">${st.meal ? "✓ 🍽 要用餐" : "🍽 不用餐"} <small>${st.meal ? "+20 分・點一下取消" : "點一下加進來"}</small></button></div>
       <div class="calc">${st.travel === "" ? `<p>填好「路上多久」就幫你倒推</p>` : `
         <p>路上 ${+st.travel} 分＋緩衝 ${buf.min} 分${buf.avg ? `<small>（最近平均晚 ${buf.avg} 分，多留一點）</small>` : ""}</p>
         <p class="res"><b>${clock(c.leave)}</b> 要出門</p>
