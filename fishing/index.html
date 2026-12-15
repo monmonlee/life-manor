@@ -382,6 +382,7 @@ body.paused *,body.paused::after{animation-play-state:paused!important}
 .ntrow .dd{color:var(--nsub)}
 .ntrow .rod{text-align:center;font-size:11px;font-weight:700;box-shadow:0 0 0 2px var(--nk)}
 .ntrow .rod.g{background:var(--nm)}.ntrow .rod.s{background:var(--ns)}
+.ladder{display:flex;gap:14px;align-items:flex-end;margin-bottom:14px}.ladder .lpix{position:relative;width:96px;height:100px;flex:none}.ladder .lpix span{position:absolute;bottom:0;left:0;line-height:0}.ladder .lpix span[data-pix=kid]{bottom:12px;left:-2px}.ladder .lpix canvas{image-rendering:pixelated;display:block}.ladder .lt{display:flex;flex-direction:column;gap:4px}.ladder .lt b{font-size:30px;line-height:1}.ladder .ld{display:inline-block;width:10px;height:10px;border:2px solid var(--line2);margin-right:3px;vertical-align:-1px}.ladder .ld.on{background:var(--accent);border-color:var(--accent)}.wrasse{display:flex;justify-content:center;margin:12px 0 4px}
 .ntnote{font-size:12px;color:var(--nsub);margin:0}
 .gold{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;background:#EEC65B;color:#2f3640;vertical-align:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}body::after{display:none}}
@@ -509,6 +510,15 @@ carp:[ // 鯉型（有鬚）：鯉、鯽、草魚、鰱
 'm.owwwwwbbbbbbbbboff',
 '...oowwwwwwwwwwoo.f.',
 '.....oowwwwwwoo.....',
+'.......f....f.......'],
+wrasse:[ // 隆頭魚：三斑海豬魚（晚起才遇得到）
+'.......ffffffff.....',
+'.....oobbbbbbbboo..f',
+'...oobbbbbbbbbbbbbff',
+'.oobebbbbbbbbbbbbpff',
+'obbbbbbbbbbbbbbbbbff',
+'.owwwwwwwwwwbbbbbof.',
+'..ooowwwwwwwwwooo.f.',
 '.......f....f.......'],
 slim:[ // 細長：香魚、溪哥、馬口魚
 '.........ff.........',
@@ -862,7 +872,8 @@ const SPECIES=[
  {"id":"scalloped_hammerhead","name":"路易氏雙髻鯊","sci":"Sphyrna lewini","fishdb":"383088","pool":["stream","sea"],"stars":5,"len":[64,301],"juv":108,"shape":"hammer","col":{"b":"#8a6a4a","o":"#3a2a1a","w":"#f4f4f0","f":"#8a6a4a","p":"#1a1a1a"},"desc":"頭像一把大鎚子；小時候成群結隊，長大卻愛獨行。","protect":1,"alias":"雙髻鯊"},
  {"id":"giant_grouper","name":"鞍帶石斑魚","alias":"龍膽石斑","sci":"Epinephelus lanceolatus","fishdb":"382543","pool":["stream","sea"],"stars":5,"len":[40,189],"juv":68,"shape":"grouper","col":{"b":"#4a3a2a","o":"#1e160e","w":"#6a5a48","f":"#2e2418","p":"#2e2418"},"desc":"小時候黃底配黑斑，長成大傢伙後變成一身暗褐色。"},
  {"id":"humphead_wrasse","name":"曲紋唇魚","alias":"蘇眉","sci":"Cheilinus undulatus","fishdb":"381941","pool":["sea"],"stars":5,"len":[34,160],"juv":57,"shape":"bream","col":{"b":"#2a9a8a","o":"#10443c","w":"#5ab8a8","f":"#2a9a8a","p":"#3a1a4a"},"pat":"line","desc":"個性溫和又愛親近人，但牠是保育類，禁止捕捉喔！","protect":1},
- {"id":"whale_shark","name":"鯨鯊","sci":"Rhincodon typus","fishdb":"383137","pool":["sea"],"stars":5,"len":[300,1400],"juv":500,"shape":"whale","col":{"b":"#4a5a7a","o":"#1e2638","w":"#8a96a8","f":"#4a5a7a","p":"#ffffff"},"pat":"spot","desc":"世界上體型最大的魚，可長到約20公尺，卻只愛吃浮游生物。","protect":1}
+ {"id":"whale_shark","name":"鯨鯊","sci":"Rhincodon typus","fishdb":"383137","pool":["sea"],"stars":5,"len":[300,1400],"juv":500,"shape":"whale","col":{"b":"#4a5a7a","o":"#1e2638","w":"#8a96a8","f":"#4a5a7a","p":"#ffffff"},"pat":"spot","desc":"世界上體型最大的魚，可長到約20公尺，卻只愛吃浮游生物。","protect":1},
+ {"id":"threespot_wrasse","name":"三斑海豬魚","sci":"Halichoeres trimaculatus","pool":[],"late":true,"stars":2,"len":[10,27],"juv":9,"shape":"wrasse","col":{"b":"#b9d58a","o":"#2e4a2a","w":"#eef4d8","f":"#e48aa8","p":"#14223A"},"pat":"none","desc":"晚上鑽進沙裡睡，早上照到光才出來。晚起的日子，牠還在沙裡等你。"}
 ];
 const RODS=[[0,'竹竿'],[5,'碳纖竿'],[15,'溪流竿'],[30,'海釣竿'],[50,'黃金竿'],[80,'傳說竿']];
 const FORM_NAME={a:'成魚',j:'幼魚',b:'婚姻色',m:'雄魚',f:'雌魚'};
@@ -924,8 +935,28 @@ function weeklyTarget(dstr){
   let t=null;for(const k of keys){if(k<=wk)t=S.targets[k]}
   return t||S.targets[keys[0]]||'08:30';
 }
+// 起床樓梯（12/16）：從 11:00 起，連續 2 天準時上鉤就早 15 分，最早到 goal；沒起來只是連續歸零、不往回；晚起釣到海豬魚連續不斷
+const LADDER_STEP=15, toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m}, toHM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function ladderAt(dstr){
+  const L=S.ladder;if(!L?.on||dstr<L.start)return null;
+  const goal=toMin(L.goal);let t=toMin(L.t0),streak=0;
+  for(let d=L.start;d<dstr;d=ymd(addDays(parseYmd(d),1))){const r=getDay(d);
+    if(r?.hookAt){streak++;if(streak>=2){if(t>goal){t=Math.max(goal,t-LADDER_STEP);streak=0}else streak=2}}
+    else if(!r?.late?.wrasse)streak=0}
+  return {t:toHM(t),streak,lv:Math.round((toMin(L.t0)-t)/LADDER_STEP)+1,next:t>goal?toHM(Math.max(goal,t-LADDER_STEP)):null};
+}
+const STAIR=['.............ggg','.............ggg','..........gggggg','..........gggggg','.......ggggggggg','.......ggggggggg','....gggggggggggg','....gggggggggggg','yyyygggggggggggg','yyyygggggggggggg'];
+const KID=['...ooo...','..ohhho..','.ohhhhho.','.ohsssho.','.osesesо.'.replace('о','o'),'..ossso..','...ooo...','..obbbo..','.obbbbbo.','.obbbbbo.','..obbbo..','..oo.oo..'];
+function pixCanvas(map,col,k){const c=document.createElement('canvas');c.width=map[0].length*k;c.height=map.length*k;const x=c.getContext('2d');
+  map.forEach((row,yy)=>[...row].forEach((ch,xx)=>{if(col[ch]){x.fillStyle=col[ch];x.fillRect(xx*k,yy*k,k,k)}}));return c}
+function ladderBlock(d,rec,now){
+  const day=rec?.final||now>atTime(d,rec?.target||targetFor(d))+HOOK_LATE*MIN?ymd(addDays(parseYmd(d),1)):d, L=ladderAt(day);if(!L)return '';
+  const dots='<i class="ld on"></i>'.repeat(L.streak)+'<i class="ld"></i>'.repeat(Math.max(0,2-L.streak));
+  return `<div class="card ladder"><div class="lpix"><span data-pix="stair"></span><span data-pix="kid"></span></div><div class="lt"><span class="dim">起床樓梯・第 ${L.lv} 階${day!==d?'・明天':''}</span><b>${L.t}</b><span>${L.next?`釣到 ${dots} 再 ${2-L.streak} 天 → ${L.next}`:'爬到頂了，就停在這裡'}</span></div></div>`;
+}
 // 每天自訂（星期幾各自一個時間）；沒設的那天用每週目標
 function targetFor(dstr){
+  const lad=ladderAt(dstr);if(lad)return lad.t;
   if(S.mode!=='weekly'){const t=S.days?.[parseYmd(dstr).getDay()];if(t)return t}
   return weeklyTarget(dstr);
 }
@@ -985,7 +1016,7 @@ function catchFish(rec,ch){
   if(dow===0){let hits=0;for(let i=1;i<=6;i++){const r=getDay(ymd(addDays(parseYmd(rec.date),-i)));if(r?.hookAt)hits++}big=hits>=4}
   // 魚池：釣點的水域＋這個月有出現的魚（季節魚只在牠的月份出現，當季機率稍高）
   const spotDef=S.spots[rec.spot]||S.spots.home, water=spotDef.water||'stream';
-  const pool=SPECIES.filter(s=>(water==='all'||s.pool.includes(water))&&(!s.months||s.months.includes(month)));
+  const pool=SPECIES.filter(s=>!s.late&&(water==='all'||s.pool.includes(water))&&(!s.months||s.months.includes(month)));
   const r=rng(rec.date+ch+rec.hookAt);
   const w=x=>(x.stars===1?10:x.stars===2?5*mul:x.stars===3?2*mul:x.stars===4?.6*mul:.25*mul)*(x.months?1.5:1);
   let s=pickW(pool,w,r);
@@ -1101,7 +1132,7 @@ function renderToday(){
   else if(now>T+HOOK_LATE*MIN) h+=missedBlock(d,target)+tomorrowBlock(d);
   else h+=beforeBlock(d,target);
   const busy=rec?.hookAt&&!rec.final || (!rec?.final&&now>=T-HOOK_EARLY*MIN&&now<=T+HOOK_LATE*MIN);
-  if(!busy)h=readyBlock(d)+backupBlock(d)+sleepBlock(now)+h+diaryBlock(now);
+  if(!busy)h=ladderBlock(d,rec,now)+readyBlock(d)+backupBlock(d)+sleepBlock(now)+h+diaryBlock(now);
   h+=weekBlock(d)+trendBlock(d);
   v.innerHTML=h;
   v.querySelector('#sleepBtn')?.addEventListener('click',()=>{saveSleep(Date.now());sfx('tap');toast('晚安，記下來了');renderToday()});
@@ -1122,6 +1153,7 @@ function renderToday(){
     dd.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{sfx('tap');const on=b.classList.contains('on');dd.querySelectorAll('[data-score]').forEach(x=>x.classList.remove('on'));if(!on)b.classList.add('on');put()})}
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='set')showTab('Set');else if(g==='night')showTab('Night');else if(g==='home')showHomeHelp();else if(g==='alarm'){S.alarmOk=true;save();renderToday();toast('好，明天鬧鐘響了就打開晨釣')}else if(g==='backup')exportData();else if(g==='safari'){S.safariOk=true;save();renderToday();toast('好，之後都從 Safari 玩')}});
   // 放上像素魚
+  v.querySelectorAll('[data-pix]').forEach(el=>el.appendChild(el.dataset.pix==='kid'?pixCanvas(KID,{o:'#0E1828',h:'#3a2a20',s:'#e8c7a8',e:'#0E1828',b:'#F2A65A'},3):pixCanvas(STAIR,{g:'#4A6690',y:'#F2A65A'},6)));
   v.querySelectorAll('[data-fish]').forEach(el=>{const f=JSON.parse(el.dataset.fish);el.appendChild(fishCanvas(f,+el.dataset.cell||6))});
   v.querySelectorAll('[data-bait]').forEach(b=>b.onclick=()=>toggleBait(b.dataset.bait,b.dataset.for));
   v.querySelectorAll('[data-shoot]').forEach(b=>b.onclick=()=>shoot(b.dataset.shoot));
@@ -1367,7 +1399,7 @@ function setupCarousel(root){
 }
 function finalBlock(rec){
   const main=rec.fish.filter(f=>!f.gold).length,gb=rec.fish.length-main;
-  const head=rec.status==='caught'?(main>1?`釣起來了！雙餌 ×${main}`:'釣起來了！')+(gb?'＋金竿':''):rec.status==='splash'?'準時起床，魚脫鉤了':rec.late?.doneAt?'魚跑了，但你做完了':'今天魚跑了';
+  const head=rec.status==='caught'?(main>1?`釣起來了！雙餌 ×${main}`:'釣起來了！')+(gb?'＋金竿':''):rec.status==='splash'?'準時起床，魚脫鉤了':rec.late?.wrasse?'晚起，釣到三斑海豬魚':rec.late?.doneAt?'魚跑了，但你做完了':'今天魚跑了';
   const extra=rec.status==='miss'&&!rec.fish.length?lateBlock(rec):'';
   const wake=rec.status==='miss'&&!rec.wakeAt&&!rec.late?`<div class="tplrow" style="margin-top:10px"><div class="t">幾點起床的？<div class="dim">預設是現在，可以改成實際起床的時間</div></div><input type="time" id="wakeT" value="${hm(Date.now())}" aria-label="起床時間" style="width:110px;min-height:40px;background:var(--panel2);border:2px solid var(--line2);color:var(--text);font-size:15px"></div><button class="btn" id="wakeBtn" style="margin-top:8px">記錄起床時間</button>`:'';
   return `<h2 style="text-align:center;color:var(--accent);font-weight:700;font-size:15px">${head}</h2>${cardsHTML(rec)}${extra}${wake}
@@ -1375,13 +1407,15 @@ function finalBlock(rec){
   <button class="btn primary" id="dayShare" style="margin-top:14px">分享到 IG 限動（摯友）</button>
   ${rec.status!=='caught'?'<p class="dim" style="text-align:center">空水面也發：週日的週漁獲卡會留下這一格。唯一的規則是不要連續兩天。</p>':''}`;
 }
+const WRASSE_MIN=60; // 目標後 60 分鐘內開始晚起路線，做完釣到三斑海豬魚
 // 晚起路線：魚跑了也能照路線拍完，記起床時間和完成幾步（不釣魚、不算準時）
 function lateUsable(rec){const ok=c=>c!=='shower'||hasShowerTpl();const mine=(rec.bait||[]).filter(ok);return [...mine,...Object.keys(CHAINS).filter(c=>ok(c)&&!mine.includes(c))]}
 function lateDesc(L){const names=L.bait.map(c=>CHAINS[c].name).join('、');return `魚跑了，但起床後該做的事都做完了：${names}，${hm(L.start)}–${hm(L.doneAt)}。起床這件事，今天一樣做到了。`}
 function lateBlock(rec){
   const L=rec.late;
   if(!L){const opts=lateUsable(rec);
-    return `<div class="card" style="margin-top:14px"><b>魚跑了，事情還是可以做</b><p class="dim" style="margin:6px 0 10px">照路線拍完，會記下起床時間和完成幾步。不會釣到魚，做完蓋一個「晚起但有做完」。</p>
+    const left=Math.ceil((atTime(rec.date,rec.target)+WRASSE_MIN*MIN-Date.now())/MIN);
+    return `<div class="card" style="margin-top:14px">${left>0?`<b>大魚游走了，三斑海豬魚還在沙裡</b><div class="wrasse" data-fish='{"sp":"threespot_wrasse","form":"a","cm":14}' data-cell="5"></div><p class="dim" style="margin:6px 0 10px">${left} 分鐘內開始照路線拍，就釣得到牠。</p>`:`<b>魚跑了，事情還是可以做</b><p class="dim" style="margin:6px 0 10px">照路線拍完，蓋一個「晚起但有做完」。</p>`}
     <div style="display:flex;flex-direction:column;gap:10px">${opts.map((ch,i)=>`<button class="btn ${i?'':'primary'}" data-late="${ch}">拍${CHAINS[ch].steps[0].label}（${CHAINS[ch].name}）</button>`).join('')}</div></div>`}
   let total=0,done=0;
   const chains=L.bait.map(ch=>{
@@ -1413,7 +1447,13 @@ function commitLate(d,ch,step,sig){
   if(!rec.wakeAt)rec.wakeAt=now;
   const first=L.shots.length===1;
   if(!L.doneAt&&L.bait.every(c=>L.shots.filter(s=>s.ch===c).length>=CHAINS[c].steps.length))L.doneAt=now;
+  let wr=null;
+  if(L.doneAt===now&&!rec.fish.length&&L.start<=atTime(d,rec.target)+WRASSE_MIN*MIN){
+    const r=rng(d+'wrasse'),f={sp:'threespot_wrasse',form:'a',cm:Math.round(10+17*r()),ch,big:false,at:now,late:true};
+    rec.fish.push(f);L.wrasse=true;const dex=store.get('dex')||{},k=fishKey(f),isNew=!dex[k];dex[k]=dex[k]||{n:0,first:d};dex[k].n++;store.set('dex',dex);wr={f,isNew};
+  }
   putDay(d,rec);hideOv();
+  if(wr){sfx('hook');return showCatch(wr,rec)}
   if(L.doneAt===now){sfx('hook');toast('做完了！晚起但有做完',3200)}
   else{sfx('click');toast(first?'開始了，起床時間記成 '+hm(rec.wakeAt):'記下來了，繼續')}
 }
@@ -1950,7 +1990,7 @@ try{if(S&&!S.wake1030V){S.mode='daily';S.days={};for(let w=0;w<7;w++)S.days[w]='
 // 11/02：家裡的釣點改成溪流＋海邊都釣得到（真魚圖鑑上線時）
 try{if(S&&S.spots?.home&&!S.homeAllV){if((S.spots.home.water||'stream')==='stream')S.spots.home.water='all';S.homeAllV=1;save()}}catch(e){}
 if(!S){S={mode:'daily',targets:{},bait:['shower','coffee'],spot:'home',spots:{home:{name:'家',water:'all',tpl:{}}},sound:true,created:ymd(new Date())};S.targets[weekKey(new Date())]='08:30';save();showTab('Today');onboarding()}
-else showTab(location.hash==='#night'?'Night':'Today');
+else{if(!S.ladder){S.ladder={on:true,start:ymd(new Date()),t0:'11:00',goal:'08:30'};save()}showTab(location.hash==='#night'?'Night':'Today')}
 syncMusBtn();setSession();
 checkUpdate();
 try{navigator.storage?.persist?.()}catch(e){}
