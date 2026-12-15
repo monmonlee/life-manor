@@ -57,6 +57,11 @@ input,textarea,select{border-radius:0;border:2px solid var(--ink);background:#ff
 .sig{text-align:right;font-style:italic;margin-top:8px}
 .lt+.lt{margin-top:22px;padding-top:16px;border-top:1.5px solid rgba(43,38,34,.35)}
 .lt h2{font-weight:400;font-size:17px}
+.wk{border:2px solid var(--ink);padding:10px 12px;margin-top:12px;background:rgba(255,255,255,.35)}
+.wk summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;font-size:16px}.wk summary::-webkit-details-marker{display:none}
+.wk summary i{font-style:normal;font-size:12.5px;opacity:.75}.wk[open] summary{margin-bottom:6px}
+.ach{list-style:none;padding:0;margin:10px 0 0;border-top:1.5px dashed rgba(43,38,34,.35);padding-top:8px}
+.ach li{display:flex;align-items:center;gap:8px;font-size:14.5px;padding:3px 0}.ach li span{width:22px;text-align:center;flex:none}.ach li img{width:20px;height:20px;image-rendering:pixelated}
 .lt .when{font-size:12.5px;opacity:.7}
 .saved{font-size:12px;opacity:.7;margin-left:8px}
 .per{margin:4px 0 14px;padding:10px 12px;border:2px solid var(--ink);border-radius:0;background:var(--row)}
@@ -135,15 +140,41 @@ function drawCycle() {
   $("cycle").innerHTML = `<h1>經期</h1><div class="sub">花園的斷食目標、莊園的季節都照這裡算</div>${perCard()}`;
 }
 
+// 12/16 日記改版：每週一封（成就清單莊園自己算＋Claude 每週一早上寫的信），季信收在最下面
+const RJ = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
+const monOf = d => { const x = parse(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return ymd(x) };
+const RIT_ZH = { wake: "起床", out: "出門", home: "回家", bed: "睡前準備", night: "晚安" };
+function weekAch(mon) {
+  const ds = days(mon, ymd(addDays(parse(mon), 6))).filter(d => d <= today), A = [];
+  rules().forEach(r => { const n = ds.filter(d => kept(r, d) === true).length; if (n) A.push([ruleIcon(r), `${esc(r.name)} 守住 ${n} 天`]) });
+  const rc = {}; ds.forEach(d => Object.entries(RJ("laundry:rit:" + d) || {}).forEach(([k, v]) => { if (v && v.at) rc[k] = (rc[k] || 0) + 1 }));
+  const rn = Object.values(rc).reduce((a, b) => a + b, 0);
+  if (rn) A.push(["🧺", `走完儀式 ${rn} 次（${Object.entries(rc).map(([k, n]) => `${RIT_ZH[k] || k} ${n}`).join("・")}）`]);
+  let fd = 0, ff = 0, lt = 0; ds.forEach(d => { const f = RJ("fishing:day:" + d) || {}; if (f.status === "caught") { fd++; ff += (f.fish || []).length } else if (f.late && f.late.doneAt) lt++ });
+  if (fd) A.push(["🐟", `準時上鉤 ${fd} 天，釣到 ${ff} 條魚`]); if (lt) A.push(["🌤", `晚起也走完路線 ${lt} 天`]);
+  const w = RJ("fruit:week:" + mon) || {}, mv = (w.lifts ? Object.values(w.lifts).filter(x => x && x.done).length : 0) + (w.climbs ? w.climbs.filter(x => x && x.done).length : 0);
+  if (mv) A.push(["🍎", `運動 ${mv} 次`]);
+  const back = returns(ds[0], ds[ds.length - 1]); if (back.length) A.push(["🌱", back.length === 1 ? "離開過一次，又回來了" : `離開過 ${back.length} 次，每次都回來了`]);
+  return A;
+}
+function weekCard(mon, open) {
+  const end = ymd(addDays(parse(mon), 6)), cur = end >= today, A = weekAch(mon), L = getK("wletter:" + mon);
+  if (!A.length && !L && !cur) return "";
+  const letterHtml = L && L.text ? `<div class="letter">${L.text.split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join("")}<div class="sig">── 莊園</div></div>`
+    : cur ? "" : `<div class="when">這週的信還在路上，週一早上寄到</div>`;
+  return `<details class="wk"${open ? " open" : ""}><summary><b>${nice(mon)} – ${nice(end)}</b>${cur ? "<i>這週・進行中</i>" : L ? "<i>✉️</i>" : ""}</summary>
+    ${letterHtml}${A.length ? `<ul class="ach">${A.map(([ic, t]) => `<li><span>${ic}</span>${t}</li>`).join("")}</ul>` : `<div class="when">還沒有紀錄，慢慢來</div>`}</details>`;
+}
 function drawLetters() {
+  const mons = []; for (let m = monOf(today), i = 0; i < 8; i++, m = ymd(addDays(parse(m), -7))) mons.push(m);
+  let opened = false;
+  const weeks = mons.map(m => { const cur = ymd(addDays(parse(m), 6)) >= today, o = !cur && !opened; const h = weekCard(m, o); if (h && o) opened = true; return h }).join("");
   const done = cycles().filter(c => c.end && c.end < today).slice(-6).reverse();
-  if (!done.length) { $("letters").innerHTML = `<h1>信</h1><div class="sub">每一季結束時，莊園寫給你的信</div><div class="note">這一季結束時（下次月經第一天），第一封信就會寄到。</div>`; return }
-  $("letters").innerHTML = `<h1>信</h1><div class="sub">每一季結束時，莊園寫給你的信</div>` + done.map(c => {
-    const reply = getK("reply:" + c.start, "");
-    return `<div class="lt"><h2>${nice(c.start)} – ${nice(c.end)} 的信</h2><div class="when">${nice(ymd(addDays(parse(c.end), 1)))} 寫的</div>
-     <div class="letter"><p>給 Monmon：</p>${letter(c).map(p => `<p>${esc(p)}</p>`).join("")}<div class="sig">── 莊園</div></div>
-     <label for="re-${c.start}">回信給下一季的自己</label><textarea id="re-${c.start}" data-c="${c.start}">${esc(reply)}</textarea><span class="saved" id="sv-${c.start}"></span></div>`;
-  }).join("");
+  const seasons = done.map(c => `<div class="lt"><h2>${nice(c.start)} – ${nice(c.end)} 的信</h2>
+     <div class="letter">${letter(c).map(p => `<p>${esc(p)}</p>`).join("")}<div class="sig">── 莊園</div></div>
+     <label for="re-${c.start}">回信給下一季的自己</label><textarea id="re-${c.start}" data-c="${c.start}">${esc(getK("reply:" + c.start, ""))}</textarea><span class="saved" id="sv-${c.start}"></span></div>`).join("");
+  $("letters").innerHTML = `<h1>日記</h1><div class="sub">每週一早上，莊園寫一封信給你</div>${weeks}
+    ${done.length ? `<details class="wk seas"><summary><b>季信</b><i>${done.length} 封</i></summary>${seasons}</details>` : ""}`;
   $("letters").querySelectorAll("textarea").forEach(t => t.oninput = () => { clearTimeout(t._t); t._t = setTimeout(() => { setK("reply:" + t.dataset.c, t.value); $("sv-" + t.dataset.c).textContent = "存好了" }, 600) });
 }
 const draw = () => { drawCycle(); drawLetters() };
