@@ -112,6 +112,8 @@ function close() { $("full").hidden = true; clearInterval(tmr); clearInterval(fl
 function markDone(run, st) {
   const day = ritDay(X.get), d = day[run.id] = day[run.id] || { done: [] };
   if (!d.done.includes(st.k)) d.done.push(st.k);
+  // 12/17 記時間：s＝這個儀式按開始的時間，t＝每一站按完成的時間（以後做路徑分析用）
+  if (!d.s) d.s = run.start; d.t = d.t || {}; d.t[st.k] = Date.now();
   X.put("rit:" + TODAY(), day);
   if (st.item) { const a = X.items(), it = a.find(x => x.id === st.item); if (it && it.last !== TODAY()) { it.prev = it.last; it.last = TODAY(); X.saveItems(a) } }
   if (st.k === "tidy") {
@@ -121,7 +123,7 @@ function markDone(run, st) {
 }
 function finish(run) {
   const day = ritDay(X.get), d = day[run.id] = day[run.id] || { done: [] };
-  d.at = Date.now(); X.put("rit:" + TODAY(), day); X.put("rit:run", null);
+  d.at = Date.now(); if (!d.s) d.s = run.start; X.put("rit:" + TODAY(), day); X.put("rit:run", null);
   if (run.id === "night") {
     // 12 點前走完晚安儀式 → 守則「12 點前睡」自動勾；過了 12 點就不勾，也不算失敗
     if (new Date().getHours() >= 18) { const c = X.mGet("check:" + TODAY(), {}) || {}; if (!c.sleep) { c.sleep = true; X.mSet("check:" + TODAY(), c) } }
@@ -137,7 +139,7 @@ function backStep() {
     if (r.id === "night") { unSleep(); const c = X.mGet("check:" + TODAY(), {}) || {}; if (c.sleep) { delete c.sleep; X.mSet("check:" + TODAY(), c) } }
   }
   r.at--; const st = r.list[r.at];
-  d.done = (d.done || []).filter(k => k !== st.k); day[r.id] = d; X.put("rit:" + TODAY(), day);
+  d.done = (d.done || []).filter(k => k !== st.k); if (d.t) delete d.t[st.k]; day[r.id] = d; X.put("rit:" + TODAY(), day);
   if (st.item) { const a = X.items(), it = a.find(x => x.id === st.item); if (it && it.last === TODAY()) { it.last = it.prev || null; X.saveItems(a) } }
   if (st.k === "tidy") { X.put("tidy:" + TODAY(), null); const c = X.mGet("check:" + TODAY(), {}) || {}; if (c.tidy) { delete c.tidy; X.mSet("check:" + TODAY(), c) } }
   if (st.k === "late") X.put("late:" + TODAY(), null);
@@ -160,7 +162,7 @@ function drawRun() {
   if (at >= n) {
     const tail = run.id === "night" ? `<a class="btn" href="../fishing/#night">🎣 去晨釣看書、睡覺</a><button class="lnk" id="rNoSleep" style="background:none;border:0;text-decoration:underline;color:inherit;font:inherit;font-size:13px">還沒要睡，先不換到明天</button>`
       : run.id === "home" && !(ritDay(X.get).bed || {}).at && (new Date().getHours() >= 23 || new Date().getHours() < 6) ? `<button class="btn" id="rBed">🪥 接著做睡前準備 ›</button><button class="btn p" id="rDone">先休息一下</button>`
-      : run.id === "bed" && lateBed ? `<div class="now" style="font-size:16px">準備好了 ✨<br><small>接著說晚安，只剩兩站</small></div><button class="btn p" id="rNight">🌙 接著說晚安 ›</button><button class="btn" id="rTmr">🚪 ${X.get("out:" + TMR()) ? "改明天的出門" : "明天要出門？排一下"}</button>`
+      : run.id === "bed" && lateBed ? `<div class="now" style="font-size:16px">準備好了 ✨<br><small>${X.mGet("self:" + TODAY(), null) ? "接著說晚安，只剩兩站" : "接下來是你的自己時間"}</small></div>${X.mGet("self:" + TODAY(), null) ? "" : `<a class="btn p" href="../#today">🎮 開始自己時間 ›</a>`}<button class="btn${X.mGet("self:" + TODAY(), null) ? " p" : ""}" id="rNight">🌙 ${X.mGet("self:" + TODAY(), null) ? "接著說晚安" : "不用，直接說晚安"} ›</button><button class="btn" id="rTmr">🚪 ${X.get("out:" + TMR()) ? "改明天的出門" : "明天要出門？排一下"}</button>`
       : run.id === "bed" ? `<div class="now" style="font-size:16px">準備好了，去講電話吧 📞</div><button class="btn" id="rDone">好</button><button class="btn p" id="rTmr">🚪 ${X.get("out:" + TMR()) ? "改明天的出門" : "明天要出門？排一下"}</button>`
       : run.id === "wake" ? `<a class="btn" href="../#today">看今天要做什麼 ›</a>`
       : run.id === "out" ? `<div class="now" style="font-size:16px">路上小心！回到家記得點「回家」</div><button class="btn" id="rDone">好</button>`
