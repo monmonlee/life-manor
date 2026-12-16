@@ -66,6 +66,7 @@ const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clea
 const TODAY = ymd(now()), md = d => Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
 
 const YEAR = "2027", K = "vision:" + YEAR;
+setK("towerSeen:" + TODAY.slice(0, 7), TODAY); // 月底提醒用：這個月來看過了
 const DEPTS = [["work","🏢","工作部"],["know","📚","知識部"],["school","🎓","學校部"],["money","💰","金錢部"],["health","💪","健康部"],["make","🦎","創作部"],["life","🏡","生活部"],["fun","🎮","娛樂部"]];
 const V = () => ({ word: "", photos: [], goals: {}, focus: [], ...(getK(K) || {}) });
 let edit = null; // {type:"goal", id} | {type:"word"} | {type:"photo", id}

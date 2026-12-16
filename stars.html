@@ -50,13 +50,15 @@ textarea{min-height:64px;resize:vertical}
 <script type="module">
 import { getK, setK, pull } from "./lib/care.js";
 import { applyTheme } from "./lib/pixel.js";
-import { ymd, now } from "./lib/season.js";
+import { ymd, now, sleptNow } from "./lib/season.js";
 applyTheme();
 const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").hidden = true, 2400) };
 const TODAY = ymd(now()), md = d => Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
 
 let kind = "感恩", showAll = false;
+// 說完晚安（已經換日）才丟的星星，算在昨天晚上
+const DAY = sleptNow() ? ymd(new Date(Date.now() - 6 * 36e5)) : TODAY;
 const L = () => getK("stars", []) || [];
 // 像素許願井，井裡的星星數量跟著罐子長（最多畫 14 顆）
 function paintWell(n) { const c = $("wellCv"); if (!c) return; const g = c.getContext("2d"), p = (col, x, y, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h) };
@@ -67,7 +69,7 @@ function paintWell(n) { const c = $("wellCv"); if (!c) return; const g = c.getCo
   p("#7a4e2c", x - 1, yb - 25, 1, 9); p("#c9a46a", x - 2, yb - 17, 3, 2);
   for (let i = 0; i < Math.min(n, 14); i++) { const sx = x - 10 + (i * 7) % 21, sy = yb - 11 + (i % 3 === 0 ? 0 : 1); p("#f6c945", sx, sy, 1, 1); if (i % 4 === 0) p("#fff2a0", sx, sy - 1, 1, 1) } }
 function draw() {
-  const ls = L(), tn = ls.filter(s => s.d === TODAY).length;
+  const ls = L(), tn = ls.filter(s => s.d === DAY).length;
   $("v").innerHTML = `<h2>今天的星星</h2><p class="sub">寫一句就好，不用每天都寫。按「喝杯茶」的日子，會撈幾顆起來給你看。</p>
     <canvas id="wellCv" width="48" height="40" style="display:block;margin:12px auto 0;width:192px;height:160px;image-rendering:pixelated"></canvas>
     <p class="cnt">井裡有 ${ls.length} 顆星星${tn ? `・今天丟了 ${tn} 顆` : ""}</p>
@@ -79,7 +81,7 @@ function draw() {
 }
 document.addEventListener("click", e => { const q = s => e.target.closest(s);
   if (q("[data-kind]")) { const t = $("star").value; kind = q("[data-kind]").dataset.kind; draw(); $("star").value = t; return }
-  if (q("[data-add]")) { const t = $("star").value.trim(); if (!t) { toast("寫一句就好"); return } setK("stars", [{ at: Date.now(), d: TODAY, kind, t }, ...L()]); draw(); toast("丟進去了 ⭐"); return }
+  if (q("[data-add]")) { const t = $("star").value.trim(); if (!t) { toast("寫一句就好"); return } setK("stars", [{ at: Date.now(), d: DAY, kind, t }, ...L()]); draw(); toast("丟進去了 ⭐"); return }
   if (q("[data-del]")) { const b = q("[data-del]"), at = +b.dataset.del; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "刪掉？"; b.style.opacity = 1; return } setK("stars", L().filter(s => s.at !== at)); draw(); toast("拿掉了"); return }
   if (q("[data-all]")) { showAll = true; draw(); return }
 });
