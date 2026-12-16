@@ -389,7 +389,7 @@ function dayRows() {
   // 12/17 每月最後一天：去瞭望台看一眼
   { const d = parse(TODAY), nx = new Date(d); nx.setDate(d.getDate() + 1);
     if (nx.getMonth() !== d.getMonth()) rows.push({ key: "tower", ic: "🔭", name: "月底了，去瞭望台看一眼", sub: "只問一個問題：還是這個方向嗎？", tm: "今天", to: "瞭望台", href: "tower.html", done: getK("towerSeen:" + TODAY.slice(0, 7)) === TODAY, opt: true }) }
-  if (trip) for (let i = rows.length - 1; i >= 0; i--) if (SKIP.has(rows[i].key)) rows.splice(i, 1);
+  if (trip) for (let i = rows.length - 1; i >= 0; i--) if (SKIP.has(rows[i].key) && rows[i].done !== true) rows.splice(i, 1); // 度假中有做的還是會出現（打勾）
   for (const r of rs.filter(x => x.how === "manual" && x.focus)) rows.push({ key: "m:" + r.id, icon: ruleIcon(r), name: r.name, sub: r.text, tm: "今天", manual: r.id, done: kept(r, TODAY) === true });
   return rows;
 }
