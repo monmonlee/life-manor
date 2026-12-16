@@ -246,7 +246,7 @@ function outSetup(dk = TODAY()) {
       <div class="two"><div><label for="oA">約幾點到</label><input id="oA" type="time" value="${st.arrive}"></div>
       <div><label for="oT">路上多久（分）</label><input id="oT" type="number" inputmode="numeric" min="0" max="300" value="${st.travel}" placeholder="查一下"></div></div>
       <a class="maps" id="oM" href="https://www.google.com/maps/dir/?api=1&travelmode=transit${st.place ? "&destination=" + encodeURIComponent(st.place) : ""}" target="_blank" rel="noopener">🗺 打開 Google 地圖查路程 ›</a>
-      <div class="tgl"><button class="${st.hair ? "on" : ""}" data-t="hair">${st.hair ? "✓ 🚿 要洗頭" : "🚿 不洗頭"} <small>${st.hair ? "+25 分・點一下取消" : "點一下加進來"}</small></button><button class="${st.meal ? "on" : ""}" data-t="meal">${st.meal ? "✓ 🍽 要用餐" : "🍽 不用餐"} <small>${st.meal ? "+20 分・點一下取消" : "點一下加進來"}</small></button></div>
+      <div class="tgl"><button class="${st.hair ? "on" : ""}" data-t="hair">${st.hair ? "✓ 🚿 要洗頭" : "🚿 不洗頭"} <small>${st.hair ? "+25 分・點一下取消" : "點一下加進來"}</small></button><button class="${st.meal ? "on" : ""}" data-t="meal">${st.meal ? "✓ 🍽 要用餐" : "🍽 不用餐"} <small>${st.meal ? "+24 分（含保健品、刷牙）・點一下取消" : "不在家吃：會改成裝藥盒"}</small></button></div>
       <div class="calc">${st.travel === "" ? `<p>填好「路上多久」就幫你倒推</p>` : `
         <p>路上 ${+st.travel} 分＋緩衝 ${buf.min} 分${buf.avg ? `<small>（最近平均晚 ${buf.avg} 分，多留一點）</small>` : ""}</p>
         <p class="res"><b>${clock(c.leave)}</b> 要出門</p>

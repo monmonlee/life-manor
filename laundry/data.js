@@ -31,7 +31,7 @@ export const ritOf = id => RITS.find(r => r.id === id);
 // 每站：[key, 圖示, 名稱, 分鐘, 選填]；分鐘只有出門用得到
 export const STEPS0 = {
   wake: [["water", "💧", "喝一口水"], ["quilt", "🛏", "折棉被"], ["stretch", "🧘", "拉筋"], ["look", "📋", "看一眼今天"]],
-  out: [["hair", "🚿", "洗頭", 25, 1], ["meal", "🍽", "用餐", 20, 1], ["makeup", "💄", "化妝", 20], ["clothes", "👕", "換衣服", 10], ["pills", "💊", "裝藥盒（魚油・鋅）", 1], ["bag", "🎒", "整理書包", 5]],
+  out: [["hair", "🚿", "洗頭", 25, 1], ["meal", "🍽", "用餐", 20, 1], ["supp", "💊", "吃魚油・鋅", 1], ["brush", "🪥", "刷牙（今天第一次）", 3], ["makeup", "💄", "化妝", 20], ["clothes", "👕", "換衣服", 10], ["pills", "💊", "裝藥盒（魚油・鋅）", 1], ["bag", "🎒", "整理書包", 5]],
   home: [["undress", "👚", "脫衣服"], ["@home"]],
   // 12/15 拆成兩段：講電話（22:00–23:30）前做完大部分，掛電話後只剩兩站
   bed: [["tidy", "🧺", "5 分鐘歸位"], ["pets", "🦎", "看看小傢伙"], ["@pets"], ["massage", "💆", "按摩"], ["@bed"], ["tmr", "👕", "明天衣服＋背包"]],
@@ -86,6 +86,9 @@ export function stationsOf(get, items, id, opts = {}) {
   for (const s of stepsOf(get, id)) {
     if (s[0][0] === "@") { for (const it of items.filter(x => x.combo === s[0].slice(1) && (due(x) || doneToday(x)))) out.push({ k: "it:" + it.id, ic: it.icon, t: it.name, item: it.id }); continue }
     if (id === "out" && s[4] && !(opts[s[0]] ?? true)) continue;
+    // 在家吃第一餐 → 吃魚油・鋅、刷牙；在外面吃 → 改成裝藥盒帶出門
+    if (id === "out" && (s[0] === "brush" || s[0] === "supp") && opts.meal === false) continue;
+    if (id === "out" && s[0] === "pills" && opts.meal !== false) continue;
     const st = { k: s[0], ic: s[1], t: s[2] };
     if (s[3]) st.min = s[3];
     if (id === "out" && s[0] === "hair") st.item = "i3";
