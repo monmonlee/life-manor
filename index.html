@@ -82,6 +82,7 @@ button.bub{font:inherit;cursor:pointer;text-align:left}#bubT{flex:1}
 .picks{display:flex;gap:6px;flex-wrap:wrap}
 .picks button,.sgo,.sx{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
 .picks button.on,.sgo{background:var(--pp);color:var(--ink)}
+.stog{display:block;margin-top:8px;font:inherit;font-size:14px;background:none;border:0;color:inherit;padding:6px 0;cursor:pointer;text-align:left;min-height:44px}.stog small{display:block;font-size:11.5px;opacity:.8}
 .srow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.slnk{color:inherit;font-size:13px}
 .box{width:22px;height:22px;border:2px solid currentColor;display:block}
 .tick{width:24px;height:24px}
@@ -323,7 +324,7 @@ function selfInfo() {
   return { s, until, left: Math.ceil((until - Date.now()) / 60000), ended: !!s.end };
 }
 function selfBox(x) {
-  if (!x.s) return `<div class="self"><div class="picks">${[30, 60, 90].map(n => `<button data-spick="${n}" class="${n === selfPick ? "on" : ""}">${n} 分</button>`).join("")}</div><div class="srow"><button class="sgo" data-sgo>開始</button><a class="slnk" href="laundry/#r=night">不用，直接說晚安</a></div></div>`;
+  if (!x.s) return `<div class="self"><div class="picks">${[30, 60, 90].map(n => `<button data-spick="${n}" class="${n === selfPick ? "on" : ""}">${n} 分</button>`).join("")}</div><div class="srow"><button class="sgo" data-sgo>開始</button><a class="slnk" href="laundry/#r=night">不用，直接說晚安</a></div><button class="stog" data-stog>${getK("selfTimer") ? "☑" : "☐"} 按開始時一起開 iPhone 計時器<small>（要先做好「莊園計時」捷徑）</small></button></div>`;
   if (x.left > 0) { const tot = x.s.min + (x.s.ext || 0), k = Math.round((tot - x.left) / tot * 12);
     return `<div class="self"><div class="big">還剩 ${x.left} 分</div><i class="fbar">${Array.from({ length: 12 }, (_, i) => `<s class="${i < 12 - k ? "k" : ""}"></s>`).join("")}</i><small class="sm">${clk(x.s.start)} 開始・${clk(x.until)} 結束</small><div class="srow"><button class="sgo" data-send>現在說晚安</button></div></div>` }
   return `<div class="self"><div class="big">時間到了</div><small class="sm">要說晚安了嗎？</small><div class="srow"><button class="sgo" data-send>去說晚安</button>${x.s.ext ? "" : `<button class="sx" data-sext>再 15 分（一次）</button>`}</div></div>`;
@@ -402,8 +403,11 @@ function drawList() {
 $("list").addEventListener("click", e => {
   const ph = e.target.closest("[data-part]"); if (ph) { const id = ph.dataset.part; openPart = ph.getAttribute("aria-expanded") === "true" ? "none" : id; drawList(); return }
   const sp = e.target.closest("[data-spick]"); if (sp) { selfPick = +sp.dataset.spick; drawList(); return }
-  if (e.target.closest("[data-sgo]")) { setK("self:" + TODAY, { start: Date.now(), min: selfPick, ext: 0 }); drawList(); toast(`好，${selfPick} 分鐘是你的`); return }
-  if (e.target.closest("[data-sext]")) { const s = getK("self:" + TODAY); if (s && !s.ext) { s.ext = 15; setK("self:" + TODAY, s); drawList() } return }
+  if (e.target.closest("[data-stog]")) { setK("selfTimer", getK("selfTimer") ? null : true); drawList(); return }
+  // iPhone 計時器：叫「莊園計時」捷徑，把分鐘數當輸入傳過去
+  const iTimer = m => { if (getK("selfTimer")) location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("莊園計時") + "&input=text&text=" + m };
+  if (e.target.closest("[data-sgo]")) { setK("self:" + TODAY, { start: Date.now(), min: selfPick, ext: 0 }); drawList(); toast(`好，${selfPick} 分鐘是你的`); iTimer(selfPick); return }
+  if (e.target.closest("[data-sext]")) { const s = getK("self:" + TODAY); if (s && !s.ext) { s.ext = 15; setK("self:" + TODAY, s); drawList(); iTimer(15) } return }
   if (e.target.closest("[data-send]")) { const s = getK("self:" + TODAY); if (s && !s.end) { s.end = Date.now(); setK("self:" + TODAY, s) } location.href = "laundry/#r=night"; return }
   if (e.target.closest("[data-unsleep]")) { unSleep(); location.reload(); return }
   const nf = e.target.closest("[data-nofast]");
