@@ -119,13 +119,13 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
     <div class="tint" id="tint"></div>
     <div class="top">
       <div class="win hiwin"><div class="bar"><span>莊園.exe</span><i>▫✕</i></div><div class="in"><h1 class="hi" id="hi">你好，<br>Amelie</h1><a class="chip" href="season.html" id="season">&nbsp;</a><p class="dt" id="date"></p></div></div>
-      <button class="win tbtn" id="dayBtn" aria-label="今天不太行"><span id="wxi">🫖</span><b id="wxt1" style="font-weight:400">不太行</b></button>
+      <button class="win tbtn" id="dayBtn" aria-label="來喝杯茶"><span id="wxi">🫖</span><b id="wxt1" style="font-weight:400">喝茶</b></button>
     </div>
     <div class="win nowp" id="nowP" hidden></div><button class="win bub" id="bub" aria-expanded="false"><span id="bubT">現在</span><span class="sq" id="bubSq"></span><span id="bubA">▴</span></button>
   </section>
   <section class="todaypg" id="today" hidden>
     <h1 class="ttl">今天</h1><p class="dl" id="tdate"></p>
-    <div class="two"><button class="win" id="wxBtn2"><b id="wxb2">🫖 今天不太行</b><small id="wxs2">撐不住時按一下</small></button><a class="win" href="season.html" style="margin-top:14px;padding:8px 10px;color:var(--ink);text-decoration:none"><b style="font-weight:400;display:block;font-size:15.5px" id="seaB">🌙 週期</b><small id="seaS"></small></a></div>
+    <div class="two"><button class="win" id="wxBtn2"><b id="wxb2">🫖 來喝杯茶</b><small id="wxs2">想停一下的時候</small></button><a class="win" href="season.html" style="margin-top:14px;padding:8px 10px;color:var(--ink);text-decoration:none"><b style="font-weight:400;display:block;font-size:15.5px" id="seaB">🌙 週期</b><small id="seaS"></small></a></div>
     <a class="win ask" id="rxBtn" href="remedy.html" style="margin-top:14px;text-decoration:none" hidden>🫖 最後的法寶：看看現在需要什麼 ›</a>
     <div class="win"><div class="bar"><span>今天要做的.txt</span><i id="cnt"></i></div><div class="list" id="list"></div></div>
     <div id="askBox"></div>
@@ -215,10 +215,10 @@ function drawScene() {
   $("seaB").textContent = ph ? `🌙 ${z}・第 ${ph.day} 天` : "🌙 週期"; $("seaS").textContent = ph ? EN[ph.season][1] + " ›" : "記經期 ›";
   // 12/17 身體天氣 → 「今天不太行」：有需要才按，按了清單變溫柔，記下幾點按的
   const lowOn = soft();
-  $("wxt1").textContent = lowOn ? "慢慢來" : "不太行"; $("dayBtn").classList.toggle("low", lowOn); $("wxBtn2").classList.toggle("low", lowOn);
+  $("wxt1").textContent = lowOn ? "慢慢來" : "喝茶"; $("dayBtn").classList.toggle("low", lowOn); $("wxBtn2").classList.toggle("low", lowOn);
   $("rxBtn").hidden = !lowOn;
-  $("wxb2").textContent = lowOn ? "🫖 今天慢慢來" : "🫖 今天不太行";
-  $("wxs2").textContent = lowOn ? (w.at ? clk(w.at) + " 按的・" : "") + "點一下取消" : "撐不住時按一下";
+  $("wxb2").textContent = lowOn ? "🫖 今天慢慢來" : "🫖 來喝杯茶";
+  $("wxs2").textContent = lowOn ? (w.at ? clk(w.at) + " 按的・" : "") + "點一下取消" : "想停一下的時候";
   $("tint").style.background = w && WEATHER[w.sky] ? WEATHER[w.sky].tint : "transparent";
   $("tint").className = "tint" + (w && (w.sky === "rain" || w.sky === "storm") ? " rain" : "");
   if (location.hash === "#today") cloudsBg(S, 3);
