@@ -83,6 +83,8 @@ const ctxLine = [ph ? `經期第 ${ph.day} 天・${ph.season}天` : "", nightAt 
 function save(extra) { const k = "remedy:" + TODAY, a = getK(k, []) || [], rec = { at: S.t0, st: S.st.id, score: S.score, ans: S.ans, rx: S.rx.now, ...extra };
   const i = a.findIndex(x => x.at === S.t0); if (i >= 0) a[i] = { ...a[i], ...rec }; else a.push(rec); setK(k, a) }
 let S = null, hist = [];
+// 星星井：隨機撈兩顆以前的星星（今天以前的）
+const WELL = (getK("stars", []) || []).filter(x => x.d < TODAY).sort(() => Math.random() - .5).slice(0, 2);
 const fresh = () => ({ t0: Date.now(), step: "aid", st: null, tags: {}, ans: [], score: null, deep: false, qi: 0, ci: 0, rx: null, at: 0, after: null });
 const push = () => hist.push(JSON.stringify(S));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -93,7 +95,7 @@ function draw() {
   const v = $("v"); $("back").hidden = !hist.length;
   if (S.step === "aid") v.innerHTML = `<h2>先停一下</h2><p class="sub">喝一口熱水，慢慢吐氣三次。好了再往下。</p><div class="btns"><button class="big" data-go="pick">好了</button></div>`;
   else if (S.step === "pick") v.innerHTML = `<h2>比較像哪一種？</h2><div class="opts g2">${STATES.map((s, i) => `<button class="op" data-st="${i}">${s.ic} ${s.name}<small>${s.sub}</small></button>`).join("")}</div>`;
-  else if (S.step === "score") v.innerHTML = `<p class="sub">${S.st.ic} ${S.st.name}</p><p class="what">${esc(S.st.what)}</p><p class="cheer">${esc(S.st.cheer)}</p><h2 style="margin-top:16px">現在有多難受？</h2><p class="sub">0 是還好，10 是快撐不住</p><div class="scale">${Array.from({ length: 11 }, (_, i) => `<button data-sc="${i}">${i}</button>`).join("")}</div><div class="mode"><button data-deep="0" class="${S.deep ? "" : "on"}">快速版</button><button data-deep="1" class="${S.deep ? "on" : ""}">慢慢來版</button></div><p class="sub" style="margin-top:6px">慢慢來版會多問幾題，幫你把心情整理清楚</p>`;
+  else if (S.step === "score") v.innerHTML = `<p class="sub">${S.st.ic} ${S.st.name}</p><p class="what">${esc(S.st.what)}</p><p class="cheer">${esc(S.st.cheer)}</p>${WELL.length ? `<div class="note" style="margin-top:10px;border:2px dashed var(--ink);padding:8px 10px"><b style="font-weight:400">⭐ 從星星井撈起來的</b>${WELL.map(x => `<div style="margin-top:4px">${x.kind === "感恩" ? "🙏" : "✨"} ${esc(x.t)} <small style="opacity:.6">${Number(x.d.slice(5, 7))}/${Number(x.d.slice(8))}</small></div>`).join("")}</div>` : ""}<h2 style="margin-top:16px">現在有多難受？</h2><p class="sub">0 是還好，10 是快撐不住</p><div class="scale">${Array.from({ length: 11 }, (_, i) => `<button data-sc="${i}">${i}</button>`).join("")}</div><div class="mode"><button data-deep="0" class="${S.deep ? "" : "on"}">快速版</button><button data-deep="1" class="${S.deep ? "on" : ""}">慢慢來版</button></div><p class="sub" style="margin-top:6px">慢慢來版會多問幾題，幫你把心情整理清楚</p>`;
   else if (S.step === "common") { const q = commons()[S.ci]; v.innerHTML = `<p class="sub">${S.st.ic} ${S.st.name}・${qs().length + S.ci + 1} / ${qs().length + commons().length}</p><h2 style="margin-top:4px">${q[1]}</h2>${q[2] ? `<p class="sub">${q[2]}</p>` : ""}<div class="opts${q[3].length > 3 ? " g2" : ""}">${q[3].map(opt).join("")}</div>` }
   else if (S.step === "q") { const q = qs()[S.qi]; v.innerHTML = `<p class="sub">${S.st.ic} ${S.st.name}・${S.qi + 1} / ${qs().length + commons().length}</p><h2 style="margin-top:4px">${q[1]}</h2><div class="opts${q[3].length > 3 ? " g2" : ""}">${q[3].map(opt).join("")}<button class="op" data-o="-1"><small>不知道，跳過</small></button></div>` }
   else if (S.step === "rx") { const r = S.rx;

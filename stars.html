@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星星井</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#22301f">
+<link rel="stylesheet" href="lib/pixel.css">
+<style>
+:root{--ac:#f3d36b}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--ink)}
+body{font-size:15px;line-height:1.45}
+small,.sm,textarea,input{font-family:system-ui,-apple-system,sans-serif}
+.app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 12px 48px}
+.home{display:inline-block;margin-bottom:12px;background:var(--ink);color:var(--pp);border:2px solid var(--pp);padding:2px 10px;text-decoration:none;font-size:14px}
+.win{background:var(--pp);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink),3px 3px 0 2px var(--pp)}
+.bar{background:var(--ink);color:var(--pp);font-size:13px;padding:2px 8px}
+.in{padding:16px 14px 18px}
+h2{font-weight:400;font-size:22px;line-height:1.25}
+h3{font-weight:400;font-size:17px;margin-top:18px}h3 small{display:block;font-size:12px;opacity:.75}
+.sub{font-size:13px;margin-top:4px;opacity:.8;font-family:system-ui,sans-serif}
+.tip{margin-top:12px;font-size:13px;background:var(--ac);border:2px dashed var(--ink);padding:8px 10px;font-family:system-ui,sans-serif}
+label{display:block;margin-top:12px;font-size:15px}label small{font-size:12px;opacity:.7;margin-left:4px}
+textarea,input{width:100%;margin-top:4px;border:2px solid var(--ink);background:#fff;color:#141821;padding:8px;font-size:16px;border-radius:0}
+textarea{min-height:64px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{font:inherit;font-size:13px;min-height:38px;border:2px solid var(--ink);background:var(--pp);color:var(--ink);padding:0 10px;cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--pp)}
+.big{font:inherit;font-size:17px;min-height:50px;border:2px solid var(--ink);background:var(--ink);color:var(--pp);cursor:pointer;width:100%;margin-top:14px}
+.big.alt{background:var(--pp);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ac);color:#141821;border:2px solid var(--ink);padding:8px 14px;font-size:14px;z-index:9}
+
+.cnt{text-align:center;margin-top:6px;font-size:14px}
+.list{margin-top:8px;border-top:2px dotted var(--ink)}
+.it{padding:9px 0;border-bottom:2px dotted var(--ink);display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:start}
+.it i{font-style:normal;font-size:17px}.it span{font-size:14px;font-family:system-ui,sans-serif}.it small{display:block;font-size:12px;opacity:.65}
+.it button{border:0;background:none;color:inherit;opacity:.4;font-size:13px;cursor:pointer;min-height:32px}
+
+</style>
+</head>
+<body>
+<div class="app"><a class="home" href="./">‹ 莊園</a>
+<div class="win"><div class="bar">星星許願井.exe</div><div class="in" id="v"></div></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script type="module">
+import { getK, setK, pull } from "./lib/care.js";
+import { applyTheme } from "./lib/pixel.js";
+import { ymd, now } from "./lib/season.js";
+applyTheme();
+const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").hidden = true, 2400) };
+const TODAY = ymd(now()), md = d => Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
+
+let kind = "感恩", showAll = false;
+const L = () => getK("stars", []) || [];
+// 像素許願井，井裡的星星數量跟著罐子長（最多畫 14 顆）
+function paintWell(n) { const c = $("wellCv"); if (!c) return; const g = c.getContext("2d"), p = (col, x, y, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h) };
+  g.clearRect(0, 0, 48, 40); const x = 24, yb = 38;
+  p("#3a3a44", x - 13, yb - 11, 26, 12); p("#b8b8c4", x - 12, yb - 10, 24, 10); for (let i = 0; i < 6; i++) p("#9a9aa8", x - 12 + i * 4 + (i % 2), yb - 5, 3, 1);
+  p("#4f7fb0", x - 11, yb - 11, 22, 3); p("#4a2f1c", x - 12, yb - 27, 1, 16); p("#4a2f1c", x + 11, yb - 27, 1, 16);
+  for (let i = 0; i < 8; i++) p("#c0503c", x - 15 + i, yb - 28 - i, 30 - 2 * i, 1);
+  p("#7a4e2c", x - 1, yb - 25, 1, 9); p("#c9a46a", x - 2, yb - 17, 3, 2);
+  for (let i = 0; i < Math.min(n, 14); i++) { const sx = x - 10 + (i * 7) % 21, sy = yb - 11 + (i % 3 === 0 ? 0 : 1); p("#f6c945", sx, sy, 1, 1); if (i % 4 === 0) p("#fff2a0", sx, sy - 1, 1, 1) } }
+function draw() {
+  const ls = L(), tn = ls.filter(s => s.d === TODAY).length;
+  $("v").innerHTML = `<h2>今天的星星</h2><p class="sub">寫一句就好，不用每天都寫。按「喝杯茶」的日子，會撈幾顆起來給你看。</p>
+    <canvas id="wellCv" width="48" height="40" style="display:block;margin:12px auto 0;width:192px;height:160px;image-rendering:pixelated"></canvas>
+    <p class="cnt">井裡有 ${ls.length} 顆星星${tn ? `・今天丟了 ${tn} 顆` : ""}</p>
+    <div class="chips">${["感恩", "好事"].map(k => `<button data-kind="${k}" class="${kind === k ? "on" : ""}">${k === "感恩" ? "🙏 今天感恩什麼" : "✨ 遇到什麼好事"}</button>`).join("")}</div>
+    <label>${kind === "感恩" ? "今天想謝謝什麼？" : "今天有什麼好事？"}<small>${kind === "感恩" ? "一個人、一頓飯、一個小幫忙都算" : "再小都算：準時起床、菜很好吃"}</small><textarea id="star" placeholder="${kind === "感恩" ? "例：小福今天主動出來散步" : "例：第一次做水煮蛋就剛好"}"></textarea></label>
+    <button class="big" data-add>丟進井裡 ⭐</button>
+    ${ls.length ? `<h3>最近的星星</h3><div class="list">${(showAll ? ls : ls.slice(0, 10)).map(s => `<div class="it"><i>${s.kind === "感恩" ? "🙏" : "✨"}</i><span>${esc(s.t)}<small>${md(s.d)}・${s.kind}</small></span><button data-del="${s.at}" aria-label="刪掉">✕</button></div>`).join("")}</div>${!showAll && ls.length > 10 ? `<button class="big alt" data-all>看全部 ${ls.length} 顆</button>` : ""}` : ""}`;
+  paintWell(ls.length);
+}
+document.addEventListener("click", e => { const q = s => e.target.closest(s);
+  if (q("[data-kind]")) { const t = $("star").value; kind = q("[data-kind]").dataset.kind; draw(); $("star").value = t; return }
+  if (q("[data-add]")) { const t = $("star").value.trim(); if (!t) { toast("寫一句就好"); return } setK("stars", [{ at: Date.now(), d: TODAY, kind, t }, ...L()]); draw(); toast("丟進去了 ⭐"); return }
+  if (q("[data-del]")) { const b = q("[data-del]"), at = +b.dataset.del; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "刪掉？"; b.style.opacity = 1; return } setK("stars", L().filter(s => s.at !== at)); draw(); toast("拿掉了"); return }
+  if (q("[data-all]")) { showAll = true; draw(); return }
+});
+
+draw(); pull().then(ch => { if (ch) draw() });
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

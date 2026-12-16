@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時光信箱</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#22301f">
+<link rel="stylesheet" href="lib/pixel.css">
+<style>
+:root{--ac:#f3d36b}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--ink)}
+body{font-size:15px;line-height:1.45}
+small,.sm,textarea,input{font-family:system-ui,-apple-system,sans-serif}
+.app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 12px 48px}
+.home{display:inline-block;margin-bottom:12px;background:var(--ink);color:var(--pp);border:2px solid var(--pp);padding:2px 10px;text-decoration:none;font-size:14px}
+.win{background:var(--pp);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink),3px 3px 0 2px var(--pp)}
+.bar{background:var(--ink);color:var(--pp);font-size:13px;padding:2px 8px}
+.in{padding:16px 14px 18px}
+h2{font-weight:400;font-size:22px;line-height:1.25}
+h3{font-weight:400;font-size:17px;margin-top:18px}h3 small{display:block;font-size:12px;opacity:.75}
+.sub{font-size:13px;margin-top:4px;opacity:.8;font-family:system-ui,sans-serif}
+.tip{margin-top:12px;font-size:13px;background:var(--ac);border:2px dashed var(--ink);padding:8px 10px;font-family:system-ui,sans-serif}
+label{display:block;margin-top:12px;font-size:15px}label small{font-size:12px;opacity:.7;margin-left:4px}
+textarea,input{width:100%;margin-top:4px;border:2px solid var(--ink);background:#fff;color:#141821;padding:8px;font-size:16px;border-radius:0}
+textarea{min-height:64px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{font:inherit;font-size:13px;min-height:38px;border:2px solid var(--ink);background:var(--pp);color:var(--ink);padding:0 10px;cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--pp)}
+.big{font:inherit;font-size:17px;min-height:50px;border:2px solid var(--ink);background:var(--ink);color:var(--pp);cursor:pointer;width:100%;margin-top:14px}
+.big.alt{background:var(--pp);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ac);color:#141821;border:2px solid var(--ink);padding:8px 14px;font-size:14px;z-index:9}
+
+.letter{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid var(--ink);padding:10px;margin-top:8px;background:var(--pp);cursor:pointer;font:inherit;text-align:left;width:100%;color:var(--ink)}
+.letter i{font-style:normal;font-size:24px}.letter b{font-weight:400;display:block}.letter small{font-size:12px;opacity:.7}
+.letter em{font-style:normal;font-size:12px;background:var(--ink);color:var(--pp);padding:2px 6px;white-space:nowrap}
+.letter.ready{background:var(--ac)}
+.paper{margin-top:12px;background:#fff;color:#141821;border:2px solid var(--ink);padding:14px;font-family:system-ui,sans-serif;font-size:16px;white-space:pre-wrap;line-height:1.7}
+
+</style>
+</head>
+<body>
+<div class="app"><a class="home" href="./">‹ 莊園</a>
+<div class="win"><div class="bar">時光信箱.exe</div><div class="in" id="v"></div></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script type="module">
+import { getK, setK, pull } from "./lib/care.js";
+import { applyTheme } from "./lib/pixel.js";
+import { ymd, now } from "./lib/season.js";
+applyTheme();
+const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").hidden = true, 2400) };
+const TODAY = ymd(now()), md = d => Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
+
+let open = null;
+const L = () => getK("letters", []) || [];
+const days = d => Math.round((new Date(d + "T12:00") - new Date(TODAY + "T12:00")) / 864e5);
+const plus = n => { const d = new Date(TODAY + "T12:00"); d.setDate(d.getDate() + n); return ymd(d) };
+function draw() {
+  const ls = L();
+  if (open) { const l = ls.find(x => x.id === open); if (l) { $("v").innerHTML = `<h2>給${esc(l.to)}</h2><p class="sub">${md(l.wrote)} 寫的・${md(l.open)} 打開</p><div class="paper">${esc(l.body)}</div><button class="big alt" data-back>收起來</button>`; return } open = null }
+  const sorted = ls.map(l => ({ l, n: days(l.open) })).sort((a, b) => a.n - b.n);
+  $("v").innerHTML = `<h2>寫信給未來的自己</h2><p class="sub">選一個日子，那天信會出現在「今天」頁最上面。還沒到不能偷看。</p>
+    <label>哪一天打開？<small>論文交完、旅行最後一天、生日…</small><input type="date" id="md" min="${plus(1)}" value="${plus(30)}"></label>
+    <div class="chips">${[["下週", 7], ["一個月後", 30], ["三個月後", 91], ["一年後", 365]].map(([t, n]) => `<button data-qd="${plus(n)}">${t}</button>`).join("")}</div>
+    <label>寫給誰？<small>可不填</small><input id="mto" maxlength="20" placeholder="例：論文交完的我"></label>
+    <label>想說什麼？<textarea id="mbody" style="min-height:120px" placeholder="現在的心情、想提醒她的事、希望她做到的事"></textarea></label>
+    <button class="big" data-send>封起來 📮</button>
+    ${sorted.length ? `<h3>信箱裡的信</h3>${sorted.map(({ l, n }) => `<button class="letter${n <= 0 ? " ready" : ""}" data-letter="${l.id}"><i>${n <= 0 ? (l.read ? "📖" : "💌") : "✉️"}</i><span><b>給${esc(l.to)}</b><small>${md(l.wrote)} 寫・${md(l.open)} 打開</small></span><em>${n <= 0 ? (l.read ? "讀過了" : "可以打開了") : `還有 ${n} 天`}</em></button>`).join("")}` : ""}`;
+}
+document.addEventListener("click", e => { const q = s => e.target.closest(s);
+  if (q("[data-qd]")) { $("md").value = q("[data-qd]").dataset.qd; return }
+  if (q("[data-send]")) { const body = $("mbody").value.trim(), d = $("md").value; if (!body) { toast("寫幾句再封起來"); return } if (!d || d <= TODAY) { toast("選一個以後的日子"); return }
+    setK("letters", [...L(), { id: Date.now().toString(36), wrote: TODAY, open: d, to: $("mto").value.trim() || "未來的我", body, read: false }]); draw(); toast(`封好了，${md(d)} 見 📮`); return }
+  if (q("[data-letter]")) { const id = q("[data-letter]").dataset.letter, ls = L(), l = ls.find(x => x.id === id); if (!l) return;
+    if (days(l.open) > 0) { toast("還沒到，先不要偷看 🤫"); return } if (!l.read) { l.read = true; setK("letters", ls) } open = id; draw(); scrollTo(0, 0); return }
+  if (q("[data-back]")) { open = null; draw(); return }
+});
+
+draw(); pull().then(ch => { if (ch) draw() });
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

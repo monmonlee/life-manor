@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>瞭望台</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#22301f">
+<link rel="stylesheet" href="lib/pixel.css">
+<style>
+:root{--ac:#f3d36b}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--ink)}
+body{font-size:15px;line-height:1.45}
+small,.sm,textarea,input{font-family:system-ui,-apple-system,sans-serif}
+.app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 12px 48px}
+.home{display:inline-block;margin-bottom:12px;background:var(--ink);color:var(--pp);border:2px solid var(--pp);padding:2px 10px;text-decoration:none;font-size:14px}
+.win{background:var(--pp);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink),3px 3px 0 2px var(--pp)}
+.bar{background:var(--ink);color:var(--pp);font-size:13px;padding:2px 8px}
+.in{padding:16px 14px 18px}
+h2{font-weight:400;font-size:22px;line-height:1.25}
+h3{font-weight:400;font-size:17px;margin-top:18px}h3 small{display:block;font-size:12px;opacity:.75}
+.sub{font-size:13px;margin-top:4px;opacity:.8;font-family:system-ui,sans-serif}
+.tip{margin-top:12px;font-size:13px;background:var(--ac);border:2px dashed var(--ink);padding:8px 10px;font-family:system-ui,sans-serif}
+label{display:block;margin-top:12px;font-size:15px}label small{font-size:12px;opacity:.7;margin-left:4px}
+textarea,input{width:100%;margin-top:4px;border:2px solid var(--ink);background:#fff;color:#141821;padding:8px;font-size:16px;border-radius:0}
+textarea{min-height:64px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{font:inherit;font-size:13px;min-height:38px;border:2px solid var(--ink);background:var(--pp);color:var(--ink);padding:0 10px;cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--pp)}
+.big{font:inherit;font-size:17px;min-height:50px;border:2px solid var(--ink);background:var(--ink);color:var(--pp);cursor:pointer;width:100%;margin-top:14px}
+.big.alt{background:var(--pp);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ac);color:#141821;border:2px solid var(--ink);padding:8px 14px;font-size:14px;z-index:9}
+
+.word{margin-top:12px;background:var(--ink);color:var(--pp);text-align:center;padding:14px 8px;cursor:pointer;width:100%;border:0;font:inherit;display:block}
+.word small{display:block;font-size:12px;opacity:.75}.word b{font-weight:400;font-size:40px;line-height:1.2;display:block}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.ph{aspect-ratio:1;border:2px solid var(--ink);position:relative;overflow:hidden;background:#fff;cursor:pointer;padding:0;font:inherit}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph small{position:absolute;left:0;right:0;bottom:0;background:rgba(20,24,33,.7);color:#fff;font-size:10.5px;padding:1px 3px;text-align:center}
+.ph.add{background:repeating-linear-gradient(45deg,var(--pp) 0 6px,rgba(0,0,0,.06) 6px 12px);font-size:22px;color:var(--ink)}
+.goals{display:grid;gap:6px;margin-top:8px}
+.goal{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;border:2px solid var(--ink);padding:8px;background:var(--pp)}
+.goal i{font-style:normal;font-size:20px;text-align:center}.goal b{font-weight:400;font-size:13px;display:block;opacity:.7}
+.goal span{font-size:14px;font-family:system-ui,sans-serif;cursor:pointer}.goal span em{font-style:normal;opacity:.5}
+.goal button{font:inherit;font-size:12px;border:1.5px solid var(--ink);background:var(--pp);color:var(--ink);padding:2px 6px;cursor:pointer;min-height:32px}
+.goal button.on{background:var(--ink);color:var(--pp)}
+.sheet{margin-top:12px;border:2px solid var(--ink);padding:10px;background:#fff}
+
+</style>
+</head>
+<body>
+<div class="app"><a class="home" href="./">‹ 莊園</a>
+<div class="win"><div class="bar">瞭望台.exe</div><div class="in" id="v"></div></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script type="module">
+import { getK, setK, pull } from "./lib/care.js";
+import { applyTheme } from "./lib/pixel.js";
+import { ymd, now } from "./lib/season.js";
+applyTheme();
+const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").hidden = true, 2400) };
+const TODAY = ymd(now()), md = d => Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
+
+const YEAR = "2027", K = "vision:" + YEAR;
+const DEPTS = [["work","🏢","工作部"],["know","📚","知識部"],["school","🎓","學校部"],["money","💰","金錢部"],["health","💪","健康部"],["make","🦎","創作部"],["life","🏡","生活部"],["fun","🎮","娛樂部"]];
+const V = () => ({ word: "", photos: [], goals: {}, focus: [], ...(getK(K) || {}) });
+let edit = null; // {type:"goal", id} | {type:"word"} | {type:"photo", id}
+function draw() {
+  const v = V();
+  $("v").innerHTML = `<h2>${YEAR} 往遠處看</h2><p class="sub">從這裡看得到你想去的地方。不是考卷，是方向。</p>
+    <button class="word" data-word><small>今年的一個字（點一下寫）</small><b>${esc(v.word) || "？"}</b></button>
+    ${edit && edit.type === "word" ? `<div class="sheet"><label>今年想要的一個字<small>例：穩、鬆、勇</small><input id="wordIn" maxlength="4" value="${esc(v.word)}"></label><button class="big" data-saveword>好了</button></div>` : ""}
+    <h3>願景板<small>想要的生活的照片；點照片可以改說明或拿掉</small></h3>
+    <div class="board">${v.photos.map(p => { const src = getK("vision:ph:" + p.id); return `<button class="ph" data-ph="${p.id}">${src ? `<img src="${src}" alt="">` : "🖼"}${p.cap ? `<small>${esc(p.cap)}</small>` : ""}</button>` }).join("")}
+      <label class="ph add" style="display:flex;align-items:center;justify-content:center;margin:0">＋<input type="file" accept="image/*" id="phIn" hidden></label></div>
+    ${edit && edit.type === "photo" ? (() => { const p = v.photos.find(x => x.id === edit.id) || {}; return `<div class="sheet"><label>這張照片想說什麼？<input id="capIn" maxlength="20" value="${esc(p.cap || "")}"></label><button class="big" data-savecap>好了</button><button class="big alt" data-delph>拿掉這張</button></div>` })() : ""}
+    <h3>年度目標<small>每個部門 1–2 句。點 ★ 的會出現在「今天」頁最上面，最多 2 個</small></h3>
+    <div class="goals">${DEPTS.map(([id, e, n]) => { const g = v.goals[id] || "", on = v.focus.includes(id);
+      return `<div class="goal"><i>${e}</i><span data-goal="${id}"><b>${n}</b>${g ? esc(g) : "<em>點這裡寫</em>"}</span>${g ? `<button data-star="${id}" class="${on ? "on" : ""}">${on ? "★ 看著" : "☆"}</button>` : "<span></span>"}</div>
+      ${edit && edit.type === "goal" && edit.id === id ? `<div class="sheet"><label>${n}的 ${YEAR}<small>1–2 句就好</small><textarea id="goalIn">${esc(g)}</textarea></label><button class="big" data-savegoal="${id}">好了</button></div>` : ""}` }).join("")}</div>
+    <p class="tip">每個月底來這裡看一眼，問自己「還是這個方向嗎？」改了也沒關係。</p>`;
+}
+const save = f => { const v = V(); f(v); setK(K, v); edit = null; draw() };
+// 照片縮到 640px、存成 JPEG，放在莊園自己的資料裡（不公開）
+function shrink(file) { return new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { const s = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", .78)) }; im.onerror = no; im.src = u }) }
+document.addEventListener("change", async e => { if (e.target.id !== "phIn" || !e.target.files[0]) return;
+  try { const id = Date.now().toString(36), src = await shrink(e.target.files[0]); setK("vision:ph:" + id, src); save(v => v.photos.push({ id, cap: "" })); edit = { type: "photo", id }; draw(); toast("放上去了，可以寫一句說明") } catch (err) { toast("這張讀不到，換一張試試") } });
+document.addEventListener("click", e => { const q = s => e.target.closest(s);
+  if (q("[data-word]")) { edit = { type: "word" }; draw(); $("wordIn").focus(); return }
+  if (q("[data-saveword]")) return save(v => v.word = $("wordIn").value.trim());
+  if (q("[data-ph]")) { edit = { type: "photo", id: q("[data-ph]").dataset.ph }; draw(); return }
+  if (q("[data-savecap]")) return save(v => { const p = v.photos.find(x => x.id === edit.id); if (p) p.cap = $("capIn").value.trim() });
+  if (q("[data-delph]")) { const id = edit.id; setK("vision:ph:" + id, null); return save(v => v.photos = v.photos.filter(x => x.id !== id)) }
+  if (q("[data-goal]")) { const id = q("[data-goal]").dataset.goal; edit = edit && edit.id === id ? null : { type: "goal", id }; draw(); if (edit) $("goalIn").focus(); return }
+  if (q("[data-savegoal]")) { const id = q("[data-savegoal]").dataset.savegoal; return save(v => { const t = $("goalIn").value.trim(); if (t) v.goals[id] = t; else { delete v.goals[id]; v.focus = v.focus.filter(x => x !== id) } }) }
+  if (q("[data-star]")) { const id = q("[data-star]").dataset.star, v = V();
+    if (v.focus.includes(id)) v.focus = v.focus.filter(x => x !== id); else if (v.focus.length >= 2) { toast("最多看著 2 個就好"); return } else v.focus.push(id);
+    setK(K, v); draw(); return }
+});
+
+draw(); pull().then(ch => { if (ch) draw() });
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

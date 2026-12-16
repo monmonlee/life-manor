@@ -126,6 +126,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
   <section class="todaypg" id="today" hidden>
     <h1 class="ttl">今天</h1><p class="dl" id="tdate"></p>
     <div class="two"><button class="win" id="wxBtn2"><b id="wxb2">🫖 來喝杯茶</b><small id="wxs2">想停一下的時候</small></button><a class="win" href="season.html" style="margin-top:14px;padding:8px 10px;color:var(--ink);text-decoration:none"><b style="font-weight:400;display:block;font-size:15.5px" id="seaB">🌙 週期</b><small id="seaS"></small></a></div>
+    <div id="topNote"></div>
     <button class="slnk" id="rxBtn" style="display:block;margin:10px auto 0;background:none;border:0;color:var(--pp);text-decoration:underline;font:inherit;font-size:13px" hidden>好多了，取消今天慢慢來</button>
     <div class="win"><div class="bar"><span>今天要做的.txt</span><i id="cnt"></i></div><div class="list" id="list"></div></div>
     <div id="askBox"></div>
@@ -217,6 +218,11 @@ function drawScene() {
   const lowOn = soft();
   $("wxt1").textContent = lowOn ? "慢慢來" : "喝茶"; $("dayBtn").classList.toggle("low", lowOn); $("wxBtn2").classList.toggle("low", lowOn);
   $("rxBtn").hidden = !lowOn;
+  // 12/17 今天頁最上面：到期的時光信＋瞭望台看著的目標
+  { const L = (getK("letters", []) || []).filter(l => l.open <= TODAY && !l.read), V = getK("vision:2027") || {}, DN = { work: "🏢", know: "📚", school: "🎓", money: "💰", health: "💪", make: "🦎", life: "🏡", fun: "🎮" };
+    const goals = (V.focus || []).map(id => V.goals && V.goals[id] ? `${DN[id] || "🔭"} ${V.goals[id]}` : "").filter(Boolean), e = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    $("topNote").innerHTML = (L.length ? `<a class="win" href="mail.html" style="display:block;margin-top:14px;padding:8px 10px;text-decoration:none;color:var(--ink)">📮 有${L.length > 1 ? " " + L.length + " " : "一"}封信給你 ›</a>` : "")
+      + (goals.length ? `<a class="win" href="tower.html" style="display:block;margin-top:10px;padding:6px 10px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.5"><small style="opacity:.6">🔭 今年看著的方向</small><br>${goals.map(e).join("<br>")}</a>` : "") }
   $("wxb2").textContent = lowOn ? "🫖 今天慢慢來" : "🫖 來喝杯茶";
   $("wxs2").textContent = lowOn ? (w.at ? clk(w.at) + " 按的・" : "") + "再喝一杯" : "想停一下的時候";
   $("tint").style.background = w && WEATHER[w.sky] ? WEATHER[w.sky].tint : "transparent";
