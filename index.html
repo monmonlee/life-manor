@@ -149,7 +149,7 @@ import { slotOpen, slotNudge } from "./lib/supp.js";
 import { drawManor, BUILDINGS, VW, VH, THEME } from "./lib/village.js";
 import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 import { thisWeek } from "./lib/budget.js";
-import { focusRules, rules, kept, ruleIcon, getK, setK, pull, loadCloud, currentCycle, returns, WEATHER, WX_SVG, TAGS, TAG_ZH, weatherOn, restOn, mondayOf } from "./lib/care.js";
+import { focusRules, rules, kept, ruleIcon, getK, setK, pull, pullApps, loadCloud, currentCycle, returns, WEATHER, WX_SVG, TAGS, TAG_ZH, weatherOn, restOn, mondayOf } from "./lib/care.js";
 const $ = id => document.getElementById(id);
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -415,10 +415,12 @@ readLocal(); drawScene(); drawList(); view(); popCheck();
         V.food = fm.data.length ? { value: lo === hi ? `${fmt(lo)}<br><small>kcal</small>` : `${fmt(lo)}–${fmt(hi)}<br><small>kcal</small>` } : { value: "–", sub: "還沒記吃的" }; }
     }
   } catch (e) {}
-  await pull();
+  await Promise.all([pull(), pullApps()]);
   const c = currentCycle(); await loadCloud(ymd(new Date(Math.min(new Date(c.start), Date.now() - 12 * 864e5))));
   readLocal(); checkReturn(); treeImg = null; drawScene(); drawList(); popCheck();
-  setInterval(popCheck, 60000); addEventListener("visibilitychange", () => { if (!document.hidden) { drawList(); popCheck() } });
+  setInterval(popCheck, 60000); let lastPull = Date.now(); addEventListener("visibilitychange", async () => { if (document.hidden) return; drawList(); popCheck();
+    if (Date.now() - lastPull < 10000) return; lastPull = Date.now();
+    const ch = await Promise.all([pull(), pullApps()]); if (ch.some(Boolean)) { readLocal(); treeImg = null; drawScene(); drawList(); popCheck() } });
 })();
 </script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
