@@ -447,15 +447,15 @@ function card(r) {
     <div class="bt"><span class="k">${r.kcal || "?"}<i> 大卡</i></span><span class="arr">→</span></div></button>`;
 }
 function drawRecipes() {
-  const all = recipes(), list = box === "全部" ? all : all.filter(r => (r.season || []).includes(box));
-  const can = stockL().length ? all.filter(r => !readiness(r).miss.length) : [];
+  const all = recipes(), meals = all.filter(r => r.kind !== "basic"), list = box === "基本功" ? all.filter(r => r.kind === "basic") : box === "全部" ? meals : meals.filter(r => (r.season || []).includes(box));
+  const can = stockL().length ? meals.filter(r => !readiness(r).miss.length) : [];
   const handled = jget("handled") || [];
   const ask = eaten.filter(e => e.d >= ymd(new Date(Date.now() - 3 * 864e5)) && !handled.includes(e.meal)).map(e => ({ e, r: all.find(r => r.id === e.id) })).filter(o => o.r && readiness(o.r).ings.some(({ x, st }) => st.s && x.role !== "可省"));
   $("main").innerHTML = `<h2>食譜盒</h2>
     ${ask.map(({ e, r }) => `<div class="ask">🍳 吃飯簿記了「${esc(r.name)}」（${md(e.d)}），要扣掉用掉的材料嗎？<div class="bs"><button type="button" class="pill" data-deduct="${e.meal}">扣庫存</button><button type="button" class="pill ghost" data-nodeduct="${e.meal}">不用</button></div></div>`).join("")}
-    <div class="cats">${[["全部", "全部"], ...SEASONS.map(([n, e]) => [n, e + " " + n])].map(([k, t]) => `<button type="button" data-box="${k}" aria-pressed="${box === k}">${t}</button>`).join("")}</div>
+    <div class="cats">${[["全部", "全部"], ...SEASONS.map(([n, e]) => [n, e + " " + n]), ["基本功", "🍳 基本功"]].map(([k, t]) => `<button type="button" data-box="${k}" aria-pressed="${box === k}">${t}</button>`).join("")}</div>
     ${!all.length ? `<div class="empty">食譜盒還是空的。<br>把食譜貼給 Claude，說「整理成廚房的食譜卡」。</div>`
-      : list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty">${box}之盒還沒有卡片。</div>`}
+      : list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty">${box === "基本功" ? "基本功" : box + "之盒"}還沒有卡片。</div>`}
     ${can.length ? `<h3>今天就能做<small>家裡的材料湊得齊</small></h3>${can.map(r => { const rd = readiness(r); return `<button type="button" class="rec" data-open="${r.id}"><div class="img"><div class="plate">${plateOf(r)}</div></div><div><p>家裡有 ${rd.got.length}/${rd.need.length} 樣</p><b>${esc(r.name)}</b>${rd.subs.map(o => `<span class="sub">↻ 用${esc(o.st.sub)}代替${esc(norm(o.x.n))}</span> `).join("")}<p>🔪 ${r.prepMin ?? "?"} 分・🔥 ${r.cookMin ?? "?"} 分・${r.kcal || "?"} 大卡</p></div></button>` }).join("")}` : ""}
     ${harvest(all)}`;
 }
