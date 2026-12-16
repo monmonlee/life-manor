@@ -143,6 +143,7 @@ function backStep() {
   if (st.item) { const a = X.items(), it = a.find(x => x.id === st.item); if (it && it.last === TODAY()) { it.last = it.prev || null; X.saveItems(a) } }
   if (st.k === "tidy") { X.put("tidy:" + TODAY(), null); const c = X.mGet("check:" + TODAY(), {}) || {}; if (c.tidy) { delete c.tidy; X.mSet("check:" + TODAY(), c) } }
   if (st.k === "late") X.put("late:" + TODAY(), null);
+  if (st.k === "feel") X.mSet("feel:" + TODAY(), null);
   X.put("rit:run", r); drawRun();
 }
 function drawRun() {
@@ -184,7 +185,8 @@ function drawRun() {
       if (st.k === "look") info += `<span style="display:flex;gap:12px;margin-top:4px;font-size:13px"><a href="obsidian://open?file=${encodeURIComponent("00 - Dashboard/首頁")}" style="color:inherit">📓 打開 OB 首頁 ›</a><a href="../#today" style="color:inherit">☀️ 莊園今天 ›</a></span>`;
       if (st.k === "tmr") info += `<button id="rTmr" style="display:block;margin-top:4px;background:none;border:0;padding:0;text-decoration:underline;color:inherit;font:inherit;font-size:13px">🚪 ${X.get("out:" + TMR()) ? "明天 " + X.get("out:" + TMR()).leave + " 出門・改一下" : "明天要出門？排一下"}</button>`;
     }
-    if (st.k === "late") sheet = `<div class="dock col"><div class="mid"><b>${st.ic} ${esc(st.t)}</b>${at > 0 ? `<button class="bk1" id="rBack">↩ 上一步</button>` : ""}</div><div class="lates">${[["準時", 0], ["晚 5 分", 5], ["晚 15 分", 15], ["晚 30 分以上", 30]].map(([t, v]) => `<button class="btn p" data-late="${v}">${t}</button>`).join("")}</div></div>`;
+    if (st.k === "feel") sheet = `<div class="dock col"><div class="mid"><b>${st.ic} 今天整體怎樣？</b><small>一天過完回頭看，點一下就好</small>${at > 0 ? `<button class="bk1" id="rBack">↩ 上一步</button>` : ""}</div><div class="lates">${[["🙂 不錯", "good"], ["😐 普通", "ok"], ["😮‍💨 好累", "tired"]].map(([t, v]) => `<button class="btn p" data-feel="${v}">${t}</button>`).join("")}</div></div>`;
+    else if (st.k === "late") sheet = `<div class="dock col"><div class="mid"><b>${st.ic} ${esc(st.t)}</b>${at > 0 ? `<button class="bk1" id="rBack">↩ 上一步</button>` : ""}</div><div class="lates">${[["準時", 0], ["晚 5 分", 5], ["晚 15 分", 15], ["晚 30 分以上", 30]].map(([t, v]) => `<button class="btn p" data-late="${v}">${t}</button>`).join("")}</div></div>`;
     else sheet = `<div class="dock">${cd}<div class="mid"><b>${st.ic} ${esc(st.t)}</b>${info}${at > 0 ? `<button class="bk1" id="rBack">↩ 上一步</button>` : ""}</div><div class="bb"><button class="btn" id="rNext">好了</button><button class="btn p" id="rSkip">跳過</button></div></div>`;
   }
   full.innerHTML = `<canvas id="rc"></canvas><button class="x" id="rX">✕ 先停</button><span class="hud">${R0.ic} ${R0.name}${at < n ? ` ${at + 1} / ${n}` : ""}</span>${sheet}`;
@@ -214,6 +216,7 @@ function drawRun() {
   };
   if ($("rNext")) $("rNext").onclick = () => step(true);
   if ($("rSkip")) $("rSkip").onclick = () => step(false);
+  full.querySelectorAll("[data-feel]").forEach(b => b.onclick = () => { X.mSet("feel:" + TODAY(), { v: b.dataset.feel, at: Date.now() }); step(true) });
   full.querySelectorAll("[data-late]").forEach(b => b.onclick = () => { X.put("late:" + TODAY(), +b.dataset.late); X.toast(+b.dataset.late ? "記下來了，下次緩衝會多留一點" : "準時！"); step(true) });
 }
 // 走完的儀式再點：再走一次，或按錯取消

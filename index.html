@@ -28,6 +28,7 @@ body{font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 .chip{display:inline-block;margin-top:6px;border:2px solid var(--ink);padding:0 8px;font-size:14px;color:var(--ink);text-decoration:none}
 .dt{font-size:12.5px;margin-top:5px}
 .tbtn{width:56px;text-align:center;font:inherit;font-size:12px;padding:3px 0 4px;cursor:pointer}
+.tbtn.low,#wxBtn2.low{background:var(--ink);color:var(--pp);border-color:var(--pp)}
 .tbtn span{display:block;font-size:20px;line-height:1.2}
 .lbl{position:absolute;transform:translate(-50%,0);background:var(--pp);color:var(--ink);border:2px solid var(--ink);font-size:13.5px;padding:0 7px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink);text-decoration:none;z-index:1}
 .lbl::before{content:"";position:absolute;left:-14px;right:-14px;bottom:100%;height:62px}
@@ -118,13 +119,13 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
     <div class="tint" id="tint"></div>
     <div class="top">
       <div class="win hiwin"><div class="bar"><span>莊園.exe</span><i>▫✕</i></div><div class="in"><h1 class="hi" id="hi">你好，<br>Amelie</h1><a class="chip" href="season.html" id="season">&nbsp;</a><p class="dt" id="date"></p></div></div>
-      <button class="win tbtn" id="dayBtn" aria-label="身體天氣"><span id="wxi">☁️</span>天氣</button>
+      <button class="win tbtn" id="dayBtn" aria-label="今天不太行"><span id="wxi">🫖</span><b id="wxt1" style="font-weight:400">不太行</b></button>
     </div>
     <div class="win nowp" id="nowP" hidden></div><button class="win bub" id="bub" aria-expanded="false"><span id="bubT">現在</span><span class="sq" id="bubSq"></span><span id="bubA">▴</span></button>
   </section>
   <section class="todaypg" id="today" hidden>
     <h1 class="ttl">今天</h1><p class="dl" id="tdate"></p>
-    <div class="two"><button class="win" id="wxBtn2"><b><span id="wxi2">☁️</span> 身體天氣</b><small id="wxs2">今天身體怎麼樣？</small></button><a class="win" href="season.html" style="margin-top:14px;padding:8px 10px;color:var(--ink);text-decoration:none"><b style="font-weight:400;display:block;font-size:15.5px" id="seaB">🌙 週期</b><small id="seaS"></small></a></div>
+    <div class="two"><button class="win" id="wxBtn2"><b id="wxb2">🫖 今天不太行</b><small id="wxs2">撐不住時按一下</small></button><a class="win" href="season.html" style="margin-top:14px;padding:8px 10px;color:var(--ink);text-decoration:none"><b style="font-weight:400;display:block;font-size:15.5px" id="seaB">🌙 週期</b><small id="seaS"></small></a></div>
     <div class="win"><div class="bar"><span>今天要做的.txt</span><i id="cnt"></i></div><div class="list" id="list"></div></div>
     <div id="askBox"></div>
     <a class="more" href="house.html">所有守則 ›</a>
@@ -183,7 +184,7 @@ function view() {
   nav(t ? "today" : "home");
   if (t) { cloudsBg(S, 3); scrollTo(0, 0) } else document.querySelector("canvas.pxbg")?.remove();
 }
-addEventListener("hashchange", view);
+addEventListener("hashchange", () => { view(); visitLog() });
 
 // 12/16 小人站在「現在該在的地方」：睡了在主屋、深夜在洗衣房、早上在碼頭
 function meSpot() {
@@ -211,8 +212,11 @@ function drawScene() {
   $("season").textContent = z + (ph ? `・第 ${ph.day} 天` : "") + " ›";
   $("date").textContent = $("tdate").textContent = dstr(now()) + (ph ? "・" + EN[ph.season][1] : "");
   $("seaB").textContent = ph ? `🌙 ${z}・第 ${ph.day} 天` : "🌙 週期"; $("seaS").textContent = ph ? EN[ph.season][1] + " ›" : "記經期 ›";
-  $("wxi").textContent = $("wxi2").textContent = w && WEATHER[w.sky] ? WXI[w.sky] || "☁️" : "☁️";
-  $("wxs2").textContent = w && WEATHER[w.sky] ? "今天：" + WEATHER[w.sky].name : "今天身體怎麼樣？";
+  // 12/17 身體天氣 → 「今天不太行」：有需要才按，按了清單變溫柔，記下幾點按的
+  const lowOn = soft();
+  $("wxt1").textContent = lowOn ? "慢慢來" : "不太行"; $("dayBtn").classList.toggle("low", lowOn); $("wxBtn2").classList.toggle("low", lowOn);
+  $("wxb2").textContent = lowOn ? "🫖 今天慢慢來" : "🫖 今天不太行";
+  $("wxs2").textContent = lowOn ? (w.at ? clk(w.at) + " 按的・" : "") + "點一下取消" : "撐不住時按一下";
   $("tint").style.background = w && WEATHER[w.sky] ? WEATHER[w.sky].tint : "transparent";
   $("tint").className = "tint" + (w && (w.sky === "rain" || w.sky === "storm") ? " rain" : "");
   if (location.hash === "#today") cloudsBg(S, 3);
@@ -226,14 +230,19 @@ function popCheck() {
   // 22:00–23:30 在講電話，23:30 以後才跳；晚安儀式走完就不跳
   const d = new Date(), h = d.getHours(), slot = (h === 23 && d.getMinutes() >= 30) || h < 6 ? "pm" : null, nightDone = !!((get("laundry:rit:" + TODAY) || {}).night || {}).at;
   const bedDone = !!((get("laundry:rit:" + TODAY) || {}).bed || {}).at;
-  $("pops").textContent = bedDone ? "維他命・手機充電，就可以睡了" : "睡前準備走完，接著說晚安";
+  $("pops").textContent = bedDone ? "點一下今天怎樣、維他命、手機充電，就可以睡了" : "睡前準備走完，接著說晚安";
   $("popa").href = "laundry/#r=" + (bedDone ? "night" : "bed");
   // 已經睡了（走完晚安或晨釣收好釣具）→ 莊園換到新的一天，凌晨不要再叫她說晚安
   const slept = sleptNow();
   const sf = selfInfo(), selfOn = sf.s && !sf.ended && sf.left > 0;
-  $("pop").hidden = !(slot && !slept && !nightDone && !selfOn && getK("popx", "") !== TODAY + slot);
+  const show = !!(slot && !slept && !nightDone && !selfOn && getK("popx", "") !== TODAY + slot);
+  if (show && $("pop").hidden) popLog("show");
+  $("pop").hidden = !show;
 }
-$("popx").onclick = () => { const h = new Date().getHours(); setK("popx", TODAY + (h >= 22 || h < 6 ? "pm" : "am")); $("pop").hidden = true };
+// 12/17 記提醒有沒有用：跳出／點「現在走」／按關掉，各記一筆時間
+function popLog(act) { const k = "pops:" + TODAY, a = getK(k, []) || []; a.push([act, Date.now(), $("popa").getAttribute("href")]); setK(k, a) }
+$("popa").addEventListener("click", () => popLog("go"));
+$("popx").onclick = () => { popLog("close"); const h = new Date().getHours(); setK("popx", TODAY + (h >= 22 || h < 6 ? "pm" : "am")); $("pop").hidden = true };
 let litHome = false;
 function drawPins() {
   const rs = rules();
@@ -318,6 +327,9 @@ const hmm = h => `${Math.floor(h)}:${String(Math.round(h % 1 * 60) % 60).padStar
 const clk = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") };
 // 12/17 自己時間：睡前準備走完 → 自己選多久（預設 60）→ 時間到問要不要說晚安，可以延一次 15 分
 let selfPick = 60;
+// 12/17 記每次打開莊園首頁（哪個分頁、幾點）；5 分鐘內重複的不記
+function visitLog() { const k = "visits:" + TODAY, a = getK(k, []) || [], v = location.hash.slice(1) || "map", last = a[a.length - 1];
+  if (last && last[1] === v && Date.now() - last[0] < 300000) return; a.push([Date.now(), v]); setK(k, a) }
 function selfInfo() {
   const s = getK("self:" + TODAY); if (!s) return { s: null };
   const until = s.start + (s.min + (s.ext || 0)) * 60000;
@@ -429,7 +441,11 @@ function openWx() {
   $("wxc").onclick = e => { if (e.target.closest("[data-rest]")) { wxDraft.rest = !wxDraft.rest; draw(); return } const b = e.target.closest("[data-tag]"); if (b) { const t = b.dataset.tag; wxDraft.tags = wxDraft.tags.includes(t) ? wxDraft.tags.filter(x => x !== t) : [...wxDraft.tags, t]; draw() } };
   draw(); $("wxo").hidden = false;
 }
-$("dayBtn").onclick = $("wxBtn2").onclick = openWx;
+$("dayBtn").onclick = $("wxBtn2").onclick = () => {
+  if (soft()) { setK("weather:" + TODAY, null); toast("好，取消了") }
+  else { setK("weather:" + TODAY, { sky: "rain", tags: [], low: true, at: Date.now() }); toast("知道了，今天慢慢來") }
+  drawScene(); drawList();
+};
 $("wxx").onclick = () => $("wxo").hidden = true;
 $("wxk").onclick = () => { if (wxDraft.sky) { setK("weather:" + TODAY, wxDraft); toast(WEATHER[wxDraft.sky].soft ? "知道了，今天的清單溫柔一點" : "知道了，祝你今天順利") } $("wxo").hidden = true; drawScene(); drawList() };
 $("wxo").onclick = e => { if (e.target === $("wxo")) $("wxo").hidden = true };
@@ -468,7 +484,7 @@ readLocal(); drawScene(); drawList(); view(); popCheck();
   await Promise.all([pull(), pullApps()]);
   const c = currentCycle(); await loadCloud(ymd(new Date(Math.min(new Date(c.start), Date.now() - 12 * 864e5))));
   readLocal(); checkReturn(); treeImg = null; drawScene(); drawList(); popCheck();
-  setInterval(() => { popCheck(); const x = selfInfo(); if (x.s && !x.ended && x.left > -2) drawList() }, 30000); let lastPull = Date.now(); addEventListener("visibilitychange", async () => { if (document.hidden) return; drawList(); popCheck();
+  setInterval(() => { popCheck(); const x = selfInfo(); if (x.s && !x.ended && x.left > -2) drawList() }, 30000); let lastPull = Date.now(); visitLog(); addEventListener("visibilitychange", async () => { if (!document.hidden) visitLog(); if (document.hidden) return; drawList(); popCheck();
     if (Date.now() - lastPull < 10000) return; lastPull = Date.now();
     const ch = await Promise.all([pull(), pullApps()]); if (ch.some(Boolean)) { readLocal(); treeImg = null; drawScene(); drawList(); popCheck() } });
 })();
