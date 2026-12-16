@@ -409,6 +409,14 @@ async function loadEaten() {
   } catch (e) {}
 }
 const eatenOf = id => eaten.filter(x => x.id === id);
+// 做過幾次＝吃飯簿記到的日子＋在食譜卡上按「今天做了」的日子（同一天只算一次）
+const madeDays = r => [...new Set([...eatenOf(r.id).map(x => x.d), ...(r.made || []).map(x => x.d)])];
+function toggleMade(id) {
+  const rs = jget("recipes") || [], r = rs.find(x => x.id === id); if (!r) return;
+  r.made = r.made || []; const i = r.made.findIndex(x => x.d === today);
+  if (i >= 0) { r.made.splice(i, 1); toast("取消今天的紀錄") } else { r.made.push({ d: today }); toast("記下來了，今天做了" + r.name) }
+  setJ("recipes", rs); drawAll();
+}
 
 const ph = seasonOn(), cur = ph ? ph.season : null;
 let box = cur || "全部", view = location.hash.slice(1) || "recipe", openId = null;
@@ -441,9 +449,9 @@ function drawAll() {
 
 // ---- 📖 食譜盒 ----
 function card(r) {
-  const rd = readiness(r), n = eatenOf(r.id).length, s = (r.season || [])[0];
+  const rd = readiness(r), n = madeDays(r).length, s = (r.season || [])[0];
   return `<button type="button" class="fc" data-open="${r.id}">${stockL().length ? `<span class="have">🥕 ${rd.got.length}/${rd.need.length}</span>` : ""}<div class="plate">${plateOf(r)}</div>
-    <small>${s ? esc(s) + "・" : ""}${esc(r.seasonNote || "")}</small><b>${esc(r.name)}</b><span class="star">${n ? `★ 吃過 ${n} 次` : "☆ 還沒吃過"}</span>
+    <small>${s ? esc(s) + "・" : ""}${esc(r.seasonNote || "")}</small><b>${esc(r.name)}</b><span class="star">${n ? `★ 做過 ${n} 次` : "☆ 還沒做過"}</span>
     <div class="bt"><span class="k">${r.kcal || "?"}<i> 大卡</i></span><span class="arr">→</span></div></button>`;
 }
 function drawRecipes() {
@@ -473,8 +481,8 @@ function harvest(all) {
 // ---- 食譜詳細頁 ----
 function drawDetail() {
   const r = recipes().find(x => x.id === openId); if (!r) { openId = null; $("det").hidden = true; return }
-  const rd = readiness(r), hasStock = stockL().length > 0, n = eatenOf(r.id).length;
-  $("det").innerHTML = `<div class="dk"><div class="top"><button type="button" data-close aria-label="返回">←</button><span class="chip" style="background:rgba(242,241,238,.15)">${n ? `★ 吃過 ${n} 次` : "還沒吃過"}</span></div>
+  const rd = readiness(r), hasStock = stockL().length > 0, n = madeDays(r).length, mt = (r.made || []).some(x => x.d === today);
+  $("det").innerHTML = `<div class="dk"><div class="top"><button type="button" data-close aria-label="返回">←</button><span class="chip" style="background:rgba(242,241,238,.15)">${n ? `★ 做過 ${n} 次` : "還沒做過"}</span><button type="button" class="chip" data-made="${r.id}" style="margin-left:auto;border:0;font:inherit;cursor:pointer;background:${mt ? "var(--ac, #f3d36b);color:#141821" : "rgba(242,241,238,.15);color:inherit"}">${mt ? "✓ 今天做了" : "🍳 今天做了 +"}</button></div>
     <div class="hero"><div class="plate">${plateOf(r)}</div></div>
     <small style="opacity:.8">${esc((r.season || [])[0] || "")}${r.seasonNote ? "・" + esc(r.seasonNote) : ""}・No.${String(r.no || 0).padStart(2, "0")}</small><h4>${esc(r.name)}</h4>
     <div class="tags"><span>🔪 備料 ${r.prepMin ?? "?"} 分</span><span>🔥 烹煮 ${r.cookMin ?? "?"} 分</span>${r.protein ? `<span>蛋白質 ${r.protein}g</span>` : ""}${r.serves ? `<span>${esc(r.serves)}</span>` : ""}</div>
@@ -617,6 +625,7 @@ $("nav").addEventListener("click", e => { const b = e.target.closest("[data-view
 document.addEventListener("click", e => {
   const t = e.target;
   const o = t.closest("[data-open]"); if (o) { openId = o.dataset.open; drawAll(); $("det").scrollTop = 0; return }
+  const mk = t.closest("[data-made]"); if (mk) { toggleMade(mk.dataset.made); return }
   if (t.closest("[data-close]")) { openId = null; $("det").hidden = true; return }
   const sw = t.closest("[data-swap]"); if (sw) { const k = sw.dataset.swap; openSwap.has(k) ? openSwap.delete(k) : openSwap.add(k); drawAll(); return }
   const wy = t.closest("[data-why]"); if (wy) { const k = wy.dataset.why; openWhy.has(k) ? openWhy.delete(k) : openWhy.add(k); drawAll(); return }
