@@ -126,6 +126,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
   <section class="todaypg" id="today" hidden>
     <h1 class="ttl">今天</h1><p class="dl" id="tdate"></p>
     <div class="two"><button class="win" id="wxBtn2"><b id="wxb2">🫖 今天不太行</b><small id="wxs2">撐不住時按一下</small></button><a class="win" href="season.html" style="margin-top:14px;padding:8px 10px;color:var(--ink);text-decoration:none"><b style="font-weight:400;display:block;font-size:15.5px" id="seaB">🌙 週期</b><small id="seaS"></small></a></div>
+    <a class="win ask" id="rxBtn" href="remedy.html" style="margin-top:14px;text-decoration:none" hidden>🫖 最後的法寶：看看現在需要什麼 ›</a>
     <div class="win"><div class="bar"><span>今天要做的.txt</span><i id="cnt"></i></div><div class="list" id="list"></div></div>
     <div id="askBox"></div>
     <a class="more" href="house.html">所有守則 ›</a>
@@ -215,6 +216,7 @@ function drawScene() {
   // 12/17 身體天氣 → 「今天不太行」：有需要才按，按了清單變溫柔，記下幾點按的
   const lowOn = soft();
   $("wxt1").textContent = lowOn ? "慢慢來" : "不太行"; $("dayBtn").classList.toggle("low", lowOn); $("wxBtn2").classList.toggle("low", lowOn);
+  $("rxBtn").hidden = !lowOn;
   $("wxb2").textContent = lowOn ? "🫖 今天慢慢來" : "🫖 今天不太行";
   $("wxs2").textContent = lowOn ? (w.at ? clk(w.at) + " 按的・" : "") + "點一下取消" : "撐不住時按一下";
   $("tint").style.background = w && WEATHER[w.sky] ? WEATHER[w.sky].tint : "transparent";
@@ -443,7 +445,7 @@ function openWx() {
 }
 $("dayBtn").onclick = $("wxBtn2").onclick = () => {
   if (soft()) { setK("weather:" + TODAY, null); toast("好，取消了") }
-  else { setK("weather:" + TODAY, { sky: "rain", tags: [], low: true, at: Date.now() }); toast("知道了，今天慢慢來") }
+  else { setK("weather:" + TODAY, { sky: "rain", tags: [], low: true, at: Date.now() }); location.href = "remedy.html"; return }
   drawScene(); drawList();
 };
 $("wxx").onclick = () => $("wxo").hidden = true;

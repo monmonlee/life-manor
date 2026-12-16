@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最後的法寶</title>
+<meta name="claude:search" content="A pixel-style self-care question flow: pick how you feel, answer a few gentle questions, and get a small prescription ritual of two to four steps, with a button to copy everything for a chat companion. Ten emotional states, each with its own questions.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#22301f">
+<link rel="stylesheet" href="lib/pixel.css">
+<style>
+:root{--ac:#f3d36b}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--ink)}
+body{font-size:15px;line-height:1.45}
+small,.sm{font-family:system-ui,-apple-system,sans-serif}
+.app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 12px 48px}
+.home{display:inline-block;margin-bottom:12px;background:var(--ink);color:var(--pp);border:2px solid var(--pp);padding:2px 10px;text-decoration:none;font-size:14px}
+.win{background:var(--pp);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink),3px 3px 0 2px var(--pp)}
+.bar{background:var(--ink);color:var(--pp);font-size:13px;padding:2px 8px;display:flex;justify-content:space-between}
+.bar button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:28px}
+.in{padding:16px 14px 18px}
+h2{font-weight:400;font-size:22px;line-height:1.25}
+.sub{font-size:13px;margin-top:4px;opacity:.8}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts.g2{grid-template-columns:1fr 1fr}
+.op{font:inherit;font-size:16px;text-align:left;min-height:48px;padding:8px 12px;background:var(--pp);border:2px solid var(--ink);cursor:pointer;color:var(--ink)}
+.op small{display:block;font-size:12px;opacity:.75}
+.op:active,.op.on{background:var(--ink);color:var(--pp)}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin-top:14px}
+.scale button{font:inherit;min-height:44px;border:2px solid var(--ink);background:var(--pp);cursor:pointer;padding:0}
+.tip{margin-top:12px;font-size:13px;background:var(--ac);border:2px dashed var(--ink);padding:8px 10px}
+.mode{display:flex;gap:8px;margin-top:10px}
+.mode button{flex:1;font:inherit;font-size:14px;min-height:44px;border:2px solid var(--ink);background:var(--pp);cursor:pointer}
+.mode button.on{background:var(--ink);color:var(--pp)}
+.rx{margin-top:12px;border-top:2px dotted var(--ink)}
+.st{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:2px dotted var(--ink);align-items:start}
+.st i{font-style:normal;width:34px;height:34px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:18px}
+.st b{font-weight:400;font-size:16px;display:block}
+.st span{display:block;font-size:13px;font-family:system-ui,sans-serif}
+.st em{font-style:normal;font-size:12px;white-space:nowrap}
+.ev{font-size:11px;border:1.5px solid currentColor;padding:0 4px;margin-left:4px}
+.line{margin-top:12px;font-size:16px;background:var(--ink);color:var(--pp);padding:8px 10px}
+.note{margin-top:8px;font-size:13px;font-family:system-ui,sans-serif}
+.later{margin-top:10px;font-size:13px;font-family:system-ui,sans-serif}
+.btns{display:grid;gap:8px;margin-top:14px}
+.big{font:inherit;font-size:17px;min-height:50px;border:2px solid var(--ink);background:var(--ink);color:var(--pp);cursor:pointer}
+.big.alt{background:var(--pp);color:var(--ink)}
+.step{text-align:center}
+.step .e{font-size:44px;margin:6px 0}
+.step .how{font-size:15px;margin-top:8px;font-family:system-ui,sans-serif}
+.step .why{font-size:12.5px;margin-top:8px;opacity:.8;font-family:system-ui,sans-serif}
+.prog{display:flex;gap:3px;margin-bottom:12px}.prog s{flex:1;height:8px;border:1.5px solid var(--ink);text-decoration:none}.prog s.k{background:var(--ink)}
+pre{white-space:pre-wrap;font-size:12px;background:#fff;border:2px solid var(--ink);padding:8px;margin-top:10px;font-family:system-ui,sans-serif;max-height:220px;overflow:auto}
+.what{margin-top:8px;font-size:15px;font-family:system-ui,sans-serif}
+.cheer{margin-top:10px;background:var(--ink);color:var(--pp);padding:8px 10px;font-size:16px}
+a.lk{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.mh{font-weight:400;font-size:17px;margin-top:18px}.mh small{display:block;font-size:12px;opacity:.75}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.card{font:inherit;text-align:left;border:2px solid var(--ink);background:var(--pp);padding:8px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:2px;min-height:44px}
+.card i{font-style:normal;font-size:22px}.card b{font-weight:400;font-size:15px}.card small{font-size:11.5px;opacity:.75}
+.card span{font-size:12px;font-family:system-ui,sans-serif;line-height:1.35}.card em{font-style:normal;font-size:12px}
+.card.on{background:var(--ink);color:var(--pp)}
+.mk{color:var(--pp);font-size:12.5px;margin-top:14px;line-height:1.6;font-family:system-ui,sans-serif;opacity:.85}
+</style>
+</head>
+<body>
+<div class="app"><a class="home" href="index.html#today">‹ 今天</a><div class="win"><div class="bar"><span id="ttl">🫖 最後的法寶</span><button id="back" aria-label="上一題">← 上一題</button></div><div class="in" id="v"></div></div>
+<p class="mk">處方都是你自己做得到的事。想找人聊是額外的支持，不是必要。</p></div>
+<script type="module">
+import { RX, STATES, COMMON, prescribe } from "./lib/rx.js";
+import { seasonOn, ymd, now, parse } from "./lib/season.js";
+import { getK, setK } from "./lib/care.js";
+const $ = id => document.getElementById(id), TODAY = ymd(now()), jget = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
+const ph = seasonOn(), Y = parse(TODAY); Y.setDate(Y.getDate() - 1);
+const nightAt = ((jget("laundry:rit:" + ymd(Y)) || {}).night || {}).at, nh = nightAt ? new Date(nightAt).getHours() : null;
+const hm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") };
+const ctx = { hour: new Date().getHours(), autumn: !!ph && ph.season === "秋", cycleDay: ph ? ph.day : null, lateBed: nh !== null && nh >= 1 && nh < 12 };
+const ctxLine = [ph ? `經期第 ${ph.day} 天・${ph.season}天` : "", nightAt ? `昨晚 ${hm(nightAt)} 說晚安` : ""].filter(Boolean).join("；");
+// 紀錄存在莊園：哪一天、什麼狀態、前後分數、走了哪些處方、哪一站最有用
+function save(extra) { const k = "remedy:" + TODAY, a = getK(k, []) || [], rec = { at: S.t0, st: S.st.id, score: S.score, ans: S.ans, rx: S.rx.now, ...extra };
+  const i = a.findIndex(x => x.at === S.t0); if (i >= 0) a[i] = { ...a[i], ...rec }; else a.push(rec); setK(k, a) }
+let S = null, hist = [];
+const fresh = () => ({ t0: Date.now(), step: "aid", st: null, tags: {}, ans: [], score: null, deep: false, qi: 0, ci: 0, rx: null, at: 0, after: null });
+const push = () => hist.push(JSON.stringify(S));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const opt = (o, i) => `<button class="op" data-o="${i}">${esc(o[0])}${o[1] ? `<small>${esc(o[1])}</small>` : ""}</button>`;
+const commons = () => COMMON.filter(q => !(S.st.skip || []).includes(q[0]));
+const qs = () => S.st.q.filter(q => (!q[4] || S.deep) && (!q[5] || q[5](S.tags)));
+function draw() {
+  const v = $("v"); $("back").hidden = !hist.length;
+  if (S.step === "aid") v.innerHTML = `<h2>先停一下</h2><p class="sub">喝一口熱水，慢慢吐氣三次。好了再往下。</p><div class="btns"><button class="big" data-go="pick">好了</button></div>`;
+  else if (S.step === "pick") v.innerHTML = `<h2>比較像哪一種？</h2><div class="opts g2">${STATES.map((s, i) => `<button class="op" data-st="${i}">${s.ic} ${s.name}<small>${s.sub}</small></button>`).join("")}</div>`;
+  else if (S.step === "score") v.innerHTML = `<p class="sub">${S.st.ic} ${S.st.name}</p><p class="what">${esc(S.st.what)}</p><p class="cheer">${esc(S.st.cheer)}</p><h2 style="margin-top:16px">現在有多難受？</h2><p class="sub">0 是還好，10 是快撐不住</p><div class="scale">${Array.from({ length: 11 }, (_, i) => `<button data-sc="${i}">${i}</button>`).join("")}</div><div class="mode"><button data-deep="0" class="${S.deep ? "" : "on"}">快速版</button><button data-deep="1" class="${S.deep ? "on" : ""}">慢慢來版</button></div><p class="sub" style="margin-top:6px">慢慢來版會多問幾題，幫你把心情整理清楚</p>`;
+  else if (S.step === "common") { const q = commons()[S.ci]; v.innerHTML = `<p class="sub">${S.st.ic} ${S.st.name}・${qs().length + S.ci + 1} / ${qs().length + commons().length}</p><h2 style="margin-top:4px">${q[1]}</h2>${q[2] ? `<p class="sub">${q[2]}</p>` : ""}<div class="opts${q[3].length > 3 ? " g2" : ""}">${q[3].map(opt).join("")}</div>` }
+  else if (S.step === "q") { const q = qs()[S.qi]; v.innerHTML = `<p class="sub">${S.st.ic} ${S.st.name}・${S.qi + 1} / ${qs().length + commons().length}</p><h2 style="margin-top:4px">${q[1]}</h2><div class="opts${q[3].length > 3 ? " g2" : ""}">${q[3].map(opt).join("")}<button class="op" data-o="-1"><small>不知道，跳過</small></button></div>` }
+  else if (S.step === "rx") { const r = S.rx;
+    v.innerHTML = `<p class="sub">${S.st.ic} ${S.st.name}・${S.score} 分</p><h2 style="margin-top:4px">今天的處方簽</h2>
+    <div class="rx">${r.now.map((id, i) => { const x = RX[id]; return `<div class="st"><i>${x[0]}</i><div><b>${i + 1}. ${x[1]}</b><span>${x[3]}</span></div><em>${x[2] ? x[2] + " 分" : ""}${x[5] !== "—" ? `<span class="ev">${x[5]}</span>` : ""}</em></div>` }).join("")}</div>
+    <p class="line">${esc(r.line)}</p>${r.notes.map(n => `<p class="note">• ${esc(n)}</p>`).join("")}
+    ${r.later.length ? `<p class="later">之後再做：${r.later.map(id => RX[id][0] + " " + RX[id][1]).join("、")}</p>` : ""}
+    <h3 class="mh">你還可以多做<small>點一下加進處方簽</small></h3>
+    <div class="cards">${S.st.more.filter(id => !r.now.includes(id)).map(id => { const x = RX[id], on = (S.extra || []).includes(id); return `<button class="card${on ? " on" : ""}" data-add="${id}"><i>${x[0]}</i><b>${x[1]}</b><small>${x[2] >= 120 ? "假日・" : ""}${x[2] >= 60 ? Math.round(x[2] / 60 * 10) / 10 + " 小時" : x[2] + " 分"}</small><span>${x[4]}</span>${on ? "<em>✓ 加了</em>" : ""}</button>` }).join("")}</div>
+    <div class="btns"><button class="big" data-go="walk">一站一站走</button><button class="big alt" data-go="copy">💬 找 Claude 陪我走</button></div>` }
+  else if (S.step === "walk") { const r = S.rx, id = r.now[S.at], x = RX[id];
+    v.innerHTML = `<div class="prog">${r.now.map((_, i) => `<s class="${i < S.at ? "k" : ""}"></s>`).join("")}</div><div class="step"><p class="sub">第 ${S.at + 1} 站／共 ${r.now.length} 站${x[2] ? `・約 ${x[2]} 分` : ""}</p><div class="e">${x[0]}</div><h2>${x[1]}</h2><p class="how">${x[3]}</p><p class="why">為什麼：${x[4]}</p></div><div class="btns"><button class="big" data-go="next">好了</button><button class="big alt" data-go="skip">跳過這站</button></div>` }
+  else if (S.step === "after") v.innerHTML = `<h2>走完了。現在幾分？</h2><p class="sub">剛剛是 ${S.score} 分</p><div class="scale">${Array.from({ length: 11 }, (_, i) => `<button data-af="${i}">${i}</button>`).join("")}</div>`;
+  else if (S.step === "done") v.innerHTML = `<h2>${S.after < S.score ? `從 ${S.score} 分到 ${S.after} 分 ✨` : "有走完就很好了"}</h2><p class="sub">哪一站最有幫助？下次會優先推薦</p><div class="opts">${S.rx.now.map(id => `<button class="op" data-best="${id}">${RX[id][0]} ${RX[id][1]}</button>`).join("")}<button class="op" data-best="">都差不多</button></div>`;
+  else if (S.step === "saved") v.innerHTML = `<h2>記下來了</h2><p class="sub">以後可以看哪種狀態最常出現、哪張處方最有用。</p><div class="btns"><a class="big lk" href="index.html#today">回今天</a><button class="big alt" data-go="restart">再走一次</button></div>`;
+  else if (S.step === "copy") v.innerHTML = `<h2>找 Claude 陪你走</h2><p class="sub">① 按「複製」② 打開 Claude，到「莊園陪伴」專案開新對話 ③ 貼上送出。走完回來按「走完了」。</p><pre>${esc(summary())}</pre><div class="btns"><button class="big" id="cp">📋 複製</button><a class="big alt lk" href="https://claude.ai/new" target="_blank" rel="noopener">打開 Claude ›</a><button class="big alt" data-go="after">走完了</button></div>`;
+}
+function summary() {
+  const r = S.rx;
+  return `【今天不太行】${S.st.ic} ${S.st.name}，現在 ${S.score}/10
+${S.ans.map(a => `・${a[0]} → ${a[1]}`).join("\n")}
+${ctxLine ? "（" + ctxLine + "）" : ""}
+
+處方簽：
+${r.now.map((id, i) => `${i + 1}. ${RX[id][1]}：${RX[id][3]}`).join("\n")}
+${r.later.length ? "之後再做：" + r.later.map(id => RX[id][1]).join("、") + "\n" : ""}一句話：${r.line}
+
+請陪我一步一步走完。`;
+}
+function answer(q, o) { push(); if (o) { S.tags[o[2]] = true; S.ans.push([q[1], o[0]]) } }
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "cp") { try { await navigator.clipboard.writeText(summary()); b.textContent = "✓ 已複製" } catch (x) { b.textContent = "複製不了，請長按上面的文字複製" } return }
+  if (b.id === "back") { if (hist.length) { S = JSON.parse(hist.pop()); S.st = S.st && STATES.find(s => s.id === S.st.id) } draw(); return }
+  const d = b.dataset;
+  if (d.st !== undefined) { push(); S.st = STATES[+d.st]; S.step = "score" }
+  else if (d.deep !== undefined) { S.deep = d.deep === "1" }
+  else if (d.sc !== undefined) { push(); S.score = +d.sc; S.step = "q"; S.qi = 0 }
+  else if (d.o !== undefined) {
+    const fin = () => { S.rx = prescribe(S.st, S.tags, { ...ctx, score: S.score }); S.base = [...S.rx.now]; S.extra = []; S.step = "rx" };
+    if (S.step === "common") { const q = commons()[S.ci]; answer(q, q[3][+d.o]); if (++S.ci >= commons().length) fin() }
+    else { const q = qs()[S.qi]; answer(q, +d.o >= 0 ? q[3][+d.o] : null); if (++S.qi >= qs().length) { if (commons().length) { S.step = "common"; S.ci = 0 } else fin() } }
+  }
+  else if (d.add) { const id = d.add, ex = S.extra = S.extra || []; if (ex.includes(id)) S.extra = ex.filter(x => x !== id); else ex.push(id);
+    S.rx.now = S.rx.now.filter(x => !(S.st.more.includes(x) && !S.extra.includes(x) && !S.base.includes(x))); for (const x of S.extra) if (!S.rx.now.includes(x)) S.rx.now.push(x) }
+  else if (d.af !== undefined) { push(); S.after = +d.af; S.step = "done" }
+  else if (d.best !== undefined) { push(); save({ after: S.after, best: d.best || null }); S.step = "saved" }
+  else if (d.go) { push();
+    if (d.go === "restart") { S = fresh(); hist = [] }
+    else if (d.go === "next" || d.go === "skip") { if (++S.at >= S.rx.now.length) S.step = "after" }
+    else if (d.go === "walk") { S.at = 0; S.step = "walk"; save({ via: "manor" }) }
+    else if (d.go === "copy") { S.step = "copy"; save({ via: "claude" }) }
+    else S.step = d.go }
+  draw();
+});
+S = fresh(); draw();
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
