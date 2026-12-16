@@ -25,7 +25,9 @@ h3{font-weight:400;font-size:17px;margin-top:18px}h3 small{display:block;font-si
 .sub{font-size:13px;margin-top:4px;opacity:.8;font-family:system-ui,sans-serif}
 .tip{margin-top:12px;font-size:13px;background:var(--ac);border:2px dashed var(--ink);padding:8px 10px;font-family:system-ui,sans-serif}
 label{display:block;margin-top:12px;font-size:15px}label small{font-size:12px;opacity:.7;margin-left:4px}
-textarea,input{width:100%;margin-top:4px;border:2px solid var(--ink);background:#fff;color:#141821;padding:8px;font-size:16px;border-radius:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:44px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+textarea,input{box-sizing:border-box;width:100%;margin-top:4px;border:2px solid var(--ink);background:#fff;color:#141821;padding:8px;font-size:16px;border-radius:0}
 textarea{min-height:64px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chips button{font:inherit;font-size:13px;min-height:38px;border:2px solid var(--ink);background:var(--pp);color:var(--ink);padding:0 10px;cursor:pointer}
