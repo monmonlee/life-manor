@@ -416,6 +416,7 @@ function toggleMade(id) {
   r.made = r.made || []; const i = r.made.findIndex(x => x.d === today);
   if (i >= 0) { r.made.splice(i, 1); toast("取消今天的紀錄") } else { r.made.push({ d: today }); toast("記下來了，今天做了" + r.name) }
   setJ("recipes", rs); drawAll();
+  if (i < 0) { const key = "made:" + id + ":" + today; if (!(jget("handled") || []).includes(key) && readiness(r).ings.some(({ x, st }) => st.s && x.role !== "可省")) openDeduct(r, key) }
 }
 
 const ph = seasonOn(), cur = ph ? ph.season : null;
@@ -458,7 +459,7 @@ function drawRecipes() {
   const all = recipes(), meals = all.filter(r => r.kind !== "basic"), list = box === "基本功" ? all.filter(r => r.kind === "basic") : box === "全部" ? meals : meals.filter(r => (r.season || []).includes(box));
   const can = stockL().length ? meals.filter(r => !readiness(r).miss.length) : [];
   const handled = jget("handled") || [];
-  const ask = eaten.filter(e => e.d >= ymd(new Date(Date.now() - 3 * 864e5)) && !handled.includes(e.meal)).map(e => ({ e, r: all.find(r => r.id === e.id) })).filter(o => o.r && readiness(o.r).ings.some(({ x, st }) => st.s && x.role !== "可省"));
+  const ask = eaten.filter(e => e.d >= ymd(new Date(Date.now() - 3 * 864e5)) && !handled.includes(e.meal) && !handled.includes("made:" + e.id + ":" + e.d)).map(e => ({ e, r: all.find(r => r.id === e.id) })).filter(o => o.r && readiness(o.r).ings.some(({ x, st }) => st.s && x.role !== "可省"));
   $("main").innerHTML = `<h2>食譜盒</h2>
     ${ask.map(({ e, r }) => `<div class="ask">🍳 吃飯簿記了「${esc(r.name)}」（${md(e.d)}），要扣掉用掉的材料嗎？<div class="bs"><button type="button" class="pill" data-deduct="${e.meal}">扣庫存</button><button type="button" class="pill ghost" data-nodeduct="${e.meal}">不用</button></div></div>`).join("")}
     <div class="cats">${[["全部", "全部"], ...SEASONS.map(([n, e]) => [n, e + " " + n]), ["基本功", "🍳 基本功"]].map(([k, t]) => `<button type="button" data-box="${k}" aria-pressed="${box === k}">${t}</button>`).join("")}</div>
@@ -551,7 +552,7 @@ function drawStock() {
       <span class="muted">什麼時候要吃完</span><div class="seg"><input type="date" data-exp value="${s.exp || ""}"></div>
       <button type="button" class="mini" data-half>吃了一些（份量少一格）</button><button type="button" class="mini" data-drop>拿掉</button></div>` : ""}`;
   const sortK = s => (s.exp || "9999") + s.n;
-  const row = s => `<div class="ci"><button type="button" class="img" data-kid="${s.id}">${iconOf(s.n) ? pic(iconOf(s.n)) : SECEMO[secOf(s.n)]}</button><button type="button" class="nm" data-kid="${s.id}" style="text-align:left">${esc(s.n)}<small>${s.exp ? `<span class="exp${daysTo(s.exp) <= 2 ? " soon" : ""}">${expTxt(s.exp)}</span>` : "點一下可以改"}</small></button><span class="pips">${[1, 2, 3].map(n => `<i class="${s.left >= n ? "on" : ""}"></i>`).join("")}</span></div>
+  const row = s => `<div class="ci"><button type="button" class="img" data-kid="${s.id}">${iconOf(s.n) ? pic(iconOf(s.n)) : SECEMO[secOf(s.n)]}</button><button type="button" class="nm" data-kid="${s.id}" style="text-align:left">${esc(s.n)}<small>${s.exp ? `<span class="exp${daysTo(s.exp) <= 2 ? " soon" : ""}">${expTxt(s.exp)}</span>` : ({ 3: "滿的", 2: "剩一半", 1: "快沒了" }[s.left] || "點一下可以改")}</small></button><span class="pips">${[1, 2, 3].map(n => `<i class="${s.left >= n ? "on" : ""}"></i>`).join("")}</span></div>
     ${openStock.has(s.id) ? `<div class="ed" data-ed="${s.id}"><span class="muted">還剩多少</span><div class="seg">${LEFT.map(([n, t]) => `<button type="button" data-left="${n}" aria-pressed="${s.left === n}">${t}</button>`).join("")}</div>
       <span class="muted">放哪裡</span><div class="seg">${["冰箱", "冷凍", "櫃子"].map(w => `<button type="button" data-where="${w}" aria-pressed="${s.where === w}">${w}</button>`).join("")}</div>
       <span class="muted">什麼時候要吃完（可不填）</span><div class="seg"><input type="date" data-exp value="${s.exp || ""}">${s.exp ? `<button type="button" data-noexp>不填</button>` : ""}</div>
@@ -595,6 +596,9 @@ function editStock(id, f) { const st = stockL(), s = st.find(x => x.id === id); 
 // ---- 扣庫存（吃飯簿記了食譜上的菜之後）----
 function deduct(mealId) {
   const e = eaten.find(x => x.meal === mealId), r = e && recipes().find(x => x.id === e.id); if (!r) return;
+  openDeduct(r, mealId);
+}
+function openDeduct(r, mealId) {
   const used = []; for (const { x, st } of readiness(r).ings) if (st.s && x.role !== "可省" && !used.some(u => u.s.id === st.s.id)) used.push({ n: x.n, s: st.s, sub: st.sub });
   $("sheet").innerHTML = `<h2>🍳 ${esc(r.name)}</h2><p class="muted">用掉了哪些材料？「還有剩」會少一格，「用完了」會加進買菜清單。</p>
     ${used.map(u => `<div class="it" data-use="${u.s.id}"><span class="n">${esc(u.s.n)}${u.sub ? ` <small class="muted">代替${esc(norm(u.n))}</small>` : ""}</span><span class="seg" style="margin:0"><button type="button" data-u="left" aria-pressed="true">還有剩</button><button type="button" data-u="gone" aria-pressed="false">用完了</button></span></div>`).join("")}
@@ -646,8 +650,8 @@ document.addEventListener("click", e => {
   const ea = t.closest("[data-eat]"); if (ea) { const s = stockL().find(x => x.id === ea.dataset.eat); setJ("stock", stockL().filter(x => x.id !== ea.dataset.eat)); toast(s ? `${s.n} 吃掉了，記得在吃飯簿記這餐` : ""); drawAll(); return }
   const ed = t.closest("[data-ed]");
   if (ed) { const id = ed.dataset.ed;
-    const l = t.closest("[data-left]"); if (l) return editStock(id, s => { s.left = +l.dataset.left });
-    const w = t.closest("[data-where]"); if (w) return editStock(id, s => { s.where = w.dataset.where });
+    const l = t.closest("[data-left]"); if (l) { openStock.delete(id); return editStock(id, s => { s.left = +l.dataset.left; toast(`存好了：${s.n} 剩${LEFT.find(x => x[0] === s.left)[1] === "滿" ? "滿的" : LEFT.find(x => x[0] === s.left)[1]}`) }) }
+    const w = t.closest("[data-where]"); if (w) return editStock(id, s => { s.where = w.dataset.where; toast(`存好了：放${s.where}`) });
     if (t.closest("[data-noexp]")) return editStock(id, s => { s.exp = null });
     const po = t.closest("[data-port]"); if (po) return editStock(id, s => { s.q = po.dataset.port });
     if (t.closest("[data-half]")) { const s0 = stockL().find(x => x.id === id), i = PORT.indexOf((s0 && s0.q) || "一份"); if (i <= 0) { openStock.delete(id); toast("吃完了，記得在吃飯簿記這餐"); return editStock(id, () => "del") } return editStock(id, s => { s.q = PORT[i - 1] }) }
