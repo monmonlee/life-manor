@@ -37,7 +37,8 @@ textarea{min-height:64px;resize:vertical}
 .cnt{text-align:center;margin-top:6px;font-size:14px}
 .list{margin-top:8px;border-top:2px dotted var(--ink)}
 .it{padding:9px 0;border-bottom:2px dotted var(--ink);display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:start}
-.it i{font-style:normal;font-size:17px}.it span{font-size:14px;font-family:system-ui,sans-serif}.it small{display:block;font-size:12px;opacity:.65}
+.it i,.bd{font-style:normal;font-size:15px;width:26px;height:26px;background:var(--ink);display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.chips .bd{width:22px;height:22px;font-size:13px;margin-right:4px}.it span{font-size:14px;font-family:system-ui,sans-serif}.it small{display:block;font-size:12px;opacity:.65}
 .it button{border:0;background:none;color:inherit;opacity:.4;font-size:13px;cursor:pointer;min-height:32px}
 
 </style>
@@ -73,17 +74,17 @@ function draw() {
   $("v").innerHTML = `<h2>今天的星星</h2><p class="sub">寫一句就好，不用每天都寫。按「喝杯茶」的日子，會撈幾顆起來給你看。</p>
     <canvas id="wellCv" width="48" height="40" style="display:block;margin:12px auto 0;width:192px;height:160px;image-rendering:pixelated"></canvas>
     <p class="cnt">井裡有 ${ls.length} 顆星星${tn ? `・今天丟了 ${tn} 顆` : ""}</p>
-    <div class="chips">${["感恩", "好事"].map(k => `<button data-kind="${k}" class="${kind === k ? "on" : ""}">${k === "感恩" ? "🙏 今天感恩什麼" : "✨ 遇到什麼好事"}</button>`).join("")}</div>
+    <div class="chips">${["感恩", "好事"].map(k => `<button data-kind="${k}" class="${kind === k ? "on" : ""}"><span class="bd">${k === "感恩" ? "🙏" : "✨"}</span>${k === "感恩" ? "今天感恩什麼" : "遇到什麼好事"}</button>`).join("")}</div>
     <label>${kind === "感恩" ? "今天想謝謝什麼？" : "今天有什麼好事？"}<small>${kind === "感恩" ? "一個人、一頓飯、一個小幫忙都算" : "再小都算：準時起床、菜很好吃"}</small><textarea id="star" placeholder="${kind === "感恩" ? "例：小福今天主動出來散步" : "例：第一次做水煮蛋就剛好"}"></textarea></label>
     <button class="big" data-add>丟進井裡 ⭐</button>
-    ${ls.length ? `<h3>最近的星星</h3><div class="list">${(showAll ? ls : ls.slice(0, 10)).map(s => `<div class="it"><i>${s.kind === "感恩" ? "🙏" : "✨"}</i><span>${esc(s.t)}<small>${md(s.d)}・${s.kind}</small></span><button data-del="${s.at}" aria-label="刪掉">✕</button></div>`).join("")}</div>${!showAll && ls.length > 10 ? `<button class="big alt" data-all>看全部 ${ls.length} 顆</button>` : ""}` : ""}`;
+    ${ls.length ? `<h3>最近的星星</h3><div class="list">${(showAll ? ls : ls.slice(0, 3)).map(s => `<div class="it"><i>${s.kind === "感恩" ? "🙏" : "✨"}</i><span>${esc(s.t)}<small>${md(s.d)}・${s.kind}</small></span><button data-del="${s.at}" aria-label="刪掉">✕</button></div>`).join("")}</div>${ls.length > 3 ? `<button class="big alt" data-all>${showAll ? "收起來" : `看全部 ${ls.length} 顆`}</button>` : ""}` : ""}`;
   paintWell(ls.length);
 }
 document.addEventListener("click", e => { const q = s => e.target.closest(s);
   if (q("[data-kind]")) { const t = $("star").value; kind = q("[data-kind]").dataset.kind; draw(); $("star").value = t; return }
   if (q("[data-add]")) { const t = $("star").value.trim(); if (!t) { toast("寫一句就好"); return } setK("stars", [{ at: Date.now(), d: DAY, kind, t }, ...L()]); draw(); toast("丟進去了 ⭐"); return }
   if (q("[data-del]")) { const b = q("[data-del]"), at = +b.dataset.del; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "刪掉？"; b.style.opacity = 1; return } setK("stars", L().filter(s => s.at !== at)); draw(); toast("拿掉了"); return }
-  if (q("[data-all]")) { showAll = true; draw(); return }
+  if (q("[data-all]")) { showAll = !showAll; draw(); return }
 });
 
 draw(); pull().then(ch => { if (ch) draw() });
