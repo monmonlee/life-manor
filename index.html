@@ -145,6 +145,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
 import { tick } from "./lib/scene.js";
 import { seasonOn, ymd, now, parse, sleptNow, unSleep } from "./lib/season.js";
 import { drawMe } from "./lib/me.js";
+import { slotOpen, slotNudge } from "./lib/supp.js";
 import { drawManor, BUILDINGS, VW, VH, THEME } from "./lib/village.js";
 import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 import { thisWeek } from "./lib/budget.js";
@@ -294,6 +295,14 @@ function fastInfo() {
   const nextRun = run && done && run.start > done.end && new Date(run.start).getHours() >= 18 ? run : null;
   return { run: nextRun ? null : run, done, next: nextRun, target, skip: !!getK("nofast:" + TODAY) };
 }
+// 保健品：哪一組亮了還沒吃（餐點讀吃飯簿同步的 food_meal）
+let MEALS = [];
+import("./lib/sb.js").then(({ sb }) => sb.from("food_meal").select("d,at,note").gte("d", ymd(new Date(Date.now() - 2 * 864e5)))).then(r => { if (r && r.data) { MEALS = r.data.filter(m => m.at).map(m => ({ date: m.d, at: new Date(m.at).getTime(), note: m.note || "" })); try { drawList() } catch {} } }).catch(() => {});
+function suppRow() {
+  const fs = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("garden:fasts/")) { const v = get(k); if (v && v.start) fs.push(v) } }
+  const n = slotNudge(slotOpen(TODAY, { fasts: fs, meals: MEALS, ls: k => localStorage.getItem(k) }), (get("garden:suppDays/" + TODAY) || {}).slots || {});
+  return n ? { key: "supp", ic: "💊", name: `${n.name}那組還沒吃`, sub: n.items.filter(i => !i[3]).map(i => i[1] + (i[2] > 1 ? " " + i[2] : "")).join("・"), tm: "現在", to: "花園", href: "garden/#supps", done: false } : null;
+}
 const hmm = h => `${Math.floor(h)}:${String(Math.round(h % 1 * 60) % 60).padStart(2, "0")}`;
 const clk = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") };
 function dayRows() {
@@ -309,6 +318,7 @@ function dayRows() {
   else if (f.run) { const h = (Date.now() - f.run.start) / 3600000; rows.push({ key: "fast", ic: "⏳", name: `斷食 ${hmm(h)}`, sub: `今天目標 ${f.target} 時・約 ${clk(f.run.start + f.target * 3600000)} 可以吃`, bar: Math.min(10, Math.floor(h / f.target * 10)), tm: "進行中", to: "花園", href: "garden/#hunger", done: false, going: true }) }
   else if (f.done) rows.push({ key: "fast", ic: "⏳", name: `斷食 ${hmm((f.done.end - f.done.start) / 3600000)}`, sub: f.next ? `今天完成了・明天的 ${clk(f.next.start)} 開始了` : "今天完成了", tm: clk(f.done.end), to: "花園", href: "garden/#hunger", done: true });
   else rows.push({ key: "fast", ic: "⏳", name: "斷食", sub: `還沒開始・今天目標 ${f.target} 時`, tm: "今天", to: "花園", href: "garden/#hunger", done: false, nofastBtn: 1 });
+  { const sr = suppRow(); if (sr) rows.push(sr); }
   const out = RI("out"); if (out && (out.planned || out.done)) RR("out", (lget("out:" + TODAY) || {}).begin || ""); else if (out) rows.push({ key: "r:out", ic: out.ic, name: "出門儀式", sub: "要出門時點這裡，幫你倒推幾點開始", tm: "要出門時", to: "洗衣房", href: "laundry/#r=out", done: false, opt: true });
   RR("home", "回家");
   const food = rule("food"); if (food) rows.push({ key: "food", icon: ruleIcon(food), name: "吃飯拍一張", sub: sf ? "熱熱的，吃夠就好" : "記下吃了什麼，也要吃飽", right: V.food.value, tm: "今天", to: "花園", href: "garden/", done: kept(food, TODAY) === true });

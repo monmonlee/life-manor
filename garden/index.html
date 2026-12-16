@@ -117,6 +117,18 @@ nav button[aria-current=page] { color: var(--fg); font-weight: 700; background: 
 .tile[aria-pressed=true] { background: var(--yolk-soft); border-color: var(--edge); box-shadow: inset 0 -3px 0 var(--yolk) }
 .tile[aria-pressed=true] .state { color: var(--fg); font-weight: 700 }
 .tilebox { display: grid; justify-items: stretch; align-content: start; gap: 2px; min-width: 0; text-align: center }
+.supcre { grid-template-columns: 1fr auto; align-items: center }
+.supcre > div { display: grid }
+.slot.now { background: var(--yolk-soft); box-shadow: inset 0 -4px 0 var(--yolk) }
+.slot.dim { opacity: .6 }
+.stag { font-size: 13px; padding: 2px 8px; border: 2px solid var(--edge); background: var(--surface) }
+.stag.now { background: var(--yolk); color: #2a2100 }
+.stag.done { background: var(--nori); color: var(--on-nori) }
+.pillrow { display: flex; flex-wrap: wrap; gap: 6px }
+button.pill { min-height: 40px; padding: 6px 10px; font-size: 15px }
+button.pill.ok { background: var(--nori); color: var(--on-nori); border-color: var(--edge) }
+button.pill.opt { border-style: dashed }
+.away { font-size: 13px; padding: 6px 8px; border: 2px dashed var(--line) }
 .pills { display: flex; gap: 4px; justify-content: center }
 .pills i { width: 11px; height: 11px; border: 2px solid var(--line); background: var(--surface); display: block }
 .pills i.on { background: var(--nori); border-color: var(--edge) }
@@ -238,6 +250,7 @@ const S = {
   goals: GOAL_DEFAULT, loaded: false, slow: false, error: "", shelfOnly: false,
   dayInfo: {}, dayNotes: {}, dayBusy: "", dayErr: "", sleep: {}, periods: [], periodDays: [], body: [], habitDays: {}, habits: [], bodyForm: {}, bodyPick: "", caps: null, fasts: [], fastCfg: FAST_DEFAULT, fastUI: { pick: null, help: null, info: false, refeed: null, adj: false, start: "", all: false }, hungerSeg: "", hungerForm: { level: 0, kind: "", moment: "沒在吃", note: "", time: "" }
 };
+let SUPP = null;
 let db = null, assets = null, sample = null, downloads = null;
 const running = new Map();
 const mealBlobs = new Map(); // 這餐的照片只留在記憶體，關掉頁面就消失
@@ -374,7 +387,7 @@ const LIVE_DAYS = 100;
 const RANGED = {
   meals: docs => { S.meals = docs.map(d => ({ id: d.id, ...d.data() })); scheduleManorSync(); },
   hunger: docs => { S.hunger = docs.map(d => ({ id: d.id, ...d.data() })); },
-  suppDays: docs => { const o = {}; docs.forEach(d => { o[d.id] = d.data().taken || {}; }); S.suppDays = o; },
+  suppDays: docs => { const o = {}, sl = {}; docs.forEach(d => { o[d.id] = d.data().taken || {}; if (d.data().slots) sl[d.id] = d.data().slots; }); S.suppDays = o; S.suppSlots = sl; },
   habitDays: docs => { const o = {}; docs.forEach(d => { o[d.id] = d.data().done || {}; }); S.habitDays = o; },
   dayInfo: docs => { const o = {}; docs.forEach(d => { o[d.id] = d.data(); }); S.dayInfo = o; },
   dayNotes: docs => { const o = {}; docs.forEach(d => { o[d.id] = d.data().text; }); S.dayNotes = o; }
@@ -448,9 +461,9 @@ async function loadMeals() {
   try {
     const { sb } = await import("../lib/sb.js");
     const from = shift(todayKey(), -3);
-    const [{ data }, cyc] = await Promise.all([sb.from("food_meal").select("id,d,at").gte("d", from), sb.from("kv").select("value").eq("app", "fruit").eq("key", "cycle").maybeSingle()]);
+    const [{ data }, cyc] = await Promise.all([sb.from("food_meal").select("id,d,at,note").gte("d", from), sb.from("kv").select("value").eq("app", "fruit").eq("key", "cycle").maybeSingle()]);
     if (cyc && cyc.data && cyc.data.value) { try { localStorage.setItem("fruit:cycle", cyc.data.value); } catch {} loadCyclePeriods(); }
-    if (data) S.meals = data.filter(m => m.at).map(m => { const t = new Date(m.at); return { id: m.id, date: m.d, time: String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") }; });
+    if (data) S.meals = data.filter(m => m.at).map(m => { const t = new Date(m.at); return { id: m.id, date: m.d, at: t.getTime(), note: m.note || "", time: String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") }; });
     render();
   } catch (e) {}
 }
@@ -465,7 +478,8 @@ async function boot() {
   db.collection("fasts").orderBy("start", "desc").limit(400).onSnapshot(s => { S.fasts = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
   db.doc("config/fast").onSnapshot(s => { S.fastCfg = { ...FAST_DEFAULT, ...(s.exists ? s.data() : {}) }; render(); });
   db.doc("config/habits").onSnapshot(s => { S.habits = (s.exists && s.data().items) || []; render(); });
-  db.doc("config/supps").onSnapshot(s => { S.supps = (s.exists && s.data().items) || []; render(); });
+  db.doc("config/supps").onSnapshot(s => { S.supps = (s.exists && s.data().items) || []; if (s.exists && !S.supps.some(x => x.id === "fishoil")) { S.supps = [...S.supps, { id: "fishoil", name: "魚油", dose: "", when: "第一餐", count: 1 }]; write("config/supps", () => db.doc("config/supps").set({ items: S.supps })); } render(); });
+  import("../lib/supp.js").then(m => { SUPP = m; render(); }).catch(() => {});
   db.doc("config/goals").onSnapshot(s => { S.goals = { ...GOAL_DEFAULT, ...(s.exists ? s.data() : {}) }; render(); });
   if (!location.hash && S.fasts.some(x => !x.end)) { S.tab = "hunger"; }
   S.loaded = true; render();
@@ -959,33 +973,34 @@ function suppIcon(name) {
   });
 }
 function viewSupps() {
-  const taken = S.suppDays[S.date] || {};
-  const days = lastDays(7, S.date);
-  const setTimes = (id, times) => {
-    const next = { ...taken }; if (times.length) next[id] = times; else delete next[id];
-    S.suppDays = { ...S.suppDays, [S.date]: next }; render();
-    write("suppDays/" + S.date, () => db.doc("suppDays/" + S.date).set({ date: S.date, taken: next }));
+  if (!SUPP) return h("div", { class: "plain" }, h("p", { class: "muted" }, "載入中…"));
+  const date = S.date, taken = S.suppDays[date] || {}, slots = (S.suppSlots || {})[date] || {};
+  const open = SUPP.slotOpen(date, { fasts: S.fasts, meals: S.meals, ls: k => localStorage.getItem(k) });
+  const save = (nextSlots, nextTaken) => {
+    S.suppSlots = { ...(S.suppSlots || {}), [date]: nextSlots }; S.suppDays = { ...S.suppDays, [date]: nextTaken }; render();
+    write("suppDays/" + date, () => db.doc("suppDays/" + date).set({ date, taken: nextTaken, slots: nextSlots }));
   };
-  const tap = it => {
-    const times = suppTimes(taken[it.id]), count = it.count || 1;
-    if (count === 1) setTimes(it.id, times.length ? [] : [timeNow()]);
-    else if (times.length < count) setTimes(it.id, [...times, timeNow()]);
-  };
-  const dotClass = (d, it) => { const n = suppTimes((S.suppDays[d] || {})[it.id]).length; return n >= (it.count || 1) ? "on" : n ? "half" : ""; };
+  const setSlot = (id, got) => { const ns = { ...slots }; if (Object.keys(got).length) ns[id] = { at: (slots[id] || {}).at || timeNow(), got }; else delete ns[id]; save(ns, SUPP.deriveTaken(ns, taken)); };
+  const cre = suppTimes(taken.creatine);
+  const toggleCre = () => { const nt = { ...SUPP.deriveTaken(slots, taken) }; if (cre.length) delete nt.creatine; else nt.creatine = [timeNow()]; save(slots, nt); };
+  const nudge = SUPP.slotNudge(open, slots);
+  const days = lastDays(7, date);
   return h("div", { class: "plain" },
-    h("section", { class: "card" }, h("h2", {}, dateLabel(S.date) + "要吃的"),
-      S.supps.length ? h("div", { class: "tiles" }, S.supps.map(it => {
-        const times = suppTimes(taken[it.id]), count = it.count || 1, full = times.length >= count;
-        return h("div", { class: "tilebox" }, h("button", { type: "button", class: "tile", "aria-pressed": String(full), "aria-label": it.name + "，已吃 " + times.length + "/" + count, onclick: () => tap(it) },
-          suppIcon(it.name), h("b", {}, it.name), it.dose ? h("span", { class: "muted" }, it.dose) : null,
-          count > 1 ? h("span", { class: "pills" }, Array.from({ length: count }, (_, i) => h("i", { class: i < times.length ? "on" : "" }))) : null,
-          h("span", { class: "state" }, times.length ? (full && count === 1 ? "✓ " : count > 1 ? times.length + "/" + count + " " : "") + times.join("、") : count > 1 ? "吃一顆點一下" : "點一下就記"),
-          h("span", { class: "dots", "aria-label": "最近 7 天" }, days.map(d => h("i", { class: dotClass(d, it) })))),
-          count > 1 && times.length ? h("button", { type: "button", class: "link", onclick: () => setTimes(it.id, times.slice(0, -1)) }, "少一顆") : null);
-      }))
-        : h("p", { class: "muted" }, "還沒有項目。按下面的「新增」把常吃的加進來。"),
-      null),
-    S.supps.length ? null : h("button", { type: "button", onclick: suppsSheet }, "新增項目"));
+    h("section", { class: "card supcre" }, h("div", {}, h("b", {}, "今天的肌酸"), h("span", { class: "muted" }, "不用跟哪一餐，在家時吃就好")),
+      h("button", { type: "button", class: "pill" + (cre.length ? " ok" : ""), "aria-pressed": String(!!cre.length), onclick: toggleCre }, cre.length ? "✓ " + cre[0] : "○ 還沒")),
+    ...SUPP.SLOTS.map(sl => {
+      const v = slots[sl.id] || {}, got = v.got || {}, done = SUPP.slotDone(sl, got), lit = !!open[sl.id], now = nudge && nudge.id === sl.id;
+      const tag = done ? h("span", { class: "stag done" }, "✓ " + (v.at || "吃了")) : now ? h("span", { class: "stag now" }, "現在") : h("span", { class: "stag" }, lit ? "還沒" : "還沒到");
+      return h("section", { class: "card slot" + (now ? " now" : "") + (!lit && !done && !Object.keys(got).length ? " dim" : "") },
+        h("div", { class: "row between" }, h("h2", {}, sl.name), tag),
+        h("span", { class: "muted" }, open[sl.id] || "吃了" + sl.name + "就會亮；沒記也可以直接點"),
+        h("div", { class: "pillrow" }, sl.items.map(([id, name, n, opt]) => h("button", { type: "button", class: "pill" + (got[id] ? " ok" : "") + (opt ? " opt" : ""), "aria-pressed": String(!!got[id]),
+          onclick: () => { const g = { ...got }; if (g[id]) delete g[id]; else g[id] = 1; setSlot(sl.id, g); } }, (got[id] ? "✓ " : "") + name + (n > 1 ? " " + n : "") + (opt ? "（可選）" : "")))),
+        sl.away && lit && !done ? h("div", { class: "away" }, "🎒 " + sl.away) : null,
+        done ? null : h("button", { type: "button", class: "primary", onclick: () => { const g = { ...got }; sl.items.filter(i => !i[3]).forEach(i => g[i[0]] = 1); setSlot(sl.id, g); } }, "吃了這組"),
+        h("span", { class: "dots", "aria-label": "最近 7 天" }, days.map(d => h("i", { class: SUPP.slotDone(sl, (((S.suppSlots || {})[d] || {})[sl.id] || {}).got) ? "on" : "" }))));
+    }),
+    h("button", { type: "button", class: "link", onclick: suppsSheet }, "管理項目"));
 }
 function suppsSheet() {
   sheet("保健品項目", (panel, close) => {
