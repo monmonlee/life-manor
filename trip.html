@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>度假模式</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#22301f">
+<link rel="stylesheet" href="lib/pixel.css">
+<style>
+:root{--ac:#f3d36b}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--ink)}
+body{font-size:15px;line-height:1.45}
+small,.sm,textarea,input{font-family:system-ui,-apple-system,sans-serif}
+.app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 12px 48px}
+.home{display:inline-block;margin-bottom:12px;background:var(--ink);color:var(--pp);border:2px solid var(--pp);padding:2px 10px;text-decoration:none;font-size:14px}
+.win{background:var(--pp);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink),3px 3px 0 2px var(--pp)}
+.bar{background:var(--ink);color:var(--pp);font-size:13px;padding:2px 8px}
+.in{padding:16px 14px 18px}
+h2{font-weight:400;font-size:22px;line-height:1.25}
+h3{font-weight:400;font-size:17px;margin-top:18px}h3 small{display:block;font-size:12px;opacity:.75}
+.sub{font-size:13px;margin-top:4px;opacity:.8;font-family:system-ui,sans-serif}
+.tip{margin-top:12px;font-size:13px;background:var(--ac);border:2px dashed var(--ink);padding:8px 10px;font-family:system-ui,sans-serif}
+label{display:block;margin-top:12px;font-size:15px}label small{font-size:12px;opacity:.7;margin-left:4px}
+textarea,input{width:100%;margin-top:4px;border:2px solid var(--ink);background:#fff;color:#141821;padding:8px;font-size:16px;border-radius:0}
+textarea{min-height:64px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{font:inherit;font-size:13px;min-height:38px;border:2px solid var(--ink);background:var(--pp);color:var(--ink);padding:0 10px;cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--pp)}
+.big{font:inherit;font-size:17px;min-height:50px;border:2px solid var(--ink);background:var(--ink);color:var(--pp);cursor:pointer;width:100%;margin-top:14px}
+.big.alt{background:var(--pp);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ac);color:#141821;border:2px solid var(--ink);padding:8px 14px;font-size:14px;z-index:9}
+
+.row{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:2px dotted var(--ink);font-family:system-ui,sans-serif;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{margin-top:12px;background:var(--ink);color:var(--pp);padding:10px 12px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="app"><a class="home" href="./">‹ 莊園</a>
+<div class="win"><div class="bar">度假模式.exe</div><div class="in" id="v"></div></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script type="module">
+import { getK, setK, pull } from "./lib/care.js";
+import { applyTheme } from "./lib/pixel.js";
+import { ymd, now } from "./lib/season.js";
+applyTheme();
+const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").hidden = true, 2400) };
+const TODAY = ymd(now()), md = d => Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
+
+
+const T = () => getK("trip");
+const md2 = d => d ? md(d) : "";
+function draw() {
+  const t = T(), on = t && t.start <= TODAY && TODAY <= t.end, soon = t && t.start > TODAY;
+  $("v").innerHTML = `<h2>✈️ 度假模式</h2><p class="sub">出門玩的日子，做不到的事先放著，不算沒做到，也不會斷掉。</p>
+    ${t ? `<p class="st">${on ? "度假中" : soon ? "排好了" : "上次的旅行"}${t.name ? "・" + esc(t.name) : ""}：${md2(t.start)}–${md2(t.end)}</p>` : ""}
+    <label>去哪裡？<small>可不填</small><input id="tn" maxlength="12" value="${esc(t && t.name || "")}" placeholder="例：仙台"></label>
+    <div class="two"><label>出發<input type="date" id="ts" value="${t && t.start || ""}"></label><label>回來<input type="date" id="te" value="${t && t.end || ""}"></label></div>
+    <button class="big" data-save>${t ? "更新日期" : "排好了"}</button>
+    ${t ? `<button class="big alt" data-clear>${on ? "提早回來了，結束度假" : "取消這次度假"}</button>` : ""}
+    <h3>度假中會這樣<small>日期到了自動開始、自動結束</small></h3>
+    <div class="row"><i>⏸</i><span>先休息：晨釣、起床儀式、斷食、出門和回家儀式、運動目標、廚房提醒、睡前準備、自己時間</span></div>
+    <div class="row"><i>✅</i><span>照常：保健品、吃飯拍一張、記帳、丟一顆星星、晚安儀式（吃維他命、手機充電）</span></div>
+    <div class="row"><i>🏡</i><span>地圖上主屋門口會掛「外出中」的牌子；回來隔天今天頁會說「歡迎回家」</span></div>
+    <p class="tip">旅行中最適合寫星星。記帳的外幣換算之後再做，先照實際花的數字記就好。</p>`;
+}
+document.addEventListener("click", e => { const q = s => e.target.closest(s);
+  if (q("[data-save]")) { const s = $("ts").value, en = $("te").value; if (!s || !en) { toast("選好出發和回來的日子"); return } if (en < s) { toast("回來要在出發之後"); return }
+    setK("trip", { name: $("tn").value.trim(), start: s, end: en }); draw(); toast("排好了，玩得開心 ✈️"); return }
+  if (q("[data-clear]")) { const t = T(), on = t && t.start <= TODAY && TODAY <= t.end;
+    if (on) { const y = new Date(TODAY + "T12:00"); y.setDate(y.getDate() - 1); setK("trip", ymd(y) < t.start ? null : { ...t, end: ymd(y) }) } else setK("trip", null);
+    draw(); toast(on ? "歡迎回家 🏡" : "取消了"); return }
+});
+draw(); pull().then(ch => { if (ch) draw() });
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

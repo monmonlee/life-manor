@@ -130,7 +130,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
     <button class="slnk" id="rxBtn" style="display:block;margin:10px auto 0;background:none;border:0;color:var(--pp);text-decoration:underline;font:inherit;font-size:13px" hidden>好多了，取消今天慢慢來</button>
     <div class="win"><div class="bar"><span>今天要做的.txt</span><i id="cnt"></i></div><div class="list" id="list"></div></div>
     <div id="askBox"></div>
-    <a class="more" href="house.html">所有守則 ›</a>
+    <a class="more" href="house.html">所有守則 ›</a> <a class="more" href="trip.html">✈️ 度假模式 ›</a>
   </section>
   <p id="toast" role="status"></p>
 </div>
@@ -162,7 +162,7 @@ import { slotOpen, slotNudge } from "./lib/supp.js";
 import { drawManor, BUILDINGS, VW, VH, THEME } from "./lib/village.js";
 import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 import { thisWeek } from "./lib/budget.js";
-import { focusRules, rules, kept, ruleIcon, getK, setK, pull, pullApps, loadCloud, currentCycle, returns, WEATHER, WX_SVG, TAGS, TAG_ZH, weatherOn, restOn, mondayOf } from "./lib/care.js";
+import { focusRules, rules, kept, ruleIcon, getK, setK, pull, pullApps, loadCloud, currentCycle, returns, WEATHER, WX_SVG, TAGS, TAG_ZH, weatherOn, restOn, mondayOf, tripOn, tripInfo } from "./lib/care.js";
 const $ = id => document.getElementById(id);
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } };
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -237,7 +237,7 @@ const tidyDone = () => !!((getK("check:" + TODAY, {}) || {}).tidy || get("laundr
 function popCheck() {
   // 22:00–23:30 在講電話，23:30 以後才跳；晚安儀式走完就不跳
   const d = new Date(), h = d.getHours(), slot = (h === 23 && d.getMinutes() >= 30) || h < 6 ? "pm" : null, nightDone = !!((get("laundry:rit:" + TODAY) || {}).night || {}).at;
-  const bedDone = !!((get("laundry:rit:" + TODAY) || {}).bed || {}).at;
+  const bedDone = !!((get("laundry:rit:" + TODAY) || {}).bed || {}).at || tripOn(TODAY);
   $("pops").textContent = bedDone ? "點一下今天怎樣、維他命、手機充電，就可以睡了" : "睡前準備走完，接著說晚安";
   $("popa").href = "laundry/#r=" + (bedDone ? "night" : "bed");
   // 已經睡了（走完晚安或晨釣收好釣具）→ 莊園換到新的一天，凌晨不要再叫她說晚安
@@ -349,11 +349,16 @@ function selfBox(x) {
     return `<div class="self"><div class="big">還剩 ${x.left} 分</div><i class="fbar">${Array.from({ length: 12 }, (_, i) => `<s class="${i < 12 - k ? "k" : ""}"></s>`).join("")}</i><small class="sm">${clk(x.s.start)} 開始・${clk(x.until)} 結束</small><div class="srow"><button class="sgo" data-send>現在說晚安</button></div></div>` }
   return `<div class="self"><div class="big">時間到了</div><small class="sm">要說晚安了嗎？</small><div class="srow"><button class="sgo" data-send>去說晚安</button>${x.s.ext ? "" : `<button class="sx" data-sext>再 15 分（一次）</button>`}</div></div>`;
 }
-const PART = { unsleep: "am", fishing: "am", "r:wake": "am", "r:home": "pm", "r:bed": "pm", self: "pm", stars: "pm", "r:night": "pm", tower: "day" };
+const PART = { trip: "am", back: "am", unsleep: "am", fishing: "am", "r:wake": "am", "r:home": "pm", "r:bed": "pm", self: "pm", stars: "pm", "r:night": "pm", tower: "day" };
 const PARTS = [["am", "🌅", "早上"], ["day", "☀️", "白天"], ["pm", "🌙", "晚上"]];
 let openPart = null;
 function dayRows() {
   const rs = rules(), rule = how => rs.find(x => x.how === how), sf = soft(), rows = [];
+  // 12/17 度假模式：只留保健品、吃飯、記帳、星星、晚安；其他暫停
+  const trip = tripOn(TODAY), tp = tripInfo(), SKIP = new Set(["fishing", "r:wake", "fast", "r:out", "r:home", "fruit", "kitchen", "r:bed", "self"]);
+  if (trip) { const n = Math.round((parse(TODAY) - parse(tp.start)) / 864e5) + 1, md = d => Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
+    rows.push({ key: "trip", ic: "✈️", name: `度假中${tp.name ? "・" + tp.name : ""}`, sub: `第 ${n} 天・${md(tp.end)} 回來・廚房、儀式、運動先休息`, tm: "", href: "trip.html", done: true, opt: true }) }
+  else if (tp && tp.end) { const b = parse(tp.end); b.setDate(b.getDate() + 1); if (ymd(b) === TODAY) rows.push({ key: "back", ic: "🏡", name: "歡迎回家", sub: "慢慢來，今天先把行李放下就好", tm: "", href: "trip.html", done: true, opt: true }) }
   const rit = L ? L.ritsToday(lget) : [], RI = id => rit.find(x => x.id === id);
   if (sleptNow()) rows.push({ key: "unsleep", ic: "🌙", name: "已經是新的一天了", sub: "走完睡前儀式就換日了・還沒要睡？點這裡回到昨天", tm: "", opt: true, unsleep: true });
   const RR = (id, tm, extra = {}) => { const r = RI(id); if (r) rows.push({ key: "r:" + id, ic: r.ic, name: r.name + "儀式", sub: r.sub, tm: r.done ? clk(r.at) : tm, to: "洗衣房", href: "laundry/#r=" + id, done: r.done, ...extra }) };
@@ -384,6 +389,7 @@ function dayRows() {
   // 12/17 每月最後一天：去瞭望台看一眼
   { const d = parse(TODAY), nx = new Date(d); nx.setDate(d.getDate() + 1);
     if (nx.getMonth() !== d.getMonth()) rows.push({ key: "tower", ic: "🔭", name: "月底了，去瞭望台看一眼", sub: "只問一個問題：還是這個方向嗎？", tm: "今天", to: "瞭望台", href: "tower.html", done: getK("towerSeen:" + TODAY.slice(0, 7)) === TODAY, opt: true }) }
+  if (trip) for (let i = rows.length - 1; i >= 0; i--) if (SKIP.has(rows[i].key)) rows.splice(i, 1);
   for (const r of rs.filter(x => x.how === "manual" && x.focus)) rows.push({ key: "m:" + r.id, icon: ruleIcon(r), name: r.name, sub: r.text, tm: "今天", manual: r.id, done: kept(r, TODAY) === true });
   return rows;
 }
