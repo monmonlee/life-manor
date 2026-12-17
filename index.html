@@ -224,7 +224,7 @@ function drawScene() {
   $("wxt1").textContent = lowOn ? "慢慢來" : "喝茶"; $("dayBtn").classList.toggle("low", lowOn); $("wxBtn2").classList.toggle("low", lowOn);
   $("rxBtn").hidden = !lowOn;
   // 12/17 今天頁最上面：到期的時光信＋瞭望台看著的目標
-  { const L = (getK("letters", []) || []).filter(l => l.open <= TODAY && !l.read), V = getK("vision:2027") || {}, DN = { work: "🏢", know: "📚", school: "🎓", money: "💰", health: "💪", make: "🦎", life: "🏡", fun: "🎮" };
+  { const L = (getK("letters", []) || []).filter(l => !l.read && Date.now() >= new Date(l.open + "T" + (l.time || "06:00") + ":00").getTime()), V = getK("vision:2027") || {}, DN = { work: "🏢", know: "📚", school: "🎓", money: "💰", health: "💪", make: "🦎", life: "🏡", fun: "🎮" };
     const goals = (V.focus || []).map(id => V.goals && V.goals[id] ? `${DN[id] || "🔭"} ${V.goals[id]}` : "").filter(Boolean), e = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     $("topNote").innerHTML = (L.length ? `<a class="win" href="mail.html" style="display:block;margin-top:14px;padding:8px 10px;text-decoration:none;color:var(--ink)">📮 有${L.length > 1 ? " " + L.length + " " : "一"}封信給你 ›</a>` : "")
       + (goals.length ? `<a class="win" href="tower.html" style="display:block;margin-top:10px;padding:6px 10px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.5"><small style="opacity:.6">🔭 今年看著的方向</small><br>${goals.map(e).join("<br>")}</a>` : "") }

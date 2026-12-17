@@ -41,6 +41,17 @@ textarea{min-height:64px;resize:vertical}
 .letter i{font-style:normal;font-size:24px}.letter b{font-weight:400;display:block}.letter small{font-size:12px;opacity:.7}
 .letter em{font-style:normal;font-size:12px;background:var(--ink);color:var(--pp);padding:2px 6px;white-space:nowrap}
 .letter.ready{background:var(--ac)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:44px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
+.env{position:relative;height:170px;background:#f6e9d8;border:3px solid var(--ink);margin:14px auto 0;max-width:280px;cursor:pointer;overflow:hidden;perspective:400px}
+.env:before{content:"";position:absolute;left:0;right:0;top:0;height:0;border-left:137px solid transparent;border-right:137px solid transparent;border-top:92px solid #e8d4bc;transition:transform .6s;transform-origin:top;z-index:1}
+.env .seal{position:absolute;left:50%;top:72px;transform:translateX(-50%);width:34px;height:34px;background:#c2557f;border:3px solid #7a2c4c;border-radius:50%;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;z-index:2;transition:opacity .3s}
+.env .to{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:14px;color:#5a3a28}
+.env.open:before{transform:rotateX(180deg)}.env.open .seal{opacity:0}
+.tapme{text-align:center;font-size:13px;opacity:.7;margin-top:8px}
+@keyframes up{from{transform:translateY(24px)}to{transform:none}}
+.paper.pin{animation:up .5s steps(6) both}
 .paper{margin-top:12px;background:#fff;color:#141821;border:2px solid var(--ink);padding:14px;font-family:"Cubic 11",system-ui,sans-serif;font-size:16px;white-space:pre-wrap;line-height:1.7}
 
 </style>
@@ -59,17 +70,22 @@ const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(
 const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").hidden = true, 2400) };
 const TODAY = ymd(now()), md = d => Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
 
-let open = null, showRead = false;
+let open = null, showRead = false, justOpened = null;
 const L = () => getK("letters", []) || [];
 const days = d => Math.round((new Date(d + "T12:00") - new Date(TODAY + "T12:00")) / 864e5);
+// 信到的時刻：打開那天＋幾點（沒選就是早上 6 點），用真的時鐘算
+const atOf = l => new Date(l.open + "T" + (l.time || "06:00") + ":00").getTime(), arrived = l => Date.now() >= atOf(l);
+const when = l => md(l.open) + (l.time ? " " + l.time : "");
+let sealed = null;
 const plus = n => { const d = new Date(TODAY + "T12:00"); d.setDate(d.getDate() + n); return ymd(d) };
 function draw() {
   const ls = L();
-  if (open) { const l = ls.find(x => x.id === open); if (l) { $("v").innerHTML = `<h2>給${esc(l.to)}</h2><p class="sub">${md(l.wrote)} 寫的・${md(l.open)} 打開</p><div class="paper">${esc(l.body)}</div><button class="big alt" data-back>收起來</button>`; return } open = null }
-  const all = ls.map(l => ({ l, n: days(l.open) })), card = ({ l, n }) => `<button class="letter${n <= 0 && !l.read ? " ready" : ""}" data-letter="${l.id}"><i>${n > 0 ? "✉️" : l.read ? "📖" : "💌"}</i><span><b>給${esc(l.to)}</b><small>${md(l.wrote)} 寫・${md(l.open)} ${n > 0 ? "送到" : "到了"}</small></span><em>${n > 0 ? (n === 1 ? "明天到" : `還有 ${n} 天`) : l.read ? "讀過了" : "可以打開了"}</em></button>`;
-  const ready = all.filter(o => o.n <= 0 && !o.l.read), wait = all.filter(o => o.n > 0).sort((a, b) => a.n - b.n), read = all.filter(o => o.l.read).sort((a, b) => b.l.open.localeCompare(a.l.open));
-  $("v").innerHTML = `<h2>寫信給未來的自己</h2><p class="sub">選一個日子，那天早上 6 點（莊園換日的時間）信就會到。還沒到不能偷看。</p>
-    <label>哪一天打開？<small>論文交完、旅行最後一天、生日…</small><input type="date" id="md" min="${plus(1)}" value="${plus(30)}"></label>
+  if (sealed) { const l = ls.find(x => x.id === sealed); if (l) { $("v").innerHTML = `<h2>有一封信給你</h2><p class="sub">${md(l.wrote)} 寫的・${when(l)} 送到</p><div class="env" data-seal><span class="seal">♥</span><span class="to">給 ${esc(l.to)}</span></div><p class="tapme">點信封拆開</p>`; return } sealed = null }
+  if (open) { const l = ls.find(x => x.id === open); if (l) { $("v").innerHTML = `<h2>給${esc(l.to)}</h2><p class="sub">${md(l.wrote)} 寫的・${when(l)} 送到</p><div class="paper${open === justOpened ? " pin" : ""}">${esc(l.body)}</div><button class="big alt" data-back>收起來</button>`; justOpened = null; return } open = null }
+  const all = ls.map(l => ({ l, n: days(l.open), a: arrived(l) })), card = ({ l, n, a }) => `<button class="letter${a && !l.read ? " ready" : ""}" data-letter="${l.id}"><i>${!a ? "✉️" : l.read ? "📖" : "💌"}</i><span><b>給${esc(l.to)}</b><small>${md(l.wrote)} 寫・${when(l)} ${a ? "到了" : "送到"}</small></span><em>${!a ? (n <= 0 ? `今天 ${l.time || "06:00"} 到` : n === 1 ? "明天到" : `還有 ${n} 天`) : l.read ? "讀過了" : "可以打開了"}</em></button>`;
+  const ready = all.filter(o => o.a && !o.l.read), wait = all.filter(o => !o.a).sort((a, b) => atOf(a.l) - atOf(b.l)), read = all.filter(o => o.l.read).sort((a, b) => b.l.open.localeCompare(a.l.open));
+  $("v").innerHTML = `<h2>寫信給未來的自己</h2><p class="sub">選一個日子和時間，時間到了信就會到。還沒到不能偷看。</p>
+    <div class="two"><label>哪一天打開？<small>生日、旅行最後一天…</small><input type="date" id="md" min="${TODAY}" value="${plus(30)}"></label><label>幾點到？<small>可不填，早上 6 點</small><input type="time" id="mt"></label></div>
     <label>寫給誰？<small>可不填</small><input id="mto" maxlength="20" placeholder="例：論文交完的我"></label>
     <label>想說什麼？<textarea id="mbody" style="min-height:120px" placeholder="現在的心情、想提醒她的事、希望她做到的事"></textarea></label>
     <button class="big" data-send>封起來 📮</button>
@@ -78,11 +94,15 @@ function draw() {
     ${read.length ? `<button class="big alt" data-read>${showRead ? "收起讀過的信" : `📖 讀過的信 ${read.length} 封`}</button>${showRead ? read.map(card).join("") : ""}` : ""}`;
 }
 document.addEventListener("click", e => { const q = s => e.target.closest(s);
-  if (q("[data-send]")) { const body = $("mbody").value.trim(), d = $("md").value; if (!body) { toast("寫幾句再封起來"); return } if (!d || d <= TODAY) { toast("選一個以後的日子"); return }
-    setK("letters", [...L(), { id: Date.now().toString(36), wrote: TODAY, open: d, to: $("mto").value.trim() || "未來的我", body, read: false }]); draw(); toast(`封好了，${md(d)} 見 📮`); return }
+  if (q("[data-send]")) { const body = $("mbody").value.trim(), d = $("md").value, t = $("mt").value; if (!body) { toast("寫幾句再封起來"); return }
+    const nl = { id: Date.now().toString(36), wrote: TODAY, open: d, to: $("mto").value.trim() || "未來的我", body, read: false }; if (t) nl.time = t;
+    if (!d || arrived(nl)) { toast("選一個以後的時間"); return }
+    setK("letters", [...L(), nl]); draw(); toast(`封好了，${when(nl)} 見 📮`); return }
+  if (q("[data-seal]")) { const id = sealed, ls = L(), l = ls.find(x => x.id === id); q("[data-seal]").classList.add("open");
+    setTimeout(() => { if (l && !l.read) { l.read = true; setK("letters", ls) } sealed = null; open = id; justOpened = id; draw() }, 650); return }
   if (q("[data-letter]")) { const id = q("[data-letter]").dataset.letter, ls = L(), l = ls.find(x => x.id === id); if (!l) return;
-    if (days(l.open) > 0) { toast("還沒到，先不要偷看 🤫"); return } if (!l.read) { l.read = true; setK("letters", ls) } open = id; draw(); scrollTo(0, 0); return }
-  if (q("[data-back]")) { open = null; draw(); return }
+    if (!arrived(l)) { toast("還沒到，先不要偷看 🤫"); return } if (!l.read) sealed = id; else open = id; draw(); scrollTo(0, 0); return }
+  if (q("[data-back]")) { open = null; sealed = null; draw(); return }
   if (q("[data-read]")) { showRead = !showRead; draw(); return }
 });
 
