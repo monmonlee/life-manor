@@ -119,7 +119,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
 <body>
 <div class="app">
   <section class="scene" id="scene">
-    <div class="area" id="area"><canvas id="vcv" aria-hidden="true"></canvas><a class="dcloud" id="dcloud" href="dream.html" aria-label="夢境"><canvas id="dcv"></canvas></a></div>
+    <div class="area" id="area"><canvas id="vcv" aria-hidden="true"></canvas><a class="dcloud" id="dcloud" href="dream.html" aria-label="夢境"><canvas id="dcv"></canvas></a><a class="lbl dreamlbl" id="dlbl" href="dream.html">夢之雲</a></div>
     <div class="tint" id="tint"></div>
     <div class="top">
       <div class="win hiwin"><div class="bar"><span>莊園.exe</span><i>▫✕</i></div><div class="in"><h1 class="hi" id="hi">你好，<br>Amelie</h1><a class="chip" href="season.html" id="season">&nbsp;</a><p class="dt" id="date"></p></div></div>
@@ -210,7 +210,7 @@ function drawScene() {
   applyTheme(S);
   const night = isNight();
   const paint = () => { drawManor($("vcv"), S, night, treeImg); meOnMap() };
-  { const a = $("dcloud"); a.style.left = (DREAM[0] / VW * 100) + "%"; a.style.top = (DREAM[1] / VH * 100) + "%"; a.style.width = (28 / VW * 100) + "%"; drawDreamCloud($("dcv"), night) }
+  { const a = $("dcloud"); a.style.left = (DREAM[0] / VW * 100) + "%"; a.style.top = (DREAM[1] / VH * 100) + "%"; a.style.width = (28 / VW * 100) + "%"; drawDreamCloud($("dcv"), night); const l = $("dlbl"); l.style.left = Math.min(DREAM[0], VW - 16) / VW * 100 + "%"; l.style.top = ((DREAM[1] + 12) / VH * 100) + "%" }
   if (!treeImg) { const im = new Image(); im.onload = () => { treeImg = im; paint() }; im.src = `art/tree-${S}.png` }
   paint();
   const h = new Date().getHours();
@@ -259,7 +259,7 @@ $("popx").onclick = () => { popLog("close"); const h = new Date().getHours(); se
 let litHome = false;
 function drawPins() {
   const rs = rules();
-  $("area").querySelectorAll(".lbl").forEach(p => p.remove());
+  $("area").querySelectorAll(".lbl:not(.dreamlbl)").forEach(p => p.remove());
   $("area").insertAdjacentHTML("beforeend", BUILDINGS.map(([k, label, x, yb, , , href]) => {
     const today = k === "laundry" ? tidyDone() : k !== "home" && rs.some(r => r.how === k && kept(r, TODAY) === true);
     const ex = NEED.has(k) && !today ? '<span class="ex" aria-label="今天還沒記">!</span>' : "";
