@@ -135,7 +135,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
   <p id="toast" role="status"></p>
 </div>
 <div class="pop" id="pop" hidden><div class="win" role="alertdialog" aria-labelledby="popt"><div class="bar"><span>緊急插播.exe</span><button id="popx" aria-label="先關掉">✕</button></div><div class="in">
-  <div class="blink" aria-hidden="true">!</div><p id="popt">還沒說晚安</p><small id="pops">維他命・手機充電，就可以睡了</small><br><a class="go" id="popa" href="laundry/#r=night">現在走 ›</a>
+  <div class="blink" aria-hidden="true">!</div><p id="popt">還沒說晚安</p><small id="pops">今天怎樣・手機充電，就可以睡了</small><br><a class="go" id="popa" href="laundry/#r=night">現在走 ›</a>
 </div></div></div>
 <div class="ov" id="wxo" hidden><div class="card win" role="dialog" aria-labelledby="wxt"><div class="bar"><span id="wxt">身體天氣</span><i>▫✕</i></div><div class="in">
   <div class="sub">今天身體感覺如何？莊園的天空會跟著你。</div>
@@ -238,7 +238,7 @@ function popCheck() {
   // 22:00–23:30 在講電話，23:30 以後才跳；晚安儀式走完就不跳
   const d = new Date(), h = d.getHours(), slot = (h === 23 && d.getMinutes() >= 30) || h < 6 ? "pm" : null, nightDone = !!((get("laundry:rit:" + TODAY) || {}).night || {}).at;
   const bedDone = !!((get("laundry:rit:" + TODAY) || {}).bed || {}).at || tripOn(TODAY);
-  $("pops").textContent = bedDone ? "點一下今天怎樣、維他命、手機充電，就可以睡了" : "睡前準備走完，接著說晚安";
+  $("pops").textContent = bedDone ? "點一下今天怎樣、手機充電，就可以睡了" : "睡前準備走完，接著說晚安";
   $("popa").href = "laundry/#r=" + (bedDone ? "night" : "bed");
   // 已經睡了（走完晚安或晨釣收好釣具）→ 莊園換到新的一天，凌晨不要再叫她說晚安
   const slept = sleptNow();
