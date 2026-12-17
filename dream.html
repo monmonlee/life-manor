@@ -72,28 +72,28 @@ const L = () => getK("dreams", []) || [];
 let showAll = false, opened = null;
 
 function draw() {
-  const ls = L().slice().sort((a, b) => b.d.localeCompare(a.d)), mine = ls.find(x => x.d === DAY), past = ls.filter(x => x.d !== DAY), shown = showAll ? past : past.slice(0, 5);
+  const ls = L().slice().sort((a, b) => b.d.localeCompare(a.d)), mine = ls.find(x => x.d === DAY), past = ls, shown = showAll ? past : past.slice(0, 5);
   const dt = new Date(DAY + "T12:00");
   $("v").innerHTML = `
   <div class="w"><div class="tb"><span>♥ - ${DAY.slice(5).replace("-", "")} 夢.txt</span><span class="bt"><i></i><i></i><i></i></span></div>
     <div class="menu"><span>檔案</span><span>編輯</span><span>格式</span><span>說明</span></div>
     <div class="body"><div class="date">${md(DAY)}（${WK[dt.getDay()]}）・醒來就說，白天想到再補</div>
-    <textarea id="t" placeholder="點鍵盤上的 🎤，把夢說出來…">${esc(mine ? mine.t : "")}</textarea>
-    <div class="hint">說完再改錯字。${mine ? "今天已經記過了，可以接著補。" : "想不起來就跳過，沒關係。"}</div>
+    <textarea id="t" placeholder="${mine ? "又想起什麼？接著說，會接在今天的夢後面" : "點鍵盤上的 🎤，把夢說出來…"}"></textarea>
+    <div class="hint">說完再改錯字。${mine ? "今天的夢已經存好了，在下面。" : "想不起來就跳過，沒關係。"}</div>
     <button class="ok" data-save>♥ 存起來</button></div></div>
   <div class="w" id="saving" hidden><div class="tb"><span>SAVING V1.0</span><span class="bt"><i></i></span></div>
     <div class="prog"><small id="st">Saving dream…</small><div class="bar"><b id="pb"></b></div><small>早上 10:00 自動搬進 OB 夢境資料夾</small></div></div>
   <div class="w"><div class="tb"><span class="dots"><i style="background:#f59ab9"></i><i style="background:#ffd27a"></i><i style="background:var(--lav)"></i></span><span>以前的夢</span></div>
-    <div class="list">${past.length ? shown.map(x => `<button class="dream${opened === x.d ? " open" : ""}" data-d="${x.d}"><b>${md(x.d)}</b><span>${esc(x.t)}</span></button>`).join("") : `<div class="empty">在這裡記的夢會排在這裡。</div>`}
+    <div class="list">${past.length ? shown.map(x => `<button class="dream${opened === x.d ? " open" : ""}" data-d="${x.d}"><b>${x.d === DAY ? "今天" : md(x.d)}</b><span>${esc(x.t)}</span></button>`).join("") : `<div class="empty">在這裡記的夢會排在這裡。</div>`}
     ${past.length > 5 ? `<button class="more" data-all>${showAll ? "收起來" : `看全部 ${past.length} 個夢`}</button>` : ""}</div></div>`;
 }
 document.addEventListener("click", e => { const q = s => e.target.closest(s);
   if (q("[data-save]")) { const t = $("t").value.trim(), ls = L().filter(x => x.d !== DAY), old = L().find(x => x.d === DAY);
-    if (!t && !old) { toast("先說一點點夢再存"); return }
-    if (t) ls.push({ d: DAY, t, at: (old && old.at) || Date.now(), upd: Date.now() });
+    if (!t) { toast("先說一點點夢再存"); return }
+    ls.push({ d: DAY, t: old ? old.t + "\n\n" + t : t, at: (old && old.at) || Date.now(), upd: Date.now() }); $("t").value = ""; opened = DAY;
     setK("dreams", ls);
     $("saving").hidden = false; $("st").textContent = "Saving dream…"; requestAnimationFrame(() => { $("pb").style.width = "100%" });
-    setTimeout(() => { $("st").textContent = t ? "已存進莊園 ♥" : "今天的夢清空了"; }, 950);
+    setTimeout(() => { $("st").textContent = old ? "接在今天的夢後面了 ♥" : "已存進莊園 ♥"; }, 950);
     setTimeout(() => draw(), 2600); return }
   const d = q("[data-d]"); if (d) { opened = opened === d.dataset.d ? null : d.dataset.d; draw(); return }
   if (q("[data-all]")) { showAll = !showAll; draw(); return }
