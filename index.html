@@ -19,6 +19,10 @@ body{font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 .scene{position:relative;width:100%;aspect-ratio:130/250;overflow:hidden}
 .scene .area{position:absolute;inset:0}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.dcloud{position:absolute;display:block;transform:translate(-50%,-55%);z-index:1;animation:bob 2.8s ease-in-out infinite}
+.scene .dcloud canvas{position:static;display:block;width:100%;height:auto}
+@keyframes bob{50%{margin-top:-1.2%}}
+@media (prefers-reduced-motion:reduce){.dcloud{animation:none}}
 .tint{position:absolute;inset:0;pointer-events:none;transition:background .4s}
 .tint.rain{background-image:repeating-linear-gradient(105deg,transparent 0 14px,rgba(220,230,255,.35) 14px 15px)}
 .top{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:2}
@@ -115,7 +119,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
 <body>
 <div class="app">
   <section class="scene" id="scene">
-    <div class="area" id="area"><canvas id="vcv" aria-hidden="true"></canvas></div>
+    <div class="area" id="area"><canvas id="vcv" aria-hidden="true"></canvas><a class="dcloud" id="dcloud" href="dream.html" aria-label="夢境"><canvas id="dcv"></canvas></a></div>
     <div class="tint" id="tint"></div>
     <div class="top">
       <div class="win hiwin"><div class="bar"><span>莊園.exe</span><i>▫✕</i></div><div class="in"><h1 class="hi" id="hi">你好，<br>Amelie</h1><a class="chip" href="season.html" id="season">&nbsp;</a><p class="dt" id="date"></p></div></div>
@@ -159,7 +163,7 @@ import { tick } from "./lib/scene.js";
 import { seasonOn, ymd, now, parse, sleptNow, unSleep } from "./lib/season.js";
 import { drawMe } from "./lib/me.js";
 import { slotOpen, slotNudge } from "./lib/supp.js";
-import { drawManor, BUILDINGS, VW, VH, THEME } from "./lib/village.js";
+import { drawManor, BUILDINGS, VW, VH, THEME, drawDreamCloud, DREAM } from "./lib/village.js";
 import { applyTheme, nav, cloudsBg } from "./lib/pixel.js";
 import { thisWeek } from "./lib/budget.js";
 import { focusRules, rules, kept, ruleIcon, getK, setK, pull, pullApps, loadCloud, currentCycle, returns, WEATHER, WX_SVG, TAGS, TAG_ZH, weatherOn, restOn, mondayOf, tripOn, tripInfo } from "./lib/care.js";
@@ -206,6 +210,7 @@ function drawScene() {
   applyTheme(S);
   const night = isNight();
   const paint = () => { drawManor($("vcv"), S, night, treeImg); meOnMap() };
+  { const a = $("dcloud"); a.style.left = (DREAM[0] / VW * 100) + "%"; a.style.top = (DREAM[1] / VH * 100) + "%"; a.style.width = (28 / VW * 100) + "%"; drawDreamCloud($("dcv"), night) }
   if (!treeImg) { const im = new Image(); im.onload = () => { treeImg = im; paint() }; im.src = `art/tree-${S}.png` }
   paint();
   const h = new Date().getHours();
@@ -349,7 +354,7 @@ function selfBox(x) {
     return `<div class="self"><div class="big">還剩 ${x.left} 分</div><i class="fbar">${Array.from({ length: 12 }, (_, i) => `<s class="${i < 12 - k ? "k" : ""}"></s>`).join("")}</i><small class="sm">${clk(x.s.start)} 開始・${clk(x.until)} 結束</small><div class="srow"><button class="sgo" data-send>現在說晚安</button></div></div>` }
   return `<div class="self"><div class="big">時間到了</div><small class="sm">要說晚安了嗎？</small><div class="srow"><button class="sgo" data-send>去說晚安</button>${x.s.ext ? "" : `<button class="sx" data-sext>再 15 分（一次）</button>`}</div></div>`;
 }
-const PART = { trip: "am", back: "am", unsleep: "am", fishing: "am", "r:wake": "am", "r:home": "pm", "r:bed": "pm", self: "pm", stars: "pm", "r:night": "pm", tower: "day" };
+const PART = { dream: "am", trip: "am", back: "am", unsleep: "am", fishing: "am", "r:wake": "am", "r:home": "pm", "r:bed": "pm", self: "pm", stars: "pm", "r:night": "pm", tower: "day" };
 const PARTS = [["am", "🌅", "早上"], ["day", "☀️", "白天"], ["pm", "🌙", "晚上"]];
 let openPart = null;
 function dayRows() {
@@ -365,6 +370,9 @@ function dayRows() {
   const fr = rule("fishing"), fv = V.fishing, fd = get("fishing:day:" + TODAY);
   if (fr) rows.push({ key: "fishing", icon: ruleIcon(fr), name: "晨釣", sub: fv.sub || "", tm: fd && fd.hookAt ? clk(fd.hookAt) : (fd && fd.target) || "", to: "晨釣", href: "fishing/", done: kept(fr, TODAY) === true, miss: fv.miss });
   RR("wake", "起床後");
+  // 12/18 記夢：選做、不催；夢的日期用醒來那天（日曆日期）
+  { const dd = ymd(new Date()), dm = (getK("dreams", []) || []).find(x => x.d === dd);
+    rows.push({ key: "dream", ic: "☁️", name: "記夢", sub: dm ? "記下來了・想到再補" : "昨晚夢到什麼？想不起來就跳過", tm: "醒來", to: "夢之雲", href: "dream.html", done: !!dm, opt: true }) }
   const f = fastInfo();
   if (f.skip) rows.push({ key: "fast", ic: "⏳", name: "今天不斷食", sub: "這樣也很好", tm: "今天", to: "改", nofast: 1, done: true, quiet: true });
   else if (f.run) { const h = (Date.now() - f.run.start) / 3600000; rows.push({ key: "fast", ic: "⏳", name: `斷食 ${hmm(h)}`, sub: `今天目標 ${f.target} 時・約 ${clk(f.run.start + f.target * 3600000)} 可以吃`, bar: Math.min(10, Math.floor(h / f.target * 10)), tm: "進行中", to: "花園", href: "garden/#hunger", done: false, going: true }) }
