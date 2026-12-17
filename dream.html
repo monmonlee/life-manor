@@ -9,38 +9,40 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f7cfe0">
 <style>
+@font-face{font-family:"Cubic 11";src:url("fonts/Cubic_11.woff2") format("woff2");font-display:swap}
 /* 夢之雲：獨立的粉紅舊電腦風（不跟莊園季節換色） */
 :root{--bg:#f7cfe0;--pk:#f3b6cf;--pk2:#e98fb4;--deep:#c2557f;--ink:#7a3b5c;--lav:#b9a6e6;--cr:#fff4f8}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg)}
-body{color:var(--ink);font-family:"PingFang TC",system-ui,-apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 14px 40px;
+body{color:var(--ink);font-family:"Cubic 11",system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 14px 40px;
   background-image:radial-gradient(#fbe3ee 1px,transparent 1px);background-size:8px 8px;min-height:100vh}
 .wrap{max-width:460px;margin:0 auto}
 .back{display:inline-block;border:2px solid var(--ink);padding:3px 10px;font-size:14px;background:var(--cr);color:var(--ink);text-decoration:none;margin-bottom:12px}
 .w{background:var(--cr);border:2px solid var(--deep);box-shadow:3px 3px 0 var(--deep);margin-bottom:16px}
-.tb{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--pk2),var(--pk));color:#fff;font:12px ui-monospace,Menlo,monospace;padding:4px 6px;letter-spacing:.5px}
+.tb{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--pk2),var(--pk));color:#fff;font:12px "Cubic 11",ui-monospace,monospace;padding:4px 6px;letter-spacing:.5px}
 .tb .bt{display:flex;gap:3px}.tb .bt i{width:12px;height:12px;background:var(--cr);border:1px solid var(--deep);display:inline-block}
 .dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--deep);display:inline-block}
-.menu{font:11px ui-monospace,Menlo,monospace;padding:3px 8px;border-bottom:1px solid var(--pk);display:flex;gap:12px}
+.menu{font:11px "Cubic 11",ui-monospace,monospace;padding:3px 8px;border-bottom:1px solid var(--pk);display:flex;gap:12px}
 #sky{display:block;width:100%;image-rendering:pixelated}
 .body{padding:10px}
 .date{font-size:13px;color:var(--deep);margin-bottom:6px}
-textarea{width:100%;height:150px;border:2px inset var(--pk);background:#fff;font:16px/1.6 "PingFang TC",system-ui,sans-serif;color:var(--ink);padding:8px;resize:vertical;border-radius:0}
+textarea{width:100%;height:150px;border:2px inset var(--pk);background:#fff;font:16px/1.6 "Cubic 11",system-ui,sans-serif;color:var(--ink);padding:8px;resize:vertical;border-radius:0}
 textarea::placeholder{color:#d79ab4}
 .hint{font-size:12px;color:#b0708f;margin-top:4px;line-height:1.5}
-.ok{display:block;margin:12px auto 0;background:var(--cr);border:2px solid var(--deep);box-shadow:inset -2px -2px 0 var(--pk2);color:var(--deep);font:700 16px "PingFang TC",system-ui;padding:7px 26px;letter-spacing:2px}
+.ok{display:block;margin:12px auto 0;background:var(--cr);border:2px solid var(--deep);box-shadow:inset -2px -2px 0 var(--pk2);color:var(--deep);font:700 16px "Cubic 11",system-ui;padding:7px 26px;letter-spacing:2px}
 .ok:active{box-shadow:inset 2px 2px 0 var(--pk2)}
-.prog{padding:8px 10px}.prog small{font:12px ui-monospace,Menlo,monospace;color:var(--deep);display:block}
+.prog{padding:8px 10px}.prog small{font:12px "Cubic 11",ui-monospace,monospace;color:var(--deep);display:block}
 .bar{height:12px;border:2px solid var(--deep);margin:5px 0;background:#fff;padding:1px}
 .bar b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--pk2) 0 6px,#fff 6px 8px);transition:width .9s steps(12)}
 .list{padding:4px 10px 8px}
 .dream{min-width:0;max-width:100%;overflow:hidden;display:grid;grid-template-columns:48px minmax(0,1fr);gap:6px;border-bottom:1px dashed var(--pk2);padding:8px 0;font-size:14px;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;color:var(--ink);font-family:inherit}
+button,textarea{font-family:"Cubic 11",system-ui,sans-serif}
 .dream:last-child{border-bottom:0}
-.dream b{font:12px ui-monospace,Menlo,monospace;color:var(--deep);padding-top:2px}
+.dream b{font:12px "Cubic 11",ui-monospace,monospace;color:var(--deep);padding-top:2px}
 .dream span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dream.open span{white-space:pre-wrap}
 .empty{font-size:13px;color:#b0708f;padding:10px 0}
-.more{display:block;width:100%;background:none;border:0;color:var(--deep);font:13px "PingFang TC";padding:8px 0 2px;text-decoration:underline}
+.more{display:block;width:100%;background:none;border:0;color:var(--deep);font:13px "Cubic 11";padding:8px 0 2px;text-decoration:underline}
 .row2{display:flex;align-items:flex-end;gap:8px;margin-top:4px}
 .bub{position:relative;flex:1;background:#fff;border:2px solid var(--deep);padding:8px 10px;font-size:13px;margin-right:12px;line-height:1.5}
 .bub:after{content:"";position:absolute;right:-12px;bottom:8px;border:6px solid transparent;border-left-color:var(--deep)}
