@@ -14,7 +14,8 @@
 *{box-sizing:border-box;margin:0;min-width:0}
 html{background:var(--ink)}
 body{font-size:15px;line-height:1.45}
-small,.sm,textarea,input{font-family:system-ui,-apple-system,sans-serif}
+small,.sm{font-family:system-ui,-apple-system,sans-serif}
+textarea,input{font-family:"Cubic 11",system-ui,sans-serif}
 .app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 12px 48px}
 .home{display:inline-block;margin-bottom:12px;background:var(--ink);color:var(--pp);border:2px solid var(--pp);padding:2px 10px;text-decoration:none;font-size:14px}
 .win{background:var(--pp);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink),3px 3px 0 2px var(--pp)}
@@ -22,8 +23,8 @@ small,.sm,textarea,input{font-family:system-ui,-apple-system,sans-serif}
 .in{padding:16px 14px 18px}
 h2{font-weight:400;font-size:22px;line-height:1.25}
 h3{font-weight:400;font-size:17px;margin-top:18px}h3 small{display:block;font-size:12px;opacity:.75}
-.sub{font-size:13px;margin-top:4px;opacity:.8;font-family:system-ui,sans-serif}
-.tip{margin-top:12px;font-size:13px;background:var(--ac);border:2px dashed var(--ink);padding:8px 10px;font-family:system-ui,sans-serif}
+.sub{font-size:13px;margin-top:4px;opacity:.8}
+.tip{margin-top:12px;font-size:13px;background:var(--ac);border:2px dashed var(--ink);padding:8px 10px}
 label{display:block;margin-top:12px;font-size:15px}label small{font-size:12px;opacity:.7;margin-left:4px}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:44px;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
@@ -40,7 +41,7 @@ textarea{min-height:64px;resize:vertical}
 .letter i{font-style:normal;font-size:24px}.letter b{font-weight:400;display:block}.letter small{font-size:12px;opacity:.7}
 .letter em{font-style:normal;font-size:12px;background:var(--ink);color:var(--pp);padding:2px 6px;white-space:nowrap}
 .letter.ready{background:var(--ac)}
-.paper{margin-top:12px;background:#fff;color:#141821;border:2px solid var(--ink);padding:14px;font-family:system-ui,sans-serif;font-size:16px;white-space:pre-wrap;line-height:1.7}
+.paper{margin-top:12px;background:#fff;color:#141821;border:2px solid var(--ink);padding:14px;font-family:"Cubic 11",system-ui,sans-serif;font-size:16px;white-space:pre-wrap;line-height:1.7}
 
 </style>
 </head>
@@ -69,7 +70,6 @@ function draw() {
   const ready = all.filter(o => o.n <= 0 && !o.l.read), wait = all.filter(o => o.n > 0).sort((a, b) => a.n - b.n), read = all.filter(o => o.l.read).sort((a, b) => b.l.open.localeCompare(a.l.open));
   $("v").innerHTML = `<h2>寫信給未來的自己</h2><p class="sub">選一個日子，那天早上 6 點（莊園換日的時間）信就會到。還沒到不能偷看。</p>
     <label>哪一天打開？<small>論文交完、旅行最後一天、生日…</small><input type="date" id="md" min="${plus(1)}" value="${plus(30)}"></label>
-    <div class="chips">${[["明天", 1], ["下週", 7], ["一個月後", 30], ["一年後", 365]].map(([t, n]) => `<button data-qd="${plus(n)}">${t}</button>`).join("")}</div>
     <label>寫給誰？<small>可不填</small><input id="mto" maxlength="20" placeholder="例：論文交完的我"></label>
     <label>想說什麼？<textarea id="mbody" style="min-height:120px" placeholder="現在的心情、想提醒她的事、希望她做到的事"></textarea></label>
     <button class="big" data-send>封起來 📮</button>
@@ -78,7 +78,6 @@ function draw() {
     ${read.length ? `<button class="big alt" data-read>${showRead ? "收起讀過的信" : `📖 讀過的信 ${read.length} 封`}</button>${showRead ? read.map(card).join("") : ""}` : ""}`;
 }
 document.addEventListener("click", e => { const q = s => e.target.closest(s);
-  if (q("[data-qd]")) { $("md").value = q("[data-qd]").dataset.qd; return }
   if (q("[data-send]")) { const body = $("mbody").value.trim(), d = $("md").value; if (!body) { toast("寫幾句再封起來"); return } if (!d || d <= TODAY) { toast("選一個以後的日子"); return }
     setK("letters", [...L(), { id: Date.now().toString(36), wrote: TODAY, open: d, to: $("mto").value.trim() || "未來的我", body, read: false }]); draw(); toast(`封好了，${md(d)} 見 📮`); return }
   if (q("[data-letter]")) { const id = q("[data-letter]").dataset.letter, ls = L(), l = ls.find(x => x.id === id); if (!l) return;
