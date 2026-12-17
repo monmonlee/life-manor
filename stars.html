@@ -37,7 +37,7 @@ textarea{min-height:64px;resize:vertical}
 
 .cnt{text-align:center;margin-top:6px;font-size:14px}
 .list{margin-top:8px;border-top:2px dotted var(--ink)}
-.it{padding:9px 0;border-bottom:2px dotted var(--ink);display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:start}
+.it{padding:9px 0;border-bottom:2px dotted var(--ink);display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start}
 .it i,.bd{font-style:normal;font-size:15px;width:26px;height:26px;background:var(--ink);display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
 .chips .bd{width:22px;height:22px;font-size:13px;margin-right:4px}.it span{font-size:14px;font-family:"Cubic 11",system-ui,sans-serif;white-space:pre-line}
 .sv{border:2px solid var(--ink);margin-top:10px;background:var(--pp)}.sv .st{background:var(--ink);color:var(--pp);font-size:12px;padding:3px 6px;letter-spacing:.5px}.sv small{display:block;font-size:12px;padding:4px 8px 0}.sv .pg{height:12px;border:2px solid var(--ink);margin:5px 8px 8px;padding:1px;background:#fff}.sv .pg b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#f6c945 0 6px,#fff 6px 8px);transition:width .9s steps(12)}.it small{display:block;font-size:12px;opacity:.65}
@@ -80,7 +80,7 @@ function draw() {
     <label>${kind === "感恩" ? "今天想謝謝什麼？" : "今天有什麼好事？"}<small>${kind === "感恩" ? "一個人、一頓飯、一個小幫忙都算" : "再小都算：準時起床、菜很好吃"}</small><textarea id="star" placeholder="${kind === "感恩" ? "例：小福今天主動出來散步" : "例：第一次做水煮蛋就剛好"}"></textarea></label>
     <button class="big" data-add>丟進井裡 ⭐</button>
     <div class="sv" id="sv" hidden><div class="st">DROPPING STAR V1.0</div><small id="svt">丟進井裡…</small><div class="pg"><b id="svb"></b></div><small style="padding-bottom:8px;opacity:.7">早上 10:00 自動搬進 OB 的星星頁</small></div>
-    ${ls.length ? `<h3>最近的星星</h3><div class="list">${(showAll ? ls : ls.slice(0, 3)).map(s => `<div class="it"><i>${s.kind === "感恩" ? "🙏" : "✨"}</i><span>${esc(s.t)}<small>${md(s.d)}・${s.kind}</small></span><button data-del="${s.at}" aria-label="刪掉">✕</button></div>`).join("")}</div>${ls.length > 3 ? `<button class="big alt" data-all>${showAll ? "收起來" : `看全部 ${ls.length} 顆`}</button>` : ""}` : ""}`;
+    ${ls.length ? `<h3>最近的星星</h3><div class="list">${(showAll ? ls : ls.slice(0, 3)).map(s => `<div class="it"><i>${s.kind === "感恩" ? "🙏" : "✨"}</i><span>${esc(s.t)}<small>${md(s.d)}・${s.kind}</small></span></div>`).join("")}</div>${ls.length > 3 ? `<button class="big alt" data-all>${showAll ? "收起來" : `看全部 ${ls.length} 顆`}</button>` : ""}` : ""}`;
   paintWell(ls.length);
 }
 document.addEventListener("click", e => { const q = s => e.target.closest(s);
