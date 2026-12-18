@@ -52,7 +52,7 @@ textarea{min-height:64px;resize:vertical}
 </div>
 <div class="toast" id="toast" hidden></div>
 <script type="module">
-import { getK, setK, pull } from "./lib/care.js";
+import { getK, setK, pull, dayOf } from "./lib/care.js";
 import { applyTheme } from "./lib/pixel.js";
 import { ymd, now, sleptNow } from "./lib/season.js";
 applyTheme();
@@ -61,8 +61,11 @@ const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clea
 const TODAY = ymd(now()), md = d => Number(d.slice(5, 7)) + "/" + Number(d.slice(8));
 
 let kind = "感恩", showAll = false;
+// 12/18 出遊日晚上：問一句出去玩最開心的是什麼
+const HIKE = () => { const d = dayOf(DAY); return d && d.t === "hike" && (new Date().getHours() >= 16 || new Date().getHours() < 6) ? d : null };
 // 說完晚安（已經換日）才丟的星星，算在昨天晚上
 const DAY = sleptNow() ? ymd(new Date(Date.now() - 6 * 36e5)) : TODAY;
+if (HIKE()) kind = "好事";
 const L = () => getK("stars", []) || [];
 // 像素許願井，井裡的星星數量跟著罐子長（最多畫 14 顆）
 function paintWell(n) { const c = $("wellCv"); if (!c) return; const g = c.getContext("2d"), p = (col, x, y, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h) };
@@ -78,7 +81,7 @@ function draw() {
     <canvas id="wellCv" width="48" height="40" style="display:block;margin:12px auto 0;width:192px;height:160px;image-rendering:pixelated"></canvas>
     <p class="cnt">井裡有 ${ls.length} 顆星星${tn ? `・今天丟了 ${tn} 顆` : ""}</p>
     <div class="chips">${["感恩", "好事"].map(k => `<button data-kind="${k}" class="${kind === k ? "on" : ""}"><span class="bd">${k === "感恩" ? "🙏" : "✨"}</span>${k === "感恩" ? "今天感恩什麼" : "遇到什麼好事"}</button>`).join("")}</div>
-    <label>${kind === "感恩" ? "今天想謝謝什麼？" : "今天有什麼好事？"}<small>${kind === "感恩" ? "一個人、一頓飯、一個小幫忙都算" : "再小都算：準時起床、菜很好吃"}</small><textarea id="star" placeholder="${kind === "感恩" ? "例：小福今天主動出來散步" : "例：第一次做水煮蛋就剛好"}"></textarea></label>
+    <label>${kind === "感恩" ? "今天想謝謝什麼？" : HIKE() ? `🥾 今天走完${esc(HIKE().name || "")}，最開心的是哪一刻？` : "今天有什麼好事？"}<small>${kind === "感恩" ? "一個人、一頓飯、一個小幫忙都算" : "再小都算：準時起床、菜很好吃"}</small><textarea id="star" placeholder="${kind === "感恩" ? "例：小福今天主動出來散步" : "例：第一次做水煮蛋就剛好"}"></textarea></label>
     <button class="big" data-add>丟進井裡 ⭐</button>
     <div class="sv" id="sv" hidden><div class="st">DROPPING STAR V1.0</div><small id="svt">丟進井裡…</small><div class="pg"><b id="svb"></b></div><small style="padding-bottom:8px;opacity:.7">早上 10:00 自動搬進 OB 的星星頁</small></div>
     ${ls.length ? `<h3>最近的星星</h3><div class="list">${(showAll ? ls : ls.slice(0, 3)).map(s => `<div class="it${opened.has(s.at) ? " op" : ""}" data-it="${s.at}"><i>${s.kind === "感恩" ? "🙏" : "✨"}</i><span><em class="tx">${esc(s.t)}</em><small>${md(s.d)}・${s.kind}</small></span></div>`).join("")}</div>${ls.length > 3 ? `<button class="big alt" data-all>${showAll ? "收起來" : `看全部 ${ls.length} 顆`}</button>` : ""}` : ""}`;
