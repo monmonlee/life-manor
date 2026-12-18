@@ -236,49 +236,55 @@ function outSetup(dk = TODAY()) {
   const plan0 = X.get("out:" + dk) || {}, places = X.get("places") || [], buf = bufferOf(X.get);
   const items = X.items(), hairDue = (() => { const it = items.find(x => x.id === "i3"); return it ? due(it) : true })();
   const d0 = tmrw ? new Date(new Date().setHours(10, 0, 0, 0)) : new Date(Date.now() + 2 * 3600000); if (!tmrw) d0.setMinutes(Math.ceil(d0.getMinutes() / 15) * 15, 0, 0);
-  const st = { place: plan0.place || "", arrive: plan0.arrive || hhmm(d0.getTime()), travel: plan0.travel ?? "", hair: plan0.hair ?? hairDue, meal: plan0.meal ?? true };
+  const st = { place: plan0.place || "", arrive: plan0.arrive || hhmm(d0.getTime()), travel: plan0.travel ?? "", by: plan0.by || "arrive", go: plan0.by === "leave" ? plan0.leave : hhmm(d0.getTime()), hair: plan0.hair ?? hairDue, meal: plan0.meal ?? true };
   const steps = () => stationsOf(X.get, items, "out", { hair: st.hair, meal: st.meal });
   const calc = () => {
     const prep = steps().reduce((a, s) => a + (s.min || 5), 0), tr = +st.travel || 0;
-    const leave = toMs(st.arrive) - (tr + buf.min) * MIN, begin = leave - prep * MIN;
+    // 12/18：沒約好時間 → 直接填幾點出門，不算路程和緩衝
+    const leave = st.by === "leave" ? toMs(st.go) : toMs(st.arrive) - (tr + buf.min) * MIN, begin = leave - prep * MIN;
     return { prep, leave, begin };
   };
+  const ok = () => st.by === "leave" || st.travel !== "";
   const draw = () => {
     const c = calc();
     $("sheet").innerHTML = `<div class="bar"><span>🚪 ${tmrw ? "明天出門.exe" : "出門前.exe"}</span><button id="ex">✕</button></div><div class="in" style="padding-bottom:12px">
       <label for="oP">去哪（可以不填）</label><input id="oP" value="${esc(st.place)}" placeholder="例如：物理治療">
       ${places.length ? `<div class="chips">${places.map((p, i) => `<button class="chip" data-pl="${i}">${esc(p.name)}・${p.min} 分</button>`).join("")}</div>` : ""}
-      <div class="two"><div><label for="oA">約幾點到</label><input id="oA" type="time" value="${st.arrive}"></div>
-      <div><label for="oT">路上多久（分）</label><input id="oT" type="number" inputmode="numeric" min="0" max="300" value="${st.travel}" placeholder="查一下"></div></div>
+      <div class="seg"><button class="${st.by === "arrive" ? "on" : ""}" data-by="arrive">約幾點到</button><button class="${st.by === "leave" ? "on" : ""}" data-by="leave">幾點出門</button></div>
+      ${st.by === "leave" ? `<div class="two"><div><label for="oL">幾點出門</label><input id="oL" type="time" value="${st.go}"></div>
+      <div style="opacity:.4"><label>路上多久（分）</label><input disabled placeholder="不用填"></div></div>` : `<div class="two"><div><label for="oA">約幾點到</label><input id="oA" type="time" value="${st.arrive}"></div>
+      <div><label for="oT">路上多久（分）</label><input id="oT" type="number" inputmode="numeric" min="0" max="300" value="${st.travel}" placeholder="查一下"></div></div>`}
       <a class="maps" id="oM" href="https://www.google.com/maps/dir/?api=1&travelmode=transit${st.place ? "&destination=" + encodeURIComponent(st.place) : ""}" target="_blank" rel="noopener">🗺 打開 Google 地圖查路程 ›</a>
       <div class="tgl"><button class="${st.hair ? "on" : ""}" data-t="hair">${st.hair ? "✓ 🚿 要洗頭" : "🚿 不洗頭"} <small>${st.hair ? "+25 分・點一下取消" : "點一下加進來"}</small></button><button class="${st.meal ? "on" : ""}" data-t="meal">${st.meal ? "✓ 🍽 要用餐" : "🍽 不用餐"} <small>${st.meal ? "+24 分（含保健品、刷牙）・點一下取消" : "不在家吃：會改成裝藥盒"}</small></button></div>
-      <div class="calc">${st.travel === "" ? `<p>填好「路上多久」就幫你倒推</p>` : `
-        <p>路上 ${+st.travel} 分＋緩衝 ${buf.min} 分${buf.avg ? `<small>（最近平均晚 ${buf.avg} 分，多留一點）</small>` : ""}</p>
+      <div class="calc">${!ok() ? `<p>填好「路上多久」就幫你倒推</p>` : `
+        ${st.by === "leave" ? `<p>不算路程和緩衝，你說幾點就幾點</p>` : `<p>路上 ${+st.travel} 分＋緩衝 ${buf.min} 分${buf.avg ? `<small>（最近平均晚 ${buf.avg} 分，多留一點）</small>` : ""}</p>`}
         <p class="res"><b>${clock(c.leave)}</b> 要出門</p>
         <p>準備 ${c.prep} 分：${steps().map(s => s.t).join("→")}</p>
         <p class="res"><b>${clock(c.begin)}</b> ${tmrw ? "明天" : ""}最晚開始${!tmrw && c.begin < Date.now() ? `<small class="late">已經過了 ${Math.round((Date.now() - c.begin) / MIN)} 分，現在就開始！</small>` : ""}</p>`}</div>
-      <div class="row"><button class="btn p" id="oSave"${st.travel === "" ? " disabled" : ""}>先存起來</button>${tmrw ? "" : `<button class="btn" id="oGo"${st.travel === "" ? " disabled" : ""}>開始 ›</button>`}</div></div>`;
+      <div class="row"><button class="btn p" id="oSave"${!ok() ? " disabled" : ""}>先存起來</button>${tmrw ? "" : `<button class="btn" id="oGo"${!ok() ? " disabled" : ""}>開始 ›</button>`}</div></div>`;
     $("ov").hidden = false;
     $("ex").onclick = () => { $("ov").hidden = true; if (!inRun) X.draw() };
     $("oP").oninput = e => { st.place = e.target.value; $("oM").href = "https://www.google.com/maps/dir/?api=1&travelmode=transit" + (st.place ? "&destination=" + encodeURIComponent(st.place) : "") };
     $("oP").onchange = draw;
-    $("oA").onchange = e => { st.arrive = e.target.value || st.arrive; draw() };
-    $("oT").onchange = e => { st.travel = e.target.value === "" ? "" : Math.max(0, Math.round(+e.target.value)); draw() };
+    if ($("oA")) $("oA").onchange = e => { st.arrive = e.target.value || st.arrive; draw() };
+    if ($("oL")) $("oL").onchange = e => { st.go = e.target.value || st.go; draw() };
+    $("sheet").querySelectorAll("[data-by]").forEach(b => b.onclick = () => { st.by = b.dataset.by; draw() });
+    if ($("oT")) $("oT").onchange = e => { st.travel = e.target.value === "" ? "" : Math.max(0, Math.round(+e.target.value)); draw() };
     $("sheet").querySelectorAll("[data-pl]").forEach(b => b.onclick = () => { const p = places[+b.dataset.pl]; st.place = p.name; st.travel = p.min; draw() });
     $("sheet").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { st[b.dataset.t] = !st[b.dataset.t]; draw() });
     const save = () => {
-      const c = calc(), plan = { place: st.place.trim(), arrive: st.arrive, travel: +st.travel, buffer: buf.min, hair: st.hair, meal: st.meal, leave: clock(c.leave), begin: clock(c.begin) };
+      const c = calc(), plan = { place: st.place.trim(), by: st.by, arrive: st.by === "leave" ? "" : st.arrive, travel: st.by === "leave" ? 0 : +st.travel, buffer: buf.min, hair: st.hair, meal: st.meal, leave: clock(c.leave), begin: clock(c.begin) };
       X.put("out:" + dk, plan);
-      if (plan.place) { const ps = (X.get("places") || []).filter(p => p.name !== plan.place); ps.unshift({ name: plan.place, min: plan.travel }); X.put("places", ps.slice(0, 8)) }
+      if (plan.place && st.by !== "leave") { const ps = (X.get("places") || []).filter(p => p.name !== plan.place); ps.unshift({ name: plan.place, min: plan.travel }); X.put("places", ps.slice(0, 8)) }
       return plan;
     };
-    $("oSave").onclick = () => { if (st.travel === "") return; const pl = save(); $("ov").hidden = true; X.toast(tmrw ? `排好了：明天 ${pl.begin} 開始準備、${pl.leave} 出門` : "存好了，莊園會在該開始的時候提醒你"); if (inRun) drawRun(); else X.draw() };
-    if ($("oGo")) $("oGo").onclick = () => { if (st.travel === "") return; const plan = save(); $("ov").hidden = true; start("out", plan); $("full").hidden = false; drawRun(); clearInterval(tmr); tmr = setInterval(() => getRun() && drawRun(), 15000) };
+    $("oSave").onclick = () => { if (!ok()) return; const pl = save(); $("ov").hidden = true; X.toast(tmrw ? `排好了：明天 ${pl.begin} 開始準備、${pl.leave} 出門` : "存好了，莊園會在該開始的時候提醒你"); if (inRun) drawRun(); else X.draw() };
+    if ($("oGo")) $("oGo").onclick = () => { if (!ok()) return; const plan = save(); $("ov").hidden = true; start("out", plan); $("full").hidden = false; drawRun(); clearInterval(tmr); tmr = setInterval(() => getRun() && drawRun(), 15000) };
   };
   draw();
 }
 export const outPlanned = () => !!X.get("out:" + TODAY());
-export { outSetup };
+export { outSetup, TMR };
 
 // ---- 儀式分頁：改每一套的站 ----
 export function drawRitTab() {

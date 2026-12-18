@@ -4,7 +4,7 @@ import { parse } from "../lib/season.js";
 import { noise, lv5 } from "../lib/village.js";
 import { getK as mGet, setK as mSet } from "../lib/care.js";
 import { COMBOS, comboOf, TODAY, since, doneToday, due, nextOn, loadItems, comboToday, ritsToday, ritNow, ritDay } from "./data.js";
-import { initRit, openRit, outSetup, drawRitTab, editRit } from "./rit.js";
+import { initRit, openRit, outSetup, drawRitTab, editRit, TMR } from "./rit.js";
 import { initMusic } from "./music.js";
 const LS = window.__ls, $ = id => document.getElementById(id);
 const get = (k, d = null) => { try { const v = JSON.parse(LS.getItem(k)); return v ?? d } catch (e) { return d } };
@@ -54,7 +54,7 @@ function drawToday() {
   const sun = comboToday(all, "sunday"), late = all.filter(it => it.combo === "none" && (due(it) || doneToday(it)));
   const run = get("rit:run"), going = run && run.date === TODAY() && !run.fin ? run.id : null;
   $("main").innerHTML = `<a class="back" href="../">‹ 莊園</a><br><h1 class="ttl">洗衣房</h1><p class="dl">${d.getMonth() + 1} 月 ${d.getDate()} 日 星期${"日一二三四五六"[d.getDay()]}</p>
-    ${rs.map(r => `<button class="card${r.done ? " done" : ""}${hot && hot.id === r.id && !r.done ? " hot" : ""}" data-rit="${r.id}"><span class="ic">${r.ic}</span><span class="tx"><b>${r.name}</b><em>${r.done && r.id !== "out" ? `${hhmm(r.at)} 走完了` : going === r.id ? `走到第 ${run.at + 1} 站，點這裡繼續` : esc(r.sub)}</em>${pips(r.done ? r.n : r.k, r.n)}</span>${hot && hot.id === r.id && !r.done ? `<span class="tag">現在</span>` : `<span class="arr">›</span>`}</button>`).join("")}
+    ${rs.map(r => `<button class="card${r.done ? " done" : ""}${hot && hot.id === r.id && !r.done ? " hot" : ""}" data-rit="${r.id}"><span class="ic">${r.ic}</span><span class="tx"><b>${r.name}</b><em>${r.done && r.id !== "out" ? `${hhmm(r.at)} 走完了` : going === r.id ? `走到第 ${run.at + 1} 站，點這裡繼續` : esc(r.sub)}</em>${pips(r.done ? r.n : r.k, r.n)}</span>${hot && hot.id === r.id && !r.done ? `<span class="tag">現在</span>` : `<span class="arr">›</span>`}</button>${r.id === "out" ? (p => `<button class="tmr" data-tmr>📅 ${p ? `明天 ${p.begin} 開始準備・${p.leave} 出門` : "排明天的出門"} ›</button>`)(get("out:" + TMR())) : ""}`).join("")}
     ${sun.its.length ? `<button class="card${sun.done === sun.its.length ? " done" : ""}" data-combo="sunday"><span class="ic">🧹</span><span class="tx"><b>週日大掃除</b><em>${esc(sun.its.map(i => i.name).join("・"))}</em>${pips(sun.done, sun.its.length)}</span><span class="arr">›</span></button>` : ""}
     ${late.map(it => `<button class="note" data-tick="${it.id}">${doneToday(it) ? "✓" : "⏰"} 到期了：${it.icon} ${esc(it.name)}（${everyTxt(it.every)}）${doneToday(it) ? "，做好了" : "，做完點這裡"}</button>`).join("")}`;
 }
@@ -90,6 +90,7 @@ function drawList() {
 $("main").addEventListener("click", e => {
   const t = e.target.closest("[data-tick]");
   if (t) { tick(t.dataset.tick); draw(); return }
+  if (e.target.closest("[data-tmr]")) return outSetup(TMR());
   const rb = e.target.closest("[data-rit]"); if (rb) return openRit(rb.dataset.rit);
   const gb = e.target.closest("[data-go]"); if (gb) return openRit(gb.dataset.go);
   const re = e.target.closest("[data-rs]"); if (re) return editRit(re.dataset.rs);

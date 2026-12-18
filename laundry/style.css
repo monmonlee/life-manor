@@ -111,3 +111,6 @@ a.btn{text-decoration:none}
 .full:not([hidden]) ~ #mus{right:auto;left:50%;transform:translateX(-50%)}
 .bk1{display:block;margin-top:6px;background:none;border:0;padding:0;color:inherit;font:inherit;font-size:13px;text-decoration:underline;opacity:.75}
 .dock.col .bk1{align-self:center}
+/* 12/18 出門：約幾點到／幾點出門 切換；排明天按鈕 */
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);margin-top:10px}.seg button{border:0;background:#fff;color:var(--ink);font:inherit;font-size:14px;min-height:38px;cursor:pointer}.seg button.on{background:var(--ink);color:#fff}
+.tmr{display:block;width:100%;margin-top:6px;border:2px solid var(--ink);background:var(--lb);color:var(--ink);font:inherit;font-size:14px;min-height:40px;padding:6px 10px;text-align:center;cursor:pointer}
