@@ -371,7 +371,7 @@ function dayRows() {
   if (fr) rows.push({ key: "fishing", icon: ruleIcon(fr), name: "晨釣", sub: fv.sub || "", tm: fd && fd.hookAt ? clk(fd.hookAt) : (fd && fd.target) || "", to: "晨釣", href: "fishing/", done: kept(fr, TODAY) === true, miss: fv.miss });
   RR("wake", "起床後");
   // 12/18 記夢：選做、不催；夢的日期用醒來那天（日曆日期）
-  { const dd = ymd(new Date()), dm = (getK("dreams", []) || []).find(x => x.d === dd);
+  { const dd = TODAY, dm = (getK("dreams", []) || []).find(x => x.d === dd);
     rows.push({ key: "dream", ic: "☁️", name: "記夢", sub: dm ? "記下來了・想到再補" : "昨晚夢到什麼？想不起來就跳過", tm: "醒來", to: "夢之雲", href: "dream.html", done: !!dm, opt: true }) }
   const f = fastInfo();
   if (f.skip) rows.push({ key: "fast", ic: "⏳", name: "今天不斷食", sub: "這樣也很好", tm: "今天", to: "改", nofast: 1, done: true, quiet: true });
