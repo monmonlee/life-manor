@@ -200,6 +200,9 @@ initMusic();
 suds($("bg"), 7);
 draw();
 if (get("run") || location.hash === "#go") openTidy();
+else if (location.hash === "#r=tired") { // 12/19 今天好累：睡前準備標「跳過」，直接走晚安
+  const day = ritDay(get); if (!(day.bed || {}).at) { day.bed = { at: Date.now(), done: [], skip: 1 }; put("rit:" + TODAY(), day) }
+  mSet("tired:" + TODAY(), 1); openRit("night") }
 else if (location.hash.startsWith("#r=")) openRit(location.hash.slice(3));
 else if (location.hash.startsWith("#c=")) openCombo(location.hash.slice(3));
 else { const r = get("rit:run"); if (r && r.date === TODAY() && !r.fin) openRit(r.id) }

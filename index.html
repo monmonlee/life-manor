@@ -52,6 +52,7 @@ body{font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 .pop .bar{background:#d8433a;color:#fff}.pop .bar button{background:none;border:0;color:#fff;font:inherit;font-size:16px;cursor:pointer;padding:0 4px}
 .pop .in{padding:12px;text-align:center;font-size:16px}
 .pop .go{display:inline-block;margin-top:10px;background:#d8433a;color:#fff;padding:4px 18px;border:2px solid #7a1a14;text-decoration:none;font-size:17px}
+.pop #popz{background:#fff;color:#7a1a14;font-size:15px}.pop .go[hidden]{display:none}
 .blink{font-size:30px;line-height:1;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:.2}}
 .bub{position:fixed;left:50%;transform:translateX(-50%);width:calc(min(100%,480px) - 24px);bottom:calc(80px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;font-size:15px;color:var(--ink);text-decoration:none}
 button.bub{font:inherit;cursor:pointer;text-align:left}#bubT{flex:1}
@@ -147,7 +148,7 @@ textarea{width:100%;min-height:80px;font:inherit;font-size:15px;padding:8px;bord
   <p id="toast" role="status"></p>
 </div>
 <div class="pop" id="pop" hidden><div class="win" role="alertdialog" aria-labelledby="popt"><div class="bar"><span>緊急插播.exe</span><button id="popx" aria-label="先關掉">✕</button></div><div class="in">
-  <div class="blink" aria-hidden="true">!</div><p id="popt">還沒說晚安</p><small id="pops">今天怎樣・手機充電，就可以睡了</small><br><a class="go" id="popa" href="laundry/#r=night">現在走 ›</a>
+  <div class="blink" aria-hidden="true">!</div><p id="popt">還沒說晚安</p><small id="pops">今天怎樣・手機充電，就可以睡了</small><br><a class="go" id="popa" href="laundry/#r=night">現在走 ›</a> <a class="go" id="popz" href="laundry/#r=tired">😴 好累，直接睡</a>
 </div></div></div>
 <div class="ov" id="wxo" hidden><div class="card win" role="dialog" aria-labelledby="wxt"><div class="bar"><span id="wxt">身體天氣</span><i>▫✕</i></div><div class="in">
   <div class="sub">今天身體感覺如何？莊園的天空會跟著你。</div>
@@ -275,7 +276,7 @@ function popCheck() {
   const d = new Date(), h = d.getHours(), slot = (h === 23 && d.getMinutes() >= 30) || h < 6 ? "pm" : null, nightDone = !!((get("laundry:rit:" + TODAY) || {}).night || {}).at;
   const bedDone = !!((get("laundry:rit:" + TODAY) || {}).bed || {}).at || tripOn(TODAY);
   $("pops").textContent = bedDone ? "點一下今天怎樣、手機充電，就可以睡了" : "睡前準備走完，接著說晚安";
-  $("popa").href = "laundry/#r=" + (bedDone ? "night" : "bed");
+  $("popa").href = "laundry/#r=" + (bedDone ? "night" : "bed"); $("popz").hidden = bedDone;
   // 已經睡了（走完晚安或晨釣收好釣具）→ 莊園換到新的一天，凌晨不要再叫她說晚安
   const slept = sleptNow();
   const sf = selfInfo(), selfOn = sf.s && !sf.ended && sf.left > 0;
@@ -385,7 +386,7 @@ function selfBox(x) {
     return `<div class="self"><div class="big">還剩 ${x.left} 分</div><i class="fbar">${Array.from({ length: 12 }, (_, i) => `<s class="${i < 12 - k ? "k" : ""}"></s>`).join("")}</i><small class="sm">${clk(x.s.start)} 開始・${clk(x.until)} 結束</small><div class="srow"><button class="sgo" data-send>現在說晚安</button></div></div>` }
   return `<div class="self"><div class="big">時間到了</div><small class="sm">要說晚安了嗎？</small><div class="srow"><button class="sgo" data-send>去說晚安</button>${x.s.ext ? "" : `<button class="sx" data-sext>再 15 分（一次）</button>`}</div></div>`;
 }
-const PART = { dream: "am", trip: "am", back: "am", unsleep: "am", fishing: "am", "r:wake": "am", "r:home": "pm", "r:bed": "pm", self: "pm", stars: "pm", "r:night": "pm", tower: "day" };
+const PART = { dream: "am", trip: "am", back: "am", unsleep: "am", fishing: "am", "r:wake": "am", "r:home": "pm", "r:bed": "pm", tired: "pm", self: "pm", stars: "pm", "r:night": "pm", tower: "day" };
 const PARTS = [["am", "🌅", "早上"], ["day", "☀️", "白天"], ["pm", "🌙", "晚上"]];
 let openPart = null;
 function dayRows() {
@@ -418,12 +419,16 @@ function dayRows() {
   // 廚房：平常不佔位置，只有快過期／該先吃的東西時才出現
   { const dt = d => Math.round((parse(d) - parse(TODAY)) / 864e5), st = (get("kitchen:stock") || []).filter(s => s.where !== "調味" && s.exp && /^\d{4}-\d{2}-\d{2}$/.test(s.exp) && dt(s.exp) >= 0 && dt(s.exp) <= (s.where === "現成" ? 1 : 2));
     if (st.length) rows.push({ key: "kitchen", ic: "🍳", name: `${st.length} 樣要先吃`, sub: st.slice(0, 3).map(s => s.n).join("・") + (st.length > 3 ? "…" : ""), tm: "這幾天", to: "廚房", href: "kitchen/", done: false, opt: true }); }
-  RR("bed", "掛電話後");
+  const tired = !!getK("tired:" + TODAY), nDone0 = !!(RI("night") || {}).done;
+  // 12/19 今天好累：跳過睡前準備、自己時間，直接走晚安
+  if (!tired && !nDone0 && !(RI("bed") || {}).done) rows.push({ key: "tired", ic: "😴", name: "今天好累，直接睡", sub: "睡前準備、自己時間都跳過，只走晚安", tm: "", to: "洗衣房", href: "laundry/#r=tired", done: false, opt: true });
+  RR("bed", "掛電話後", tired ? { sub: "今天好累，跳過了", tm: "" } : {});
   { const sf2 = selfInfo(), bedDone = !!(RI("bed") || {}).done, nDone = !!(RI("night") || {}).done;
+    if (tired && !sf2.s) rows.push({ key: "self", ic: "🎮", name: "自己時間", sub: "今天好累，跳過了", tm: "", done: true, quiet: true }); else
     rows.push({ key: "self", ic: "🎮", name: "自己時間", sub: sf2.ended || nDone ? (sf2.s ? `${clk(sf2.s.start)}–${clk(sf2.s.end || sf2.until)}` : "今天沒用") : bedDone ? "這段是你的，莊園只幫你看時間" : "睡前準備走完再開始", tm: bedDone ? "" : "準備完", done: !!(sf2.ended || nDone), self: bedDone && !sf2.ended && !nDone ? sf2 : null, quiet: !sf2.s && nDone }); }
   // 12/17 星星井：睡前丟一顆（選做、不催）；日期跟其他 app 一樣用「邏輯上的今天」
   { const n = (getK("stars", []) || []).filter(s => s.d === TODAY).length;
-    rows.push({ key: "stars", ic: "⭐", name: "丟一顆星星", sub: n ? `今天丟了 ${n} 顆` : "今天感恩什麼、遇到什麼好事・想到再寫", tm: "睡前", to: "星星井", href: "stars.html", done: n > 0, opt: true }) }
+    rows.push({ key: "stars", ic: "⭐", name: "丟一顆星星", sub: n ? `今天丟了 ${n} 顆` : tired ? "累了就不用，明天再丟" : "今天感恩什麼、遇到什麼好事・想到再寫", tm: "睡前", to: "星星井", href: "stars.html", done: n > 0, opt: true }) }
   RR("night", "最後");
   // 12/17 每月最後一天：去瞭望台看一眼
   { const d = parse(TODAY), nx = new Date(d); nx.setDate(d.getDate() + 1);
