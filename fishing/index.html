@@ -417,7 +417,7 @@ body.paused *,body.paused::after{animation-play-state:paused!important}
 
 <script>
 /* bumped by scripts/release.sh; must match version.json on release */
-const APP_VERSION='2026.12.16-1500';
+const APP_VERSION='2026.12.19-0245';
 
 // ───────── 小工具 ─────────
 const $=s=>document.querySelector(s);
@@ -1893,6 +1893,7 @@ function ntSync(){
   const ev=ymd(new Date(Date.now()-6*36e5)); // 晚上那一天（睡前儀式走完後莊園可能已經換日，收釣具還是看昨晚的）
   const day=lGet('rit:'+ev)||{},keys=new Set([...(day.home?.done||[]),...(day.bed?.done||[]),...(day.night?.done||[])]);
   if(lGet('tidy:'+ev))keys.add('tidy');
+  if(day.bed?.skip)Object.keys(NT_FROM_L).forEach(k=>{if(k!=='phone')keys.add(k)}); // 12/19 今天好累直接睡：睡前那幾件當作收好，只剩晚安的手機
   const want=Object.entries(NT_FROM_L).filter(([k])=>keys.has(k)).map(([,t])=>t);if(!want.length)return;
   const {d}=ntState();let r=getDay(d);if(!r)r=Object.assign(newDay(d),{date:d});r.night=r.night||{s:[]};if(r.night.doneAt)return;
   let add=0;want.forEach(t=>{if(!r.night.s.includes(t)){r.night.s.push(t);add++}});if(!add)return;putDay(d,r);
